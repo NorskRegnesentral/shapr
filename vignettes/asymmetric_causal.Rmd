@@ -2481,7 +2481,7 @@ The `causal_ordering` argument is a layered representation of the causal
 ordering: an ordered list of chain components, where all features in an earlier
 component are treated as ancestors of all features in later components.
 This is the partial causal ordering used in the practical implementation of
-causal Shapley values by @heskes2020causal.
+causal Shapley values by @heskes2020causal in the `CauSHAPley` package.
 Thus, every chain component must come before or after every other component,
 so not all causal graphs can be represented in this way. For example, the two
 disconnected paths $X_1 \to X_2$ and $X_3 \to X_4$ do not say whether $X_1$
