@@ -128,6 +128,11 @@ CRAN release: 2026-09-11
   choosing conditional approaches, covering computational cost, the MSEv
   evaluation criterion, and recommendations from Olsen et al. (2024).
   ([\#513](https://github.com/NorskRegnesentral/shapr/pull/513))
+- Added a section to the asymmetric and causal Shapley values vignette
+  that shows how to specify the causal chain graph with the `igraph` and
+  `dagitty` packages and extract the `causal_ordering` and `confounding`
+  arguments from the graph.
+  ([\#533](https://github.com/NorskRegnesentral/shapr/pull/533))
 
 #### Python
 

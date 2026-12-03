@@ -68,7 +68,7 @@ explanation <- explain(
   n_MC_samples = 1e2
 )
 #> 
-#> ── Starting `shapr::explain()` at 2026-10-26 11:05:05 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-03 15:01:04 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -81,7 +81,7 @@ explanation <- explain(
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmp5sC7Jd/shapr_obj_1980180b3c9f.rds
+#> • Computations (temporary) saved at: /tmp/RtmpMMZWC0/shapr_obj_6715c0ff687.rds
 #> 
 #> ── Main computation started ──
 #> 
@@ -92,7 +92,7 @@ explanation <- explain(
 summary(explanation)
 #> 
 #> ── Summary of Shapley value explanation ────────────────────────────────────────
-#> • Computed with `shapr::explain()` in 0.4 seconds, started 2026-10-26 11:05:05
+#> • Computed with `shapr::explain()` in 0.2 seconds, started 2026-12-03 15:01:04
 #> • Model class: <lm>
 #> • v(S) estimation class: Monte Carlo integration
 #> • Approach: gaussian
@@ -101,7 +101,7 @@ summary(explanation)
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
 #> • Number of coalitions used: 16 (of total 16)
-#> • Computations (temporary) saved at: /tmp/Rtmp5sC7Jd/shapr_obj_1980180b3c9f.rds
+#> • Computations (temporary) saved at: /tmp/RtmpMMZWC0/shapr_obj_6715c0ff687.rds
 #> 
 #> ── Estimated Shapley values 
 #>    explain_id   none Solar.R   Wind   Temp  Month
@@ -124,7 +124,7 @@ expl_summary$shapley_est # Estimated Shapley values
 #> 2:          2 42.78704 -3.135589   7.859349  -9.889042  0.134730247
 #> 3:          3 42.78704  5.649030  -5.659119 -26.174630 -0.929656487
 expl_summary$timing_summary$total_time_secs # Total computation time
-#> [1] 0.3629918
+#> [1] 0.2359111
 expl_summary$approach # Approach used
 #> [1] "gaussian"
 # }
