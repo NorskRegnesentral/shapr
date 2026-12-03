@@ -5,7 +5,7 @@
 # shapr 1.1.0.9001
 
 ### New features
-* Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use group-aware labels, correct group counts and ties in top-k plots, and explicitly label optional numeric group means. (branch: martin/group-plotting-geneshap)
+* Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use group-aware labels, correct group counts and ties in top-k plots, and explicitly label optional numeric group means. Beeswarm plots now error with a pointer to `col` when a color is passed through `...`. (branch: martin/group-plotting-geneshap)
 
 # shapr 1.1.0
 

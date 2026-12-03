@@ -690,6 +690,9 @@ make_beeswarm_plot <- function(dt_plot,
                                beeswarm_cex,
                                color_by_feature,
                                ...) {
+  if (any(c("color", "colour") %in% names(list(...)))) {
+    cli::cli_abort("Use {.arg col} to set the colors of the beeswarm plot, not {.arg color} in {.arg ...}.")
+  }
   if (!requireNamespace("ggbeeswarm", quietly = TRUE)) {
     cli::cli_abort("ggbeeswarm is not installed. Please run {.run install.packages('ggbeeswarm')}.")
   }

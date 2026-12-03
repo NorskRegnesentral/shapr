@@ -380,3 +380,11 @@ test_that("grouped bar plot with group feature means", {
     fig = plot(grouped_numeric, index_x_explain = 1, include_group_feature_means = TRUE)
   )
 })
+
+test_that("beeswarm plot asks for col instead of color in ...", {
+  expect_error(plot(explain_mixed, plot_type = "beeswarm", color = "red"), "Use .col. to set the colors")
+  expect_error(
+    plot(explain_mixed, plot_type = "beeswarm", beeswarm_color_by_feature = FALSE, colour = "red"),
+    "Use .col. to set the colors"
+  )
+})
