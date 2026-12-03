@@ -311,3 +311,17 @@ test_that("plot_SV_several_approaches_explanations", {
     )
   )
 })
+
+test_that("bar and waterfall labels match their bars when |phi| ties across observations", {
+  x <- explain_numeric_ctree
+  x$shapley_values_est <- data.table::copy(x$shapley_values_est)
+  x$shapley_values_est[1:2, c("Solar.R", "Wind", "Temp", "Month", "Day") := list(1, c(0.5, 3), 0, 0, 0)]
+  for (plot_type in c("bar", "waterfall")) {
+    for (bar_plot_order in c("largest_first", "smallest_first", "original")) {
+      gg <- plot(x, plot_type, index_x_explain = 1:2, bar_plot_order = bar_plot_order, print_ggplot = FALSE)
+      scale_x <- gg$scales$get_scales("x")
+      dt <- gg$data[variable != "none"]
+      expect_identical(scale_x$labels[match(as.character(dt$unique_label), scale_x$breaks)], dt$description)
+    }
+  }
+})
