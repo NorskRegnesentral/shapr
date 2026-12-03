@@ -639,9 +639,9 @@ order_for_plot <- function(dt_plot, rest_label, bar_plot_order, top_k_features) 
   }
   dt_plot[, unique_label := factor(unique_label, levels = unique_levels)]
   if (bar_plot_order == "largest_first") {
-    dt_plot[variable != "none", rank_waterfall := data.table::frank(abs(phi)), by = "id"]
+    dt_plot[variable != "none", rank_waterfall := order(order(abs(phi), unique_label)), by = "id"]
   } else if (bar_plot_order == "smallest_first") {
-    dt_plot[variable != "none", rank_waterfall := data.table::frank(-abs(phi)), by = "id"]
+    dt_plot[variable != "none", rank_waterfall := order(order(-abs(phi), unique_label)), by = "id"]
   } else if (bar_plot_order == "original") {
     dt_plot[variable != "none", rank_waterfall := rev(seq_along(phi)), by = "id"]
   }
