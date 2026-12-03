@@ -76,9 +76,11 @@
 #' Whether to include a scatter_hist indicating the distribution of the data when making the scatter plot. Note
 #' that the bins are scaled so that when all the bins are stacked they fit the span of the y-axis of the plot.
 #' @param include_group_feature_means Logical.
-#' Whether to include the average feature value in a group on the y-axis or not.
-#' If `FALSE` (default), then no value is shown for the groups. If `TRUE`, then `shapr` includes the mean of the
-#' features in each group.
+#' Whether to represent each group by its mean feature value.
+#' If `FALSE` (default), bar and waterfall plots show group names without feature values.
+#' If `TRUE`, all features must be numeric; the group means are shown in bar and waterfall labels,
+#' used on the scatter x-axis, and used to color beeswarm points when `beeswarm_color_by_feature = TRUE`.
+#' Interpret these means cautiously, especially when features have different units or scales.
 #' @param beeswarm_cex Numeric.
 #' The cex argument of [ggbeeswarm::geom_beeswarm()], controlling the spacing in the beeswarm plots.
 #' @param beeswarm_color_by_feature Logical.
@@ -89,6 +91,9 @@
 #'
 #' @details See the examples below, or `vignette("general_usage", package = "shapr")` for examples of
 #' how to use the function.
+#' Group-wise bar and waterfall plots support both numeric and categorical features.
+#' For group-wise beeswarm plots without feature values, set `beeswarm_color_by_feature = FALSE`.
+#' Group-wise scatter plots and feature-colored beeswarm plots require `include_group_feature_means = TRUE`.
 #'
 #' @return ggplot object with plots of the Shapley value explanations
 #'
@@ -439,7 +444,11 @@ plot.shapr <- function(x,
       gg <- make_waterfall_plot(dt_plot, expected, col, digits, bar_plot_order, breaks, desc_labels, is_global)
     }
     if (is_groupwise) {
-      gg <- gg + ggplot2::labs(x = "Group")
+      gg <- gg + ggplot2::labs(x = if (include_group_feature_means && !is_global) {
+        "Group and mean feature value"
+      } else {
+        "Group"
+      })
       if (plot_type == "bar") gg <- gg + ggplot2::labs(y = "Group contribution")
     }
   }
@@ -1548,8 +1557,9 @@ make_MSEv_coalition_plots <- function(MSEv_coalition_dt,
 #'
 #' @description
 #' Make plots to visualize and compare the estimated Shapley values for a list of
-#' [shapr::explain()] objects applied to the same data and model. For group-wise Shapley values,
-#' the features values plotted are the mean feature values for all features in each group.
+#' [shapr::explain()] objects applied to the same data and model.
+#' For group-wise Shapley values, group names are shown without feature values by default.
+#' Set `include_group_feature_means = TRUE` to also show the mean feature value for each numeric group.
 #'
 #' @inheritParams plot_MSEv_eval_crit
 #' @inheritParams plot.shapr
@@ -1583,9 +1593,10 @@ make_MSEv_coalition_plots <- function(MSEv_coalition_dt,
 #' ("`free_x`", "`free_y`")? The user has to change the latter manually depending on the value of `horizontal_bars`.
 #' @param facet_ncol  Integer. The number of columns in the facet grid. Default is `facet_ncol = 2`.
 #' @param geom_col_width Numeric. Bar width. By default, set to 85% of the [ggplot2::resolution()] of the data.
-#' @param include_group_feature_means Logical. Whether to include the average feature value in a group on the
-#' y-axis or not. If `FALSE` (default), then no value is shown for the groups. If `TRUE`, then `shapr` includes
-#' the mean of the features in each group.
+#' @param include_group_feature_means Logical.
+#' Whether to show each group's mean feature value alongside its name.
+#' Defaults to `FALSE`. If `TRUE`, all features must be numeric.
+#' Interpret these means cautiously, especially when features have different units or scales.
 #' @param index_explicands_sort Boolean. If `FALSE` (default), then `shapr` plots the explicands in the order
 #' specified in `index_explicands`. If `TRUE`, then `shapr` sort the indices in increasing order based on their id.
 #'

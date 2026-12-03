@@ -108,9 +108,11 @@ Whether to include a scatter_hist indicating the distribution of the data when m
 that the bins are scaled so that when all the bins are stacked they fit the span of the y-axis of the plot.}
 
 \item{include_group_feature_means}{Logical.
-Whether to include the average feature value in a group on the y-axis or not.
-If \code{FALSE} (default), then no value is shown for the groups. If \code{TRUE}, then \code{shapr} includes the mean of the
-features in each group.}
+Whether to represent each group by its mean feature value.
+If \code{FALSE} (default), bar and waterfall plots show group names without feature values.
+If \code{TRUE}, all features must be numeric; the group means are shown in bar and waterfall labels,
+used on the scatter x-axis, and used to color beeswarm points when \code{beeswarm_color_by_feature = TRUE}.
+Interpret these means cautiously, especially when features have different units or scales.}
 
 \item{beeswarm_cex}{Numeric.
 The cex argument of \code{\link[ggbeeswarm:geom_beeswarm]{ggbeeswarm::geom_beeswarm()}}, controlling the spacing in the beeswarm plots.}
@@ -131,6 +133,9 @@ Plots the individual prediction explanations.
 \details{
 See the examples below, or \code{vignette("general_usage", package = "shapr")} for examples of
 how to use the function.
+Group-wise bar and waterfall plots support both numeric and categorical features.
+For group-wise beeswarm plots without feature values, set \code{beeswarm_color_by_feature = FALSE}.
+Group-wise scatter plots and feature-colored beeswarm plots require \code{include_group_feature_means = TRUE}.
 }
 \examples{
 \donttest{

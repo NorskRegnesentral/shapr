@@ -350,3 +350,22 @@ test_that("grouped beeswarm plot", {
   )
   expect_error(plot(grouped_mixed, plot_type = "beeswarm"), "beeswarm_color_by_feature = FALSE")
 })
+
+grouped_numeric <- explain(
+  testing = TRUE,
+  model = model_lm_numeric,
+  x_explain = x_explain_numeric,
+  x_train = x_train_numeric,
+  approach = "independence",
+  group = list(A = c("Solar.R", "Wind"), B = c("Temp", "Day"), C = "Month"),
+  phi0 = p0,
+  seed = 1,
+  verbose = NULL
+)
+
+test_that("grouped bar plot with group feature means", {
+  vdiffr::expect_doppelganger(
+    title = "grouped_bar_plot_group_means",
+    fig = plot(grouped_numeric, index_x_explain = 1, include_group_feature_means = TRUE)
+  )
+})
