@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 - Documented in the `iterative` docstring of `explain()` that the `"vaeac"` and `"regression_surrogate"`
   approaches do not support iterative estimation and always use direct (non-iterative) estimation, with a
-  warning if `iterative = True`. No functional change. (branch: docs/iterative-approach-support)
+  warning if `iterative = True`. No functional change. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 
 ## [0.6.1] - 2026-10-02
 
