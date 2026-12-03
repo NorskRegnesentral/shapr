@@ -201,6 +201,28 @@ class TestInputValidation:
 class TestBasicFunctionality:
     """Basic functionality tests to ensure the library works as expected."""
 
+    def test_explain_prints_python_completion_line(
+        self, california_housing_data, trained_rf_regressor, capfd
+    ):
+        """Test that the R-backed Python wrapper reports completion."""
+        from pyshapr._explain import shapr as r_shapr
+
+        if not hasattr(r_shapr, "cli_finish"):
+            pytest.skip("The installed shapr version does not support completion messages.")
+
+        dfx_train, dfx_explain, dfy_train, _ = california_housing_data
+        explain(
+            model=trained_rf_regressor,
+            x_train=dfx_train,
+            x_explain=dfx_explain.iloc[:1],
+            approach="independence",
+            phi0=dfy_train.mean().item(),
+            seed=1,
+        )
+
+        captured = capfd.readouterr()
+        assert "from Python finished in" in captured.out + captured.err
+
     def test_explain_returns_expected_keys(self, california_housing_data, trained_rf_regressor):
         """Test that explain function returns expected dictionary keys."""
         dfx_train, dfx_explain, dfy_train, dfy_explain = california_housing_data

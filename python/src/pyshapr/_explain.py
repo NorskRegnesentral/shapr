@@ -389,6 +389,9 @@ def explain(
 
     routput.rx2["timing"] = shapr.compute_time(rinternal)
 
+    if hasattr(shapr, "cli_finish"):
+        shapr.cli_finish(rinternal, routput.rx2("timing"))
+
     # Some cleanup when doing testing
     testing = rinternal.rx2("parameters").rx2("testing")[0]
     if testing:

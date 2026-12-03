@@ -2,6 +2,12 @@
 [pyshapr CHANGELOG](https://norskregnesentral.github.io/shapr/py_changelog.html).
 
 
+# shapr (development version)
+
+* `explain()` and `explain_forecast()` now print a completion message, including the total elapsed time when not
+  running in testing mode, whenever `verbose` is not `NULL` (branch: feature/verbose-basic-completion).
+
+
 # shapr 1.1.0
 
 ### New features

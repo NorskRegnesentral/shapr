@@ -16,6 +16,38 @@ cli_topline <- function(verbose, testing, init_time, type, is_python) {
 }
 
 
+#' Print a Completion Message with CLI
+#'
+#' @param internal Internal `shapr` object with call parameters.
+#' @param timing Timing summary returned by [compute_time()].
+#'
+#' @return No return value (but prints a completion message with cli unless `verbose` is `NULL`)
+#'
+#' @export
+#' @keywords internal
+cli_finish <- function(internal, timing) {
+  parameters <- internal$parameters
+  verbose <- parameters$verbose
+
+  if (!is.null(verbose)) {
+    function_name <- if (parameters$type == "regular") "shapr::explain" else "shapr::explain_forecast"
+    function_label <- paste0("{.fn ", function_name, "}")
+    if (isTRUE(parameters$is_python)) {
+      function_label <- paste0(function_label, " from Python")
+    }
+
+    msg <- paste(function_label, "finished")
+    if (isFALSE(parameters$testing)) {
+      total_time_str <- timing$summary$total_time_str
+      msg <- paste(msg, "in {total_time_str}")
+    }
+    cli::cli_alert_success(paste0(msg, "."))
+  }
+
+  return(NULL)
+}
+
+
 #' Print Startup Messages with CLI
 #'
 #' @inheritParams default_doc_export

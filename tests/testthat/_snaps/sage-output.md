@@ -24,6 +24,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R  Wind  Temp  Month     Day
               <int> <num>   <num> <num> <num>  <num>   <num>
@@ -59,6 +60,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 30 batches (mean 1.1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R  Wind  Temp   Month   Day
               <int> <num>   <num> <num> <num>   <num> <num>
@@ -88,6 +90,7 @@
       
       i Using 10 of 32 coalitions. 
       i Coalitions split into 8 batches (mean 1.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R  Wind  Temp Month   Day
               <int> <num>   <num> <num> <num> <num> <num>
@@ -138,6 +141,7 @@
       -- Iteration 5 -----------------------------------------------------------------
       i Using 24 of 32 coalitions, 6 new. 
       i Coalitions split into 6 batches (mean 1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R  Wind  Temp Month   Day
               <int> <num>   <num> <num> <num> <num> <num>
@@ -172,6 +176,7 @@
       
       i Using 4 of 4 coalitions. 
       i Coalitions split into 2 batches (mean 2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none     A     B
               <int> <num> <num> <num>
@@ -205,6 +210,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 30 batches (mean 1.1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id   none Solar.R  Wind  Temp Month     Day
               <int>  <num>   <num> <num> <num> <num>   <num>
@@ -238,6 +244,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 30 batches (mean 1.1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id   none Solar.R  Wind  Temp Month    Day
               <int>  <num>   <num> <num> <num> <num>  <num>
@@ -273,6 +280,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 30 batches (mean 1.1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id    none Solar.R    Wind   Temp     Month    Day
               <int>   <num>   <num>   <num>  <num>     <num>  <num>
@@ -306,6 +314,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R  Wind  Temp  Month    Day
               <int> <num>   <num> <num> <num>  <num>  <num>
@@ -339,6 +348,7 @@
       
       i Using 8 of 8 coalitions. 
       i Coalitions split into 6 batches (mean 1.3 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R  Wind  Temp Month   Day
               <int> <num>   <num> <num> <num> <num> <num>
@@ -373,6 +383,7 @@
       
       i Using 8 of 8 coalitions. 
       i Coalitions split into 6 batches (mean 1.3 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R  Wind  Temp Month   Day
               <int> <num>   <num> <num> <num> <num> <num>
