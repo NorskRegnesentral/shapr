@@ -46,7 +46,7 @@ def grouped_explanation(california_housing_data, trained_rf_regressor):
         group=group,
         seed=1,
     )
-    return explanation, group, dfx_explain.iloc[:3]
+    return explanation, group
 
 
 class TestShaprClassMethods:
@@ -211,7 +211,7 @@ class TestShaprClassMethods:
         import matplotlib.pyplot as plt
         import shap
 
-        explanation, group, x_explain = grouped_explanation
+        explanation, group = grouped_explanation
         result = explanation.get_explanation_dict()["shapley_values_est"]
         shap_exp = explanation.to_shap()
         assert shap_exp.data is None
@@ -222,9 +222,3 @@ class TestShaprClassMethods:
         plt.close()
         shap.plots.beeswarm(shap_exp, show=False)
         plt.close()
-
-        expected_means = np.column_stack(
-            [x_explain[columns].mean(axis=1).to_numpy() for columns in group.values()]
-        )
-        with_means = explanation.to_shap(include_group_feature_means=True)
-        np.testing.assert_allclose(with_means.data, expected_means)

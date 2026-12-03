@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 ### Added
-- Support group-wise explanations in `to_shap()`, with optional numeric group means for plotting.
+- Support converting group-wise explanations with `to_shap()`.
   (branch: martin/group-plotting-geneshap)
 
 ## [0.6.1] - 2026-10-02
