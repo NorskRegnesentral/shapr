@@ -7,6 +7,13 @@ Changes to the underlying `shapr` R package is documented in
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Documentation
+- Documented in the `iterative` docstring of `explain()` that the `"vaeac"` and `"regression_surrogate"`
+  approaches do not support iterative estimation and always use direct (non-iterative) estimation, with a
+  warning if `iterative = True`. No functional change. (branch: docs/iterative-approach-support)
+
 ## [0.6.1] - 2026-10-02
 
 ### Changed

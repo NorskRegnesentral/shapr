@@ -985,6 +985,8 @@ plot_MSEv_eval_crit(explanation_list_named) +
 
 Iterative estimation is the default when computing Shapley values with six or more features (or feature groups), and
 can always be manually overridden by setting `iterative = FALSE` in the `explain()` function.
+The `vaeac` and `regression_surrogate` approaches do not support iterative estimation and always use direct
+(non-iterative) estimation.
 The idea behind iterative estimation is to estimate sufficiently accurate Shapley value estimates faster.
 First, an initial number of coalitions is sampled, then, bootstrapping is used to estimate the variance of the Shapley
 values.

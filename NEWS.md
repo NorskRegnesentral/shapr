@@ -2,6 +2,14 @@
 [pyshapr CHANGELOG](https://norskregnesentral.github.io/shapr/py_changelog.html).
 
 
+# shapr (development version)
+
+### Bug fixes
+* Fixed the grammar of the warning given when `iterative = TRUE` is used with the `vaeac` or `regression_surrogate` approach, and avoided listing `vaeac` more than once when it appears multiple times in a combined `approach` vector. (branch: docs/iterative-approach-support)
+
+### Documentation
+* Documented in `explain()`/`explain_forecast()` and the general usage vignette that the `vaeac` and `regression_surrogate` approaches do not support iterative estimation and always use direct (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `FALSE`, with a warning if `iterative = TRUE`. (branch: docs/iterative-approach-support)
+
 # shapr 1.1.0
 
 ### New features
