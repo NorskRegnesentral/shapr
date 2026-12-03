@@ -5,7 +5,7 @@
 # shapr (development version)
 
 ### Bug fixes
-* Fixed bar and waterfall plots of several observations showing another observation's feature label on a bar when two observations have exactly the same absolute Shapley value. (branch: fix-plot-label-ties)
+* Fixed bar and waterfall plots of several observations showing another observation's feature label on a bar when two observations have exactly the same absolute Shapley value. ([#537](https://github.com/NorskRegnesentral/shapr/pull/537))
 
 # shapr 1.1.0
 
