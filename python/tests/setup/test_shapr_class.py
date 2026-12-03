@@ -31,6 +31,7 @@ def explanation_object(california_housing_data, trained_rf_regressor):
 
 @pytest.fixture(scope="class")
 def grouped_explanation(california_housing_data, trained_rf_regressor):
+    """Create a group-wise Shapr explanation object to test to_shap() with groups."""
     dfx_train, dfx_explain, dfy_train, _ = california_housing_data
     group = {
         "MedInc": ["MedInc", "HouseAge", "AveRooms"],

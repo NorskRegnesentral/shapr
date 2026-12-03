@@ -299,6 +299,7 @@ class Shapr:
             Indices of observations to include. If None, includes all observations.
             If int, includes only that observation. If slice, includes the range.
             Ignored when the explanation holds SAGE values, since SAGE produces a single global explanation.
+
         Returns
         -------
         shap.Explanation
