@@ -393,9 +393,7 @@ plot.shapr <- function(x,
     dt_plot[, start := c(expected, head(end, -1)), by = id]
     dt_plot[, phi_significant := format(phi, digits = digits), by = id]
 
-    # helpers for labelling y-axis correctly
-    # The labels must follow the factor levels of unique_label (the breaks). Re-sorting by abs(phi) here would
-    # interleave observations differently from the levels when |phi| ties across observations, mislabelling bars.
+    # labels for the y-axis, in the same order as the breaks (the factor levels of unique_label)
     desc_labels <- dt_plot[variable != "none" & variable != "rest", description[order(unique_label)]]
     if (top_k_features < x$internal$parameters$n_features) { # if there is a "rest" of collapsed lower-rank features
       desc_labels <- c(
