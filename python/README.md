@@ -154,6 +154,25 @@ import shap
 shap.plots.waterfall(shap_exp[0])  # Plot the first observation
 ```
 
+For group-wise explanations (`group=...`), `to_shap()` returns group Shapley values without
+feature data, so plots do not show or color by feature values. To color a plot using a summary of
+the original features, attach one value per group and observation to the SHAP object before plotting:
+
+```python
+import numpy as np
+
+# Use the same group mapping and explained observations passed to pyshapr.explain().
+shap_exp.data = np.column_stack(
+    [x_explain[columns].mean(axis=1).to_numpy() for columns in group.values()]
+)
+shap.plots.beeswarm(shap_exp)
+```
+
+This example uses group means, which are only plotting summaries and can be misleading when
+features have different units or scales. Each group mean requires all features in that group to be
+numeric; users may instead attach other suitable group-level values. For mixed data, use `np.nan`
+for groups without a meaningful numeric mean; SHAP beeswarm plots display these missing values in gray.
+
 ---
 
 ## Supported Models

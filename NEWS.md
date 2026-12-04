@@ -2,7 +2,10 @@
 [pyshapr CHANGELOG](https://norskregnesentral.github.io/shapr/py_changelog.html).
 
 
-# shapr (development version)
+# shapr 1.1.0.9001
+
+### New features
+* Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use group-aware labels, correct group counts and ties in top-k plots, and optionally label means for all-numeric groups. Groups without means are shown by name, drawn grey in feature-colored beeswarm plots, and skipped in scatter plots. Beeswarm plots now error with a pointer to `col` when a color is passed through `...`. (branch: martin/group-plotting-geneshap)
 
 ### Bug fixes
 * Fixed the grammar of the warning given when `iterative = TRUE` is used with the `vaeac` or `regression_surrogate` approach, and avoided listing `vaeac` more than once when it appears multiple times in a combined `approach` vector. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))

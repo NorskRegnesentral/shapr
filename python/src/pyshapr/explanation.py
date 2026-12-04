@@ -332,7 +332,7 @@ class Shapr:
         if isinstance(idx, int):
             shap_values_df = shap_values_df.iloc[[idx]]
             data = data.iloc[[idx]]
-            base_values = shap_values_df["none"]
+            base_values = shap_values_df["none"].values
         elif isinstance(idx, slice):
             shap_values_df = shap_values_df.iloc[idx]
             data = data.iloc[idx]
@@ -343,7 +343,9 @@ class Shapr:
             raise TypeError("'idx' must be an int or slice.")
 
         shap_vals = shap_values_df[feature_names].values
-        data = data[feature_names].values
+        internal = self._explanation_dict["internal"]
+        is_groupwise = bool(np.ravel(internal["parameters"]["is_groupwise"])[0])
+        data = None if is_groupwise else data[feature_names].values
 
         explanation = Explanation(
             values=shap_vals,

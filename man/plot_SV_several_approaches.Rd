@@ -85,17 +85,20 @@ The following palettes are available for use with these scales:
 OrRd, PuBu, PuBuGn, PuRd, Purples, RdPu, Reds, YlGn, YlGnBu, YlOrBr, YlOrRd}
 }}
 
-\item{include_group_feature_means}{Logical. Whether to include the average feature value in a group on the
-y-axis or not. If \code{FALSE} (default), then no value is shown for the groups. If \code{TRUE}, then \code{shapr} includes
-the mean of the features in each group.}
+\item{include_group_feature_means}{Logical.
+Whether to show each group's mean feature value alongside its name.
+Defaults to \code{FALSE}. If \code{TRUE}, means are shown only for groups whose features are all numeric;
+other groups are shown by name.
+Interpret these means cautiously, especially when features have different units or scales.}
 }
 \value{
 A \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} object.
 }
 \description{
 Make plots to visualize and compare the estimated Shapley values for a list of
-\code{\link[=explain]{explain()}} objects applied to the same data and model. For group-wise Shapley values,
-the features values plotted are the mean feature values for all features in each group.
+\code{\link[=explain]{explain()}} objects applied to the same data and model.
+For group-wise Shapley values, group names are shown without feature values by default.
+Set \code{include_group_feature_means = TRUE} to also show the mean feature value for each numeric group.
 }
 \examples{
 \dontrun{

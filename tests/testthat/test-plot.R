@@ -311,3 +311,94 @@ test_that("plot_SV_several_approaches_explanations", {
     )
   )
 })
+
+grouped_mixed <- explain(
+  testing = TRUE,
+  model = model_lm_mixed,
+  x_explain = x_explain_mixed,
+  x_train = x_train_mixed,
+  approach = "independence",
+  group = list(A = c("Solar.R", "Wind"), B = c("Temp", "Day"), C = "Month_factor"),
+  phi0 = p0,
+  seed = 1,
+  verbose = NULL
+)
+
+test_that("grouped bar plot", {
+  vdiffr::expect_doppelganger(
+    title = "grouped_bar_plot",
+    fig = plot(grouped_mixed, index_x_explain = 1, top_k_features = 1)
+  )
+
+  tied <- grouped_mixed
+  tied$shapley_values_est <- data.table::copy(tied$shapley_values_est)
+  tied$shapley_values_est[, c("A", "B", "C") := list(1, 1, 1)]
+  p <- plot(tied, index_x_explain = 1, top_k_features = 1, print_ggplot = FALSE)
+  tied_for_waterfall <- data.table::copy(tied)
+  tied_for_waterfall$shapley_values_est[, c("A", "B", "C") := list(1, 1, 0)]
+  waterfall_tied <- plot(
+    tied_for_waterfall,
+    plot_type = "waterfall",
+    index_x_explain = 1,
+    top_k_features = 1,
+    print_ggplot = FALSE
+  )
+  waterfall <- plot(grouped_mixed, plot_type = "waterfall", index_x_explain = 1, print_ggplot = FALSE)
+  comparison <- plot_SV_several_approaches(list(independence = grouped_mixed), print_ggplot = FALSE)
+  expect_equal(length(unique(waterfall_tied$data[variable != "none", rank_waterfall])), 2L)
+  expect_no_error(ggplot2::ggplot_build(waterfall_tied))
+  expect_equal(
+    list(p$data[variable == "rest", phi], p$labels$x, p$labels$y, waterfall$labels$x, comparison$labels$x),
+    list(2, "Group", "Group contribution", "Group", "Group")
+  )
+})
+
+test_that("grouped beeswarm plot", {
+  skip_if_not_installed("ggbeeswarm")
+  vdiffr::expect_doppelganger(
+    title = "grouped_beeswarm_plot",
+    fig = plot(grouped_mixed, plot_type = "beeswarm", beeswarm_color_by_feature = FALSE)
+  )
+  expect_error(plot(grouped_mixed, plot_type = "beeswarm"), "beeswarm_color_by_feature = FALSE")
+})
+
+grouped_numeric <- explain(
+  testing = TRUE,
+  model = model_lm_numeric,
+  x_explain = x_explain_numeric,
+  x_train = x_train_numeric,
+  approach = "independence",
+  group = list(A = c("Solar.R", "Wind"), B = c("Temp", "Day"), C = "Month"),
+  phi0 = p0,
+  seed = 1,
+  verbose = NULL
+)
+
+test_that("grouped bar plot with group feature means", {
+  vdiffr::expect_doppelganger(
+    title = "grouped_bar_plot_group_means",
+    fig = plot(grouped_numeric, index_x_explain = 1, include_group_feature_means = TRUE)
+  )
+})
+
+test_that("grouped plots with group feature means for mixed data", {
+  skip_if_not_installed("ggbeeswarm")
+  vdiffr::expect_doppelganger(
+    title = "grouped_beeswarm_plot_group_means_mixed",
+    fig = plot(grouped_mixed, plot_type = "beeswarm", include_group_feature_means = TRUE)
+  )
+
+  expect_message(
+    scatter <- plot(grouped_mixed, plot_type = "scatter", include_group_feature_means = TRUE, print_ggplot = FALSE),
+    "Skipping groups without numeric means in the scatter plot: C"
+  )
+  vdiffr::expect_doppelganger(title = "grouped_scatter_plot_group_means_mixed", fig = scatter)
+})
+
+test_that("beeswarm plot asks for col instead of color in ...", {
+  expect_error(plot(explain_mixed, plot_type = "beeswarm", color = "red"), "Use .col. to set the colors")
+  expect_error(
+    plot(explain_mixed, plot_type = "beeswarm", beeswarm_color_by_feature = FALSE, colour = "red"),
+    "Use .col. to set the colors"
+  )
+})
