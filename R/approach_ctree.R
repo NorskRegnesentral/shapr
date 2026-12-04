@@ -280,9 +280,9 @@ sample_ctree <- function(tree,
     if (use_all_obs) {
       newrowno <- rowno[fit.nodes == pred.nodes]
     } else {
-      newrowno <- sample(rowno[fit.nodes == pred.nodes], n_MC_samples,
-        replace = TRUE
-      )
+      leaf_rowno <- rowno[fit.nodes == pred.nodes]
+      # Index with sample.int, as sample() draws from 1:x when the leaf has a single row x
+      newrowno <- leaf_rowno[sample.int(length(leaf_rowno), n_MC_samples, replace = TRUE)]
     }
 
     depDT <- data.table::data.table(x_train[newrowno,

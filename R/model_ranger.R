@@ -45,7 +45,7 @@ model_checker.ranger <- function(x) {
     )
   }
 
-  if (x$treetype == "survival") {
+  if (x$treetype == "Survival") {
     cli::cli_abort(
       paste0(
         "We currently don't support explanation of survival type of ranger models."
