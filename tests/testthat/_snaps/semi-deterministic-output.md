@@ -124,6 +124,7 @@
       1:          1 42.44 (0) -4.54 (0)   8.27 (0) 17.53 (0) -5.58 (0) -3.07 (0)
       2:          2 42.44 (0)  2.25 (0)  -3.34 (0) -5.22 (0) -5.58 (0) -1.97 (0)
       3:          3 42.44 (0)  3.70 (0) -18.61 (0) -1.43 (0) -2.54 (0)  1.31 (0)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
@@ -188,6 +189,7 @@
       1:          1  42.44   0.63  13.76  -1.79
       2:          2  42.44   0.55 -13.19  -1.24
       3:          3  42.44 -18.13  -0.20   0.76
+      v `shapr::explain()` finished.
     Output
          explain_id  none        A        B       C
               <int> <num>    <num>    <num>   <num>
@@ -283,6 +285,7 @@
               <int>  <char>       <char>      <char>      <char>       <char>
       1:          1 4.9 (0) -1.59 (0.77) 0.81 (0.79) 0.29 (0.40)  0.14 (0.48)
       2:          2 4.9 (0) -1.46 (0.93) 1.56 (0.97) 0.40 (0.46) -2.48 (0.59)
+      v `shapr::explain()` finished.
     Output
          explain_id  none     S1     S2     S3      S4
               <int> <num>  <num>  <num>  <num>   <num>

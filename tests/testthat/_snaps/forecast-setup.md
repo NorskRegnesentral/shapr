@@ -151,6 +151,7 @@
       
       i Using 4 of 4 coalitions. 
       i Coalitions split into 4 batches (mean 1 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none  Temp   Wind
                <int>   <int> <num> <num>  <num>

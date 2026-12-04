@@ -12,8 +12,7 @@
 #'  `"scatter"` plots the feature values on the x-axis and Shapley values on the y-axis, as well as
 #'  (optionally) a background scatter_hist showing the distribution of the feature data.
 #'  `"beeswarm"` summarizes the distribution of the Shapley values along the x-axis for all the features.
-#'  Each point gives the Shapley value of a given instance, where the points are colored by the feature value
-#'  of that instance.
+#'  Each point gives the Shapley value of a given instance, colored by its feature value by default.
 #'  For SAGE values (`scope = "global"` in [explain()]), only `"bar"` and `"waterfall"` are supported, as SAGE
 #'  produces a single global loss-based explanation rather than per-observation prediction explanations.
 #' @param digits Integer.
@@ -37,8 +36,9 @@
 #' and to all observations for `plot_type = "scatter"` and `"beeswarm"`.
 #' @param top_k_features Integer.
 #' How many features to include in the plot.
+#' For group-wise explanations this counts groups rather than individual features.
 #' E.g. if you have 15 features in your model you can plot the 5 most important features,
-#' for each explanation, by setting `top_k_features = 1:5`.
+#' for each explanation, by setting `top_k_features = 5`.
 #' Applicable for `plot_type` `"bar"` and `"waterfall"`
 #' @param col Character vector (where length depends on plot type).
 #' The color codes (hex codes or other names understood by [ggplot2::ggplot()]) for positive and negative
@@ -58,6 +58,7 @@
 #' and the third colors low feature values.
 #' For instance, `col = c("red", "yellow", "blue")` will make high values red, mid-range values yellow,
 #' and low values blue.
+#' If `beeswarm_color_by_feature = FALSE`, a single color can be given instead.
 #' For `plot_type = "scatter"`, a single color is to be given, which determines the color of the points on the
 #' scatter plot.
 #' @param bar_plot_order Character.
@@ -75,16 +76,26 @@
 #' Whether to include a scatter_hist indicating the distribution of the data when making the scatter plot. Note
 #' that the bins are scaled so that when all the bins are stacked they fit the span of the y-axis of the plot.
 #' @param include_group_feature_means Logical.
-#' Whether to include the average feature value in a group on the y-axis or not.
-#' If `FALSE` (default), then no value is shown for the groups. If `TRUE`, then `shapr` includes the mean of the
-#' features in each group.
+#' Whether to represent each group by its mean feature value.
+#' If `FALSE` (default), bar and waterfall plots show group names without feature values.
+#' If `TRUE`, means are calculated for groups containing only numeric features. Other groups are shown by name
+#' in bar and waterfall labels, colored grey in feature-colored beeswarm plots, and skipped in scatter plots.
+#' Scatter plots report skipped groups and error if none of the requested groups has a mean.
+#' Interpret these means cautiously, especially when features have different units or scales.
 #' @param beeswarm_cex Numeric.
 #' The cex argument of [ggbeeswarm::geom_beeswarm()], controlling the spacing in the beeswarm plots.
+#' @param beeswarm_color_by_feature Logical.
+#' Whether to color beeswarm points by feature value. Set to `FALSE` to plot group-wise Shapley values
+#' without requiring a single feature value per group.
 #' @param ... Other arguments passed to underlying functions,
 #' like [ggbeeswarm::geom_beeswarm()] for `plot_type = "beeswarm"`.
 #'
 #' @details See the examples below, or `vignette("general_usage", package = "shapr")` for examples of
 #' how to use the function.
+#' Group-wise bar and waterfall plots support both numeric and categorical features.
+#' For group-wise beeswarm plots without feature values, set `beeswarm_color_by_feature = FALSE`.
+#' Group-wise scatter plots and feature-colored beeswarm plots require `include_group_feature_means = TRUE`.
+#' When some groups do not have a mean, scatter plots skip those groups and report their names.
 #'
 #' @return ggplot object with plots of the Shapley value explanations
 #'
@@ -207,6 +218,7 @@ plot.shapr <- function(x,
                        scatter_hist = TRUE,
                        include_group_feature_means = FALSE,
                        beeswarm_cex = 1 / length(index_x_explain)^(1 / 4),
+                       beeswarm_color_by_feature = TRUE,
                        ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     cli::cli_abort("ggplot2 is not installed. Please run {.run install.packages('ggplot2')}")
@@ -258,45 +270,53 @@ plot.shapr <- function(x,
       index_x_explain <- seq_len(n_explain)
     }
   }
-  if (is.null(top_k_features)) top_k_features <- x$internal$parameters$n_features + 1
+  is_groupwise <- x$internal$parameters$is_groupwise
+  n_plot_features <- if (is_groupwise) x$internal$parameters$n_shapley_values else x$internal$parameters$n_features
+  if (is.null(top_k_features)) top_k_features <- n_plot_features + 1
   if (length(beeswarm_cex) == 0 || is.infinite(beeswarm_cex)) {
     beeswarm_cex <- 1 / length(index_x_explain)^(1 / 4)
   }
 
-  is_groupwise <- x$internal$parameters$is_groupwise
+  if (plot_type == "beeswarm" &&
+    (!is.logical(beeswarm_color_by_feature) || length(beeswarm_color_by_feature) != 1 ||
+      is.na(beeswarm_color_by_feature))) {
+    cli::cli_abort("`beeswarm_color_by_feature` must be a single logical value.")
+  }
+
+  numeric_groups <- character()
 
   # For group-wise Shapley values, we check if we are to take the mean over grouped features
   if (is_groupwise) {
-    if (is.na(include_group_feature_means) ||
-      !is.logical(include_group_feature_means) ||
-      length(include_group_feature_means) > 1) {
+    if (!is.logical(include_group_feature_means) ||
+      length(include_group_feature_means) != 1 ||
+      is.na(include_group_feature_means)) {
       cli::cli_abort("`include_group_feature_means` must be single logical.")
     }
-    if (!include_group_feature_means && plot_type %in% c("scatter", "beeswarm")) {
+    if (!include_group_feature_means &&
+      (plot_type == "scatter" || (plot_type == "beeswarm" && beeswarm_color_by_feature))) {
       cli::cli_abort(paste0(
         "`shapr` cannot make a `", plot_type, "` plot for group-wise Shapley values, as the plot needs a ",
         "single feature value for the whole group.\n",
         "For numerical data, the user can set `include_group_feature_means = TRUE` to use the mean of all ",
-        "grouped features. The user should use this option cautiously to not misinterpret the explanations."
+        "grouped features. The user should use this option cautiously to not misinterpret the explanations.",
+        if (plot_type == "beeswarm") " Alternatively, set `beeswarm_color_by_feature = FALSE`."
       ))
     }
 
-    if (any(x$internal$objects$feature_specs$classes != "numeric")) {
-      cli::cli_abort("`include_group_feature_means` cannot be `TRUE` for datasets with non-numerical features.")
+    if (include_group_feature_means) {
+      group_means <- calculate_group_feature_means(
+        x$internal$data$x_explain,
+        x$internal$parameters$group,
+        x$internal$objects$feature_specs$classes
+      )
+      numeric_groups <- group_means$numeric_groups
+      x$internal$data$x_explain <- group_means$means
+      x$internal$data$x_train <- calculate_group_feature_means(
+        x$internal$data$x_train,
+        x$internal$parameters$group,
+        x$internal$objects$feature_specs$classes
+      )$means
     }
-
-    # Take the mean over the grouped features and update the feature name to the group name
-    x$internal$data$x_explain <-
-      x$internal$data$x_explain[, lapply(
-        x$internal$parameters$group,
-        function(cols) rowMeans(.SD[, .SD, .SDcols = cols], na.rm = TRUE)
-      )]
-
-    x$internal$data$x_train <-
-      x$internal$data$x_train[, lapply(
-        x$internal$parameters$group,
-        function(cols) rowMeans(.SD[, .SD, .SDcols = cols], na.rm = TRUE)
-      )]
   }
 
   # melting Kshap
@@ -311,7 +331,11 @@ plot.shapr <- function(x,
   if ((!is_groupwise || include_group_feature_means) && !is_global) {
     desc_mat <- trimws(format(x$internal$data$x_explain, digits = digits))
     for (i in seq_len(ncol(desc_mat))) {
-      desc_mat[, i] <- paste0(shap_names[i], " = ", desc_mat[, i])
+      desc_mat[, i] <- if (is_groupwise && !(shap_names[i] %in% numeric_groups)) {
+        shap_names[i]
+      } else {
+        paste0(shap_names[i], " = ", desc_mat[, i])
+      }
     }
   } else {
     desc_mat <- trimws(format(x$shapley_values_est[, -c("none")], digits = digits))
@@ -339,7 +363,8 @@ plot.shapr <- function(x,
     bar_plot_phi0 <- FALSE
   }
 
-  if (plot_type == "scatter" || plot_type == "beeswarm") {
+  factor_features <- NULL
+  if (plot_type == "scatter" || (plot_type == "beeswarm" && beeswarm_color_by_feature)) {
     # Add feature values to data table
     dt_feature_vals <- data.table::copy(x$internal$data$x_explain)
     dt_feature_vals <- as.data.table(cbind(none = NA, dt_feature_vals))
@@ -360,7 +385,13 @@ plot.shapr <- function(x,
   if (plot_type == "scatter") {
     # Only plot the desired observations
     dt_plot <- dt_plot[id %in% index_x_explain]
-    gg <- make_scatter_plot(dt_plot, scatter_features, scatter_hist, col, factor_features)
+    groups_without_means <- if (is_groupwise) {
+      setdiff(names(x$internal$parameters$group), numeric_groups)
+    } else {
+      NULL
+    }
+    gg <- make_scatter_plot(dt_plot, scatter_features, scatter_hist, col, factor_features, groups_without_means)
+    if (is_groupwise) gg <- gg + ggplot2::labs(x = "Mean feature values")
   } else if (plot_type == "beeswarm") {
     gg <- make_beeswarm_plot(dt_plot,
       col,
@@ -368,6 +399,7 @@ plot.shapr <- function(x,
       x,
       factor_features,
       beeswarm_cex = beeswarm_cex,
+      color_by_feature = beeswarm_color_by_feature,
       ...
     )
   } else { # if bar or waterfall plot
@@ -384,7 +416,8 @@ plot.shapr <- function(x,
       )
     }
 
-    dt_plot <- order_for_plot(dt_plot, x$internal$parameters$n_features, bar_plot_order, top_k_features)
+    rest_label <- paste(n_plot_features - top_k_features, if (is_groupwise) "other groups" else "other features")
+    dt_plot <- order_for_plot(dt_plot, rest_label, bar_plot_order, top_k_features)
 
     # compute start and end values for waterfall rectangles
     data.table::setorder(dt_plot, rank_waterfall)
@@ -395,9 +428,9 @@ plot.shapr <- function(x,
 
     # labels for the y-axis, in the same order as the breaks (the factor levels of unique_label)
     desc_labels <- dt_plot[variable != "none" & variable != "rest", description[order(unique_label)]]
-    if (top_k_features < x$internal$parameters$n_features) { # if there is a "rest" of collapsed lower-rank features
+    if (top_k_features < n_plot_features) { # if there is a "rest" of collapsed lower-rank features
       desc_labels <- c(
-        paste(x$internal$parameters$n_features - top_k_features, "other features"),
+        rest_label,
         desc_labels
       )
     }
@@ -412,6 +445,14 @@ plot.shapr <- function(x,
       gg <- make_bar_plot(dt_plot, bar_plot_phi0, col, breaks, desc_labels, is_global)
     } else if (plot_type == "waterfall") {
       gg <- make_waterfall_plot(dt_plot, expected, col, digits, bar_plot_order, breaks, desc_labels, is_global)
+    }
+    if (is_groupwise) {
+      gg <- gg + ggplot2::labs(x = if (include_group_feature_means && !is_global) {
+        "Group and mean feature value"
+      } else {
+        "Group"
+      })
+      if (plot_type == "bar") gg <- gg + ggplot2::labs(y = "Group contribution")
     }
   }
 
@@ -487,7 +528,7 @@ compute_scatter_hist_values <- function(dt_plot, scatter_features) {
   return(dt_scatter_hist)
 }
 
-make_scatter_plot <- function(dt_plot, scatter_features, scatter_hist, col, factor_cols) {
+make_scatter_plot <- function(dt_plot, scatter_features, scatter_hist, col, factor_cols, groups_without_means = NULL) {
   if (is.null(col)) {
     col <- "#619CFF"
   } else if (length(col) != 1) {
@@ -507,6 +548,19 @@ make_scatter_plot <- function(dt_plot, scatter_features, scatter_hist, col, fact
         "Some or all of the listed feature names in 'scatter_features' do not match the names in the data."
       )
     }
+  }
+
+  skipped_groups <- intersect(scatter_features, groups_without_means)
+  if (length(skipped_groups) > 0) {
+    cli::cli_inform(paste0(
+      "Skipping groups without numeric means in the scatter plot: ",
+      paste(skipped_groups, collapse = ", "),
+      "."
+    ))
+    scatter_features <- setdiff(scatter_features, groups_without_means)
+  }
+  if (length(scatter_features) == 0) {
+    cli::cli_abort("No groups with numeric means were selected for the scatter plot.")
   }
 
   dt_plot <- dt_plot[variable %in% scatter_features]
@@ -570,11 +624,11 @@ make_scatter_plot <- function(dt_plot, scatter_features, scatter_hist, col, fact
   return(gg)
 }
 
-order_for_plot <- function(dt_plot, N_features, bar_plot_order, top_k_features) {
+order_for_plot <- function(dt_plot, rest_label, bar_plot_order, top_k_features) {
   if (bar_plot_order == "largest_first") {
-    dt_plot[variable != "none", rank := data.table::frank(-abs(phi)), by = "id"]
+    dt_plot[variable != "none", rank := data.table::frank(-abs(phi), ties.method = "first"), by = "id"]
   } else if (bar_plot_order == "smallest_first") {
-    dt_plot[variable != "none", rank := data.table::frank(abs(phi)), by = "id"]
+    dt_plot[variable != "none", rank := data.table::frank(abs(phi), ties.method = "first"), by = "id"]
   } else if (bar_plot_order == "original") {
     dt_plot[variable != "none", rank := seq_along(phi), by = "id"]
   }
@@ -584,7 +638,7 @@ order_for_plot <- function(dt_plot, N_features, bar_plot_order, top_k_features) 
   dt_plot[rank > top_k_features, phi := sum(phi), by = id]
   dt_plot[rank > top_k_features, variable := "rest", by = id]
   dt_plot[variable == "rest", rank := min(rank), by = id]
-  dt_plot[variable == "rest", description := paste(N_features - top_k_features, "other features")]
+  dt_plot[variable == "rest", description := rest_label]
   dt_plot[variable == "rest", sign := ifelse(phi < 0, "Decreases", "Increases")]
   dt_plot <- unique(dt_plot)
 
@@ -601,9 +655,9 @@ order_for_plot <- function(dt_plot, N_features, bar_plot_order, top_k_features) 
   }
   dt_plot[, unique_label := factor(unique_label, levels = unique_levels)]
   if (bar_plot_order == "largest_first") {
-    dt_plot[variable != "none", rank_waterfall := data.table::frank(abs(phi)), by = "id"]
+    dt_plot[variable != "none", rank_waterfall := order(order(abs(phi), unique_label)), by = "id"]
   } else if (bar_plot_order == "smallest_first") {
-    dt_plot[variable != "none", rank_waterfall := data.table::frank(-abs(phi)), by = "id"]
+    dt_plot[variable != "none", rank_waterfall := order(order(-abs(phi), unique_label)), by = "id"]
   } else if (bar_plot_order == "original") {
     dt_plot[variable != "none", rank_waterfall := rev(seq_along(phi)), by = "id"]
   }
@@ -650,9 +704,29 @@ make_beeswarm_plot <- function(dt_plot,
                                x,
                                factor_cols,
                                beeswarm_cex,
+                               color_by_feature,
                                ...) {
+  if (any(c("color", "colour") %in% names(list(...)))) {
+    cli::cli_abort("Use {.arg col} to set the colors of the beeswarm plot, not {.arg color} in {.arg ...}.")
+  }
   if (!requireNamespace("ggbeeswarm", quietly = TRUE)) {
     cli::cli_abort("ggbeeswarm is not installed. Please run {.run install.packages('ggbeeswarm')}.")
+  }
+
+  if (!color_by_feature) {
+    if (is.null(col)) col <- "grey30"
+    if (length(col) != 1) {
+      cli::cli_abort("'col' must be of length 1 when coloring beeswarm points uniformly.")
+    }
+    dt_plot <- dt_plot[variable != "none" & id %in% index_x_explain]
+    gg <- ggplot2::ggplot(dt_plot, ggplot2::aes(x = variable, y = phi)) +
+      ggplot2::geom_hline(yintercept = 0, color = "grey70", linewidth = 0.5) +
+      ggbeeswarm::geom_beeswarm(priority = "random", cex = beeswarm_cex, color = col, ...) +
+      ggplot2::coord_flip() +
+      ggplot2::theme_classic() +
+      ggplot2::theme(panel.grid.major.y = ggplot2::element_line(colour = "grey90", linetype = "dashed")) +
+      ggplot2::labs(x = "", y = "Shapley value")
+    return(gg)
   }
 
   if (is.null(col)) {
@@ -712,6 +786,7 @@ make_beeswarm_plot <- function(dt_plot,
       barwidth = 0.5, barheight = 10
     ))
 
+  color_label <- if (x$internal$parameters$is_groupwise) "Mean feature \n value" else "Feature \n value"
   if (length(col) == 3) { # check is col-parameter is the default
     gg <- gg +
       ggplot2::scale_color_gradient2(
@@ -720,7 +795,7 @@ make_beeswarm_plot <- function(dt_plot,
         breaks = c(0, 1),
         limits = c(0, 1),
         labels = c("Low", "High"),
-        name = "Feature \n value"
+        name = color_label
       )
   } else if (length(col) == 2) { # allow user to specify three colors
     gg <- gg +
@@ -730,7 +805,7 @@ make_beeswarm_plot <- function(dt_plot,
         breaks = c(0, 1),
         limits = c(0, 1),
         labels = c("Low", "High"),
-        name = "Feature \n value"
+        name = color_label
       )
   }
 
@@ -1501,8 +1576,9 @@ make_MSEv_coalition_plots <- function(MSEv_coalition_dt,
 #'
 #' @description
 #' Make plots to visualize and compare the estimated Shapley values for a list of
-#' [shapr::explain()] objects applied to the same data and model. For group-wise Shapley values,
-#' the features values plotted are the mean feature values for all features in each group.
+#' [shapr::explain()] objects applied to the same data and model.
+#' For group-wise Shapley values, group names are shown without feature values by default.
+#' Set `include_group_feature_means = TRUE` to also show the mean feature value for each numeric group.
 #'
 #' @inheritParams plot_MSEv_eval_crit
 #' @inheritParams plot.shapr
@@ -1536,9 +1612,11 @@ make_MSEv_coalition_plots <- function(MSEv_coalition_dt,
 #' ("`free_x`", "`free_y`")? The user has to change the latter manually depending on the value of `horizontal_bars`.
 #' @param facet_ncol  Integer. The number of columns in the facet grid. Default is `facet_ncol = 2`.
 #' @param geom_col_width Numeric. Bar width. By default, set to 85% of the [ggplot2::resolution()] of the data.
-#' @param include_group_feature_means Logical. Whether to include the average feature value in a group on the
-#' y-axis or not. If `FALSE` (default), then no value is shown for the groups. If `TRUE`, then `shapr` includes
-#' the mean of the features in each group.
+#' @param include_group_feature_means Logical.
+#' Whether to show each group's mean feature value alongside its name.
+#' Defaults to `FALSE`. If `TRUE`, means are shown only for groups whose features are all numeric;
+#' other groups are shown by name.
+#' Interpret these means cautiously, especially when features have different units or scales.
 #' @param index_explicands_sort Boolean. If `FALSE` (default), then `shapr` plots the explicands in the order
 #' specified in `index_explicands`. If `TRUE`, then `shapr` sort the indices in increasing order based on their id.
 #'
@@ -1787,6 +1865,7 @@ plot_SV_several_approaches <- function(explanation_list,
   # Get the breaks and direction for the fill aesthetic
   breaks <- if (horizontal_bars) rev(levels(dt_Shapley_values_long$.method)) else levels(dt_Shapley_values_long$.method)
   direction <- if (horizontal_bars) -1 else 1
+  is_groupwise <- explanation_list[[1]]$internal$parameters$is_groupwise
 
   # Plot --------------------------------------------------------------------------------
   figure <- ggplot2::ggplot(dt_Shapley_values_long, ggplot2::aes(x = .description, y = .phi))
@@ -1799,8 +1878,16 @@ plot_SV_several_approaches <- function(explanation_list,
     ) +
     ggplot2::facet_wrap(~.header, scales = facet_scales, labeller = "label_value", ncol = facet_ncol) +
     ggplot2::labs(
-      x = "Feature and value",
-      y = bquote("Feature contribution (Shapley value" ~ phi[j] * ")"),
+      x = if (is_groupwise) {
+        if (include_group_feature_means) "Group and mean feature value" else "Group"
+      } else {
+        "Feature and value"
+      },
+      y = if (is_groupwise) {
+        bquote("Group contribution (Shapley value" ~ phi[j] * ")")
+      } else {
+        bquote("Feature contribution (Shapley value" ~ phi[j] * ")")
+      },
       fill = "Method"
     ) +
     ggplot2::guides(x = ggplot2::guide_axis(n.dodge = axis_labels_n_dodge, angle = axis_labels_rotate_angle)) +
@@ -1975,25 +2062,31 @@ create_feature_descriptions_dt <- function(explanation_list,
   if (explanation_list[[1]]$internal$parameters$is_groupwise) {
     # Group-wise Shapley values
 
-    if (include_group_feature_means && any(explanation_list[[1]]$internal$objects$feature_specs$classes != "numeric")) {
-      cli::cli_abort("`include_group_feature_means` cannot be `TRUE` for datasets with non-numerical features.")
-    }
-
     # Get the relevant explicands
     x_explain <- explanation_list[[1]]$internal$data$x_explain[index_explicands]
 
     # Check if we are to compute the mean feature value within each group for each explicand
     if (include_group_feature_means) {
-      feature_groups <- explanation_list[[1]]$internal$parameters$group
-      x_explain <-
-        x_explain[, lapply(feature_groups, function(cols) rowMeans(.SD[, .SD, .SDcols = cols], na.rm = TRUE))]
+      group_means <- calculate_group_feature_means(
+        x_explain,
+        explanation_list[[1]]$internal$parameters$group,
+        explanation_list[[1]]$internal$objects$feature_specs$classes
+      )
+      x_explain <- group_means$means
 
       # Extract only the relevant columns
       x_explain <- x_explain[, only_these_features_wo_none, with = FALSE]
 
       # Create the description matrix
       desc_mat <- trimws(format(x_explain, digits = digits))
-      for (i in seq_len(ncol(desc_mat))) desc_mat[, i] <- paste0(colnames(desc_mat)[i], " = ", desc_mat[, i])
+      for (i in seq_len(ncol(desc_mat))) {
+        group_name <- colnames(desc_mat)[i]
+        desc_mat[, i] <- if (group_name %in% group_means$numeric_groups) {
+          paste0(group_name, " = ", desc_mat[, i])
+        } else {
+          group_name
+        }
+      }
     } else {
       # Create the description matrix
       desc_mat <- matrix(rep(only_these_features_wo_none, each = nrow(x_explain)), nrow = nrow(x_explain))
@@ -2025,6 +2118,24 @@ create_feature_descriptions_dt <- function(explanation_list,
   dt_desc_long$.description <- factor(dt_desc_long$.description, levels = levels, ordered = TRUE)
 
   return(dt_desc_long)
+}
+
+#' @keywords internal
+calculate_group_feature_means <- function(x, feature_groups, feature_classes) {
+  numeric_groups <- vapply(feature_groups, function(cols) all(feature_classes[cols] %in% "numeric"), logical(1))
+  means <- lapply(seq_along(feature_groups), function(i) {
+    if (numeric_groups[i]) {
+      rowMeans(x[, .SD, .SDcols = feature_groups[[i]]], na.rm = TRUE)
+    } else {
+      rep(NA_real_, nrow(x))
+    }
+  })
+  names(means) <- names(feature_groups)
+
+  return(list(
+    means = data.table::as.data.table(means),
+    numeric_groups = names(feature_groups)[numeric_groups]
+  ))
 }
 
 #' @keywords internal

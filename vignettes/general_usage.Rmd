@@ -2007,6 +2007,23 @@ plot(explanation_group, bar_plot_phi0 = TRUE, index_x_explain = c(1, 6))
 
 ![](figure_general_usage/group-1.webp)
 
+Grouped bar and waterfall plots show group names and contributions, also
+when the data contain categorical features. `top_k_features` counts groups,
+with the remaining contributions combined under an "other groups" label.
+For a beeswarm plot that does not require feature values, use:
+
+```r
+plot(explanation_group, plot_type = "beeswarm", beeswarm_color_by_feature = FALSE)
+```
+
+Scatter plots and feature-colored beeswarm plots require a single value
+for each group. Setting `include_group_feature_means = TRUE` uses the mean
+for groups containing only numeric features. Other groups are shown by
+name in bar and waterfall labels, colored grey in feature-colored
+beeswarm plots, and skipped with a message in scatter plots. Scatter plots
+error if none of the requested groups has a mean. Interpret group means
+cautiously, especially when features have different units or scales.
+
 ## Explain custom models
 
 `shapr` currently natively supports explanation of predictions from

@@ -163,6 +163,7 @@
       -- Iteration 5 -----------------------------------------------------------------
       i Using 24 of 32 coalitions, 6 new. 
       i Coalitions split into 6 batches (mean 1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>

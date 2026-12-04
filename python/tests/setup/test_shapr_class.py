@@ -5,6 +5,7 @@ These tests verify that the Shapr class methods work correctly and
 produce consistent output.
 """
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -26,6 +27,27 @@ def explanation_object(california_housing_data, trained_rf_regressor):
         seed=1,
     )
     return explanation
+
+
+@pytest.fixture(scope="class")
+def grouped_explanation(california_housing_data, trained_rf_regressor):
+    """Create a group-wise Shapr explanation object to test to_shap() with groups."""
+    dfx_train, dfx_explain, dfy_train, _ = california_housing_data
+    group = {
+        "MedInc": ["MedInc", "HouseAge", "AveRooms"],
+        "B": ["AveBedrms", "Population", "AveOccup"],
+        "C": ["Latitude", "Longitude"],
+    }
+    explanation = explain(
+        model=trained_rf_regressor,
+        x_train=dfx_train,
+        x_explain=dfx_explain.iloc[:3],
+        approach="independence",
+        phi0=dfy_train.mean().item(),
+        group=group,
+        seed=1,
+    )
+    return explanation, group
 
 
 class TestShaprClassMethods:
@@ -184,3 +206,20 @@ class TestShaprClassMethods:
         # Check it's a SHAP Explanation object
         assert isinstance(shap_exp, shap.Explanation)
         assert shap_exp.values.shape == (2, 8)  # 2 observations, 8 features
+
+    def test_to_shap_grouped(self, grouped_explanation):
+        """Test to_shap() conversion for group-wise explanations."""
+        import matplotlib.pyplot as plt
+        import shap
+
+        explanation, group = grouped_explanation
+        result = explanation.get_explanation_dict()["shapley_values_est"]
+        shap_exp = explanation.to_shap()
+        assert shap_exp.data is None
+        assert shap_exp.feature_names == list(group)
+        np.testing.assert_allclose(shap_exp.values, result[list(group)].to_numpy())
+
+        shap.plots.waterfall(shap_exp[0], show=False)
+        plt.close()
+        shap.plots.beeswarm(shap_exp, show=False)
+        plt.close()

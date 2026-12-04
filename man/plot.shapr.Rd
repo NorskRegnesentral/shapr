@@ -18,6 +18,7 @@
   scatter_hist = TRUE,
   include_group_feature_means = FALSE,
   beeswarm_cex = 1/length(index_x_explain)^(1/4),
+  beeswarm_color_by_feature = TRUE,
   ...
 )
 }
@@ -33,8 +34,7 @@ contribution (their Shapley values).
 \code{"scatter"} plots the feature values on the x-axis and Shapley values on the y-axis, as well as
 (optionally) a background scatter_hist showing the distribution of the feature data.
 \code{"beeswarm"} summarizes the distribution of the Shapley values along the x-axis for all the features.
-Each point gives the Shapley value of a given instance, where the points are colored by the feature value
-of that instance.
+Each point gives the Shapley value of a given instance, colored by its feature value by default.
 For SAGE values (\code{scope = "global"} in \code{\link[=explain]{explain()}}), only \code{"bar"} and \code{"waterfall"} are supported, as SAGE
 produces a single global loss-based explanation rather than per-observation prediction explanations.}
 
@@ -60,8 +60,9 @@ and to all observations for \code{plot_type = "scatter"} and \code{"beeswarm"}.}
 
 \item{top_k_features}{Integer.
 How many features to include in the plot.
+For group-wise explanations this counts groups rather than individual features.
 E.g. if you have 15 features in your model you can plot the 5 most important features,
-for each explanation, by setting \code{top_k_features = 1:5}.
+for each explanation, by setting \code{top_k_features = 5}.
 Applicable for \code{plot_type} \code{"bar"} and \code{"waterfall"}}
 
 \item{col}{Character vector (where length depends on plot type).
@@ -82,6 +83,7 @@ If three colors are given, then the first colors high feature values, the second
 and the third colors low feature values.
 For instance, \code{col = c("red", "yellow", "blue")} will make high values red, mid-range values yellow,
 and low values blue.
+If \code{beeswarm_color_by_feature = FALSE}, a single color can be given instead.
 For \code{plot_type = "scatter"}, a single color is to be given, which determines the color of the points on the
 scatter plot.}
 
@@ -106,12 +108,19 @@ Whether to include a scatter_hist indicating the distribution of the data when m
 that the bins are scaled so that when all the bins are stacked they fit the span of the y-axis of the plot.}
 
 \item{include_group_feature_means}{Logical.
-Whether to include the average feature value in a group on the y-axis or not.
-If \code{FALSE} (default), then no value is shown for the groups. If \code{TRUE}, then \code{shapr} includes the mean of the
-features in each group.}
+Whether to represent each group by its mean feature value.
+If \code{FALSE} (default), bar and waterfall plots show group names without feature values.
+If \code{TRUE}, means are calculated for groups containing only numeric features. Other groups are shown by name
+in bar and waterfall labels, colored grey in feature-colored beeswarm plots, and skipped in scatter plots.
+Scatter plots report skipped groups and error if none of the requested groups has a mean.
+Interpret these means cautiously, especially when features have different units or scales.}
 
 \item{beeswarm_cex}{Numeric.
 The cex argument of \code{\link[ggbeeswarm:geom_beeswarm]{ggbeeswarm::geom_beeswarm()}}, controlling the spacing in the beeswarm plots.}
+
+\item{beeswarm_color_by_feature}{Logical.
+Whether to color beeswarm points by feature value. Set to \code{FALSE} to plot group-wise Shapley values
+without requiring a single feature value per group.}
 
 \item{...}{Other arguments passed to underlying functions,
 like \code{\link[ggbeeswarm:geom_beeswarm]{ggbeeswarm::geom_beeswarm()}} for \code{plot_type = "beeswarm"}.}
@@ -125,6 +134,10 @@ Plots the individual prediction explanations.
 \details{
 See the examples below, or \code{vignette("general_usage", package = "shapr")} for examples of
 how to use the function.
+Group-wise bar and waterfall plots support both numeric and categorical features.
+For group-wise beeswarm plots without feature values, set \code{beeswarm_color_by_feature = FALSE}.
+Group-wise scatter plots and feature-colored beeswarm plots require \code{include_group_feature_means = TRUE}.
+When some groups do not have a mean, scatter plots skip those groups and report their names.
 }
 \examples{
 \donttest{

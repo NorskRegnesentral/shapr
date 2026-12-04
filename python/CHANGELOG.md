@@ -7,7 +7,15 @@ Changes to the underlying `shapr` R package is documented in
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [Unreleased]
+
+### Added
+- `explain()` now prints a completion message when `verbose` is not `None`, including the total elapsed time outside
+  testing mode. Older installed `shapr` versions without this message helper remain supported.
+
+### Added
+- Support converting group-wise explanations with `to_shap()`.
+  (branch: martin/group-plotting-geneshap)
 
 ### Documentation
 - Documented in the `iterative` docstring of `explain()` that the `"vaeac"` and `"regression_surrogate"`
