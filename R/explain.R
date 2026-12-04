@@ -104,6 +104,9 @@
 #'
 #' @param iterative Logical or NULL.
 #' If `NULL` (default), set to `TRUE` if there are more than 5 features/groups, and `FALSE` otherwise.
+#' The `"vaeac"` and `"regression_surrogate"` approaches do not support iterative estimation and always use direct
+#' (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `FALSE`,
+#' with a warning if `iterative = TRUE`.
 #' If `TRUE`, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 #' First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 #' A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.

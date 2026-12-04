@@ -380,7 +380,7 @@
         therefore set to `2^n_features = 32`.
     Condition
       Warning:
-      ! Iterative estimation of Shapley values are not supported for approach = regression_surrogate. Setting iterative = FALSE.
+      ! Iterative estimation of Shapley values is not supported for approach = regression_surrogate. Setting iterative = FALSE.
     Message
       
       -- Explanation overview --
