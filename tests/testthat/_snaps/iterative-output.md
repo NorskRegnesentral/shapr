@@ -129,6 +129,7 @@
       1: -3.08 (0.02)
       2: -1.98 (0.02)
       3:  1.30 (0.02)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
@@ -223,6 +224,7 @@
       1: -3.07 (0.02)
       2: -1.97 (0.02)
       3:  1.32 (0.02)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
@@ -397,6 +399,7 @@
       1: -3.07 (0.02)
       2: -1.98 (0.02)
       3:  1.31 (0.02)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
@@ -512,6 +515,7 @@
       1: -3.08 (0.02)
       2: -1.98 (0.02)
       3:  1.31 (0.02)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
@@ -557,6 +561,7 @@
       1:          1  42.44   0.63  13.76  -1.79
       2:          2  42.44   0.55 -13.19  -1.24
       3:          3  42.44 -18.13  -0.20   0.76
+      v `shapr::explain()` finished.
     Output
          explain_id  none        A        B       C
               <int> <num>    <num>    <num>   <num>
@@ -651,6 +656,7 @@
       1: -3.07 (0.02)
       2: -1.97 (0.02)
       3:  1.32 (0.02)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
@@ -701,6 +707,7 @@
       -- Iteration 5 -----------------------------------------------------------------
       i Using 24 of 32 coalitions, 6 new. 
       i Coalitions split into 6 batches (mean 1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind     Temp   Month     Day
               <int> <num>   <num>   <num>    <num>   <num>   <num>
@@ -779,6 +786,7 @@
       -- Convergence info 
       v Iterative Shapley value estimation stopped at 24 coalitions after 5 iterations, due to:
       Standard deviation convergence threshold (0.02) reached: 0.017!
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind     Temp   Month     Day
               <int> <num>   <num>   <num>    <num>   <num>   <num>
@@ -917,6 +925,7 @@
       1: -1.22 (0.18)
       2: -0.70 (0.22)
       3:  0.97 (0.10)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind     Temp   Month     Day
               <int> <num>   <num>   <num>    <num>   <num>   <num>
@@ -1055,6 +1064,7 @@
       1: -1.22 (0.18)
       2: -0.70 (0.22)
       3:  0.97 (0.10)
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind     Temp   Month     Day
               <int> <num>   <num>   <num>    <num>   <num>   <num>

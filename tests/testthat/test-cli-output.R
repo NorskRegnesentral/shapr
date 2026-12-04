@@ -1,5 +1,21 @@
 skip_on_cran()
 
+test_that("completion messages include elapsed time for Python explanations", {
+  internal <- list(parameters = list(
+    verbose = "progress",
+    type = "regular",
+    is_python = TRUE,
+    testing = FALSE
+  ))
+  timing <- list(summary = list(total_time_str = "1 second"))
+
+  expect_message(
+    cli_finish(internal, timing),
+    "`shapr::explain()` from Python finished in 1 second.",
+    fixed = TRUE
+  )
+})
+
 test_that("explanation and summary messages retain their spacing when knitted", {
   skip_if_not_installed("knitr")
 
@@ -27,10 +43,14 @@ test_that("explanation and summary messages retain their spacing when knitted", 
   })
   expect_true(any(grepl("max_n_coalitions", vapply(messages, conditionMessage, character(1)))))
   expect_true(any(grepl("Final estimated Shapley values", vapply(messages, conditionMessage, character(1)))))
+  expect_true(any(grepl("finished", vapply(messages, conditionMessage, character(1)))))
   expect_true(all(vapply(messages, inherits, logical(1), "cliMessage")))
   expect_true(all(endsWith(vapply(messages, conditionMessage, character(1)), "\n")))
-  expect_equal(explanation$shapley_values, run_explanation(NULL)$shapley_values)
+  expect_message(null_explanation <- run_explanation(NULL), NA)
+  expect_equal(explanation$shapley_values, null_explanation$shapley_values)
   expect_message(suppressMessages(run_explanation()), NA)
+
+  expect_message(run_explanation("convergence"), "finished", fixed = TRUE)
 
   summary_object <- summary(explanation)
   table_text <- "  feature    value\n  {literal}   1.25\n  second      2.50"

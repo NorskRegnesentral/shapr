@@ -26,6 +26,7 @@
       
       i Using 4 of 4 coalitions. 
       i Coalitions split into 2 batches (mean 2 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none  Temp.1  Temp.2
                <int>   <int> <num>   <num>   <num>
@@ -64,6 +65,7 @@
       
       i Using 128 of 128 coalitions. 
       i Coalitions split into 13 batches (mean 9.8 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none  Temp.1 Temp.2  Wind.1  Wind.2 Wind.F1 Wind.F2
                <int>   <int> <num>   <num>  <num>   <num>   <num>   <num>   <num>
@@ -117,6 +119,7 @@
       -- Iteration 3 -----------------------------------------------------------------
       i Using 150 of 512 coalitions, 90 new. 
       i Coalitions split into 10 batches (mean 9 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none Temp.1  Temp.2 Temp.3 Wind.1  Wind.2   Wind.3
                <int>   <int> <num>  <num>   <num>  <num>  <num>   <num>    <num>
@@ -176,6 +179,7 @@
       -- Iteration 4 -----------------------------------------------------------------
       i Using 16 of 16 coalitions, 2 new. 
       i Coalitions split into 2 batches (mean 1 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none   Temp    Wind Solar.R   Ozone
                <int>   <int> <num>  <num>   <num>   <num>   <num>
@@ -214,6 +218,7 @@
       
       i Using 4 of 4 coalitions. 
       i Coalitions split into 2 batches (mean 2 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none  Temp.1 Temp.2
                <int>   <int> <num>   <num>  <num>
@@ -252,6 +257,7 @@
       
       i Using 4 of 4 coalitions. 
       i Coalitions split into 4 batches (mean 1 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none    Temp   Wind
                <int>   <int> <num>   <num>  <num>
@@ -290,6 +296,7 @@
       
       i Using 8 of 8 coalitions. 
       i Coalitions split into 5 batches (mean 1.6 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none Wind.F1 Wind.F2 Wind.F3
                <int>   <int> <num>   <num>   <num>   <num>
@@ -330,6 +337,7 @@
       
       i Using 4 of 4 coalitions. 
       i Coalitions split into 4 batches (mean 1 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none    Temp   Wind
                <int>   <int> <num>   <num>  <num>
@@ -368,6 +376,7 @@
       
       i Using 4 of 4 coalitions. 
       i Coalitions split into 4 batches (mean 1 per batch). 
+      v `shapr::explain_forecast()` finished.
     Output
          explain_idx horizon  none  Group1 Group2
                <int>   <int> <num>   <num>  <num>

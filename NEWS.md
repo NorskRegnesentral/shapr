@@ -13,6 +13,10 @@
 ### Documentation
 * Documented in `explain()`/`explain_forecast()` and the general usage vignette that the `vaeac` and `regression_surrogate` approaches do not support iterative estimation and always use direct (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `FALSE`, with a warning if `iterative = TRUE`. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 
+### New features
+* `explain()` and `explain_forecast()` now print a completion message, including the total elapsed time when not
+  running in testing mode, whenever `verbose` is not `NULL` (branch: feature/verbose-basic-completion).
+
 # shapr 1.1.0
 
 ### New features

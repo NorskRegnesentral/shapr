@@ -648,6 +648,7 @@ explain <- function(model,
 
   output$timing <- compute_time(internal)
 
+  cli_finish(internal, output$timing)
 
   # Some cleanup when doing testing
   testing <- internal$parameters$testing

@@ -40,6 +40,7 @@
       -- Iteration 5 -----------------------------------------------------------------
       i Using 24 of 32 coalitions, 6 new. 
       i Coalitions split into 6 batches (mean 1 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind     Temp   Month     Day
               <int> <num>   <num>   <num>    <num>   <num>   <num>
@@ -72,6 +73,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind     Temp   Month     Day
               <int> <num>   <num>   <num>    <num>   <num>   <num>
@@ -102,6 +104,7 @@
       
       i Using 10 of 32 coalitions. 
       i Coalitions split into 8 batches (mean 1.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind     Temp   Month     Day
               <int> <num>   <num>   <num>    <num>   <num>   <num>
@@ -134,6 +137,7 @@
       
       i Using 16 of 16 coalitions. 
       i Coalitions split into 10 batches (mean 1.6 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Month_factor Ozone_sub30_factor Solar.R_factor Wind_factor
               <int> <num>        <num>              <num>          <num>       <num>
@@ -167,6 +171,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp    Day Month_factor_ordered
               <int> <num>   <num>   <num>  <num>  <num>                <num>
@@ -200,6 +205,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp     Day Month_factor_ordered
               <int> <num>   <num>   <num>  <num>   <num>                <num>
@@ -232,6 +238,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp     Day Month_factor
               <int> <num>   <num>   <num>  <num>   <num>        <num>
@@ -264,6 +271,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp    Day Month_factor
               <int> <num>   <num>   <num>  <num>  <num>        <num>
@@ -296,6 +304,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R   Wind    Temp     Day Month_factor
               <int> <num>   <num>  <num>   <num>   <num>        <num>
@@ -328,6 +337,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R   Wind    Temp     Day Month_factor
               <int> <num>   <num>  <num>   <num>   <num>        <num>
@@ -360,6 +370,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none  Solar.R    Wind    Temp    Day Month_factor
               <int> <num>    <num>   <num>   <num>  <num>        <num>
@@ -396,6 +407,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp   Month     Day
               <int> <num>   <num>   <num>  <num>   <num>   <num>
@@ -428,6 +440,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp   Month     Day
               <int> <num>   <num>   <num>  <num>   <num>   <num>
@@ -458,6 +471,7 @@
       
       i Using 12 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 1.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind    Temp  Month    Day
               <int> <num>   <num>   <num>   <num>  <num>  <num>
@@ -488,6 +502,7 @@
       
       i Using 12 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 1.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind    Temp   Month    Day
               <int> <num>   <num>   <num>   <num>   <num>  <num>
@@ -520,6 +535,7 @@
       
       i Using 16 of 16 coalitions. 
       i Coalitions split into 10 batches (mean 1.6 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Month_factor Ozone_sub30_factor Solar.R_factor Wind_factor
               <int> <num>        <num>              <num>          <num>       <num>
@@ -552,6 +568,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R    Wind   Temp     Day Month_factor
               <int> <num>   <num>   <num>  <num>   <num>        <num>
@@ -584,6 +601,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R   Wind   Temp    Day Month_factor
               <int> <num>   <num>  <num>  <num>  <num>        <num>
@@ -616,6 +634,7 @@
       
       i Using 32 of 32 coalitions. 
       i Coalitions split into 10 batches (mean 3.2 per batch). 
+      v `shapr::explain()` finished.
     Output
          explain_id  none Solar.R   Wind   Temp     Day Month_factor
               <int> <num>   <num>  <num>  <num>   <num>        <num>
