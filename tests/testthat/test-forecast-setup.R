@@ -738,3 +738,17 @@ test_that("ARIMA gives the same output with different horizons with grouping", {
     h2$shapley_values_est[horizon == 2]
   )
 })
+
+test_that("lagged xreg values are used in Arima forecasts", {
+  newdata <- data.frame(Temp.1 = 80, Temp.2 = 78, Wind.1 = 10, Wind.2 = 12)
+  pred <- function(newdata) {
+    predict_model(
+      model_arima_temp, newdata,
+      newreg = data.frame(Wind.F1 = 9), horizon = 1, explain_idx = 149, explain_lags = list(y = 2, xreg = 2),
+      y = data_arima$Temp[1:150], xreg = as.matrix(data_arima[1:150, "Wind"])
+    )[1, 1]
+  }
+  # Before, the lagged xreg columns were not found, so changing them did not change the prediction
+  expect_false(isTRUE(all.equal(pred(newdata), pred(transform(newdata, Wind.1 = 20)))))
+  expect_false(isTRUE(all.equal(pred(newdata), pred(transform(newdata, Wind.2 = 20)))))
+})

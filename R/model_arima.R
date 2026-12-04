@@ -10,7 +10,11 @@ predict_model.Arima <- function(x, newdata, newreg, horizon, explain_idx, explai
   newdata <- as.matrix(newdata, nrow = length(explain_idx))
   newreg <- as.matrix(newreg)
   newdata_y_cols <- seq_len(explain_lags$y)
-  newdata_xreg_cols_list <- lapply(paste0("xreg", seq_along(explain_lags$xreg)), function(x) grep(x, colnames(newdata)))
+  # The lagged xreg columns follow the y lags, in the order of the xreg columns (see lag_data())
+  xreg_lag_ends <- explain_lags$y + cumsum(explain_lags$xreg)
+  newdata_xreg_cols_list <- lapply(seq_along(explain_lags$xreg), function(j) {
+    seq_len(explain_lags$xreg[j]) + xreg_lag_ends[j] - explain_lags$xreg[j]
+  })
 
 
   exp_idx <- -1
