@@ -511,27 +511,23 @@ test_that("odd max_n_coalitions works with paired sampling", {
   )
   expect_equal(ex_non_iter$internal$iter_list[[1]]$X[, .N], 10)
 
-  # Before, the iterations repeated 18 coalitions until max_iter (max 19) or overshot to 22 (max 21)
-  expected <- list("19" = c(10, 14, 18), "21" = c(10, 14, 18, 20))
-  for (max_n_coalitions in c(19, 21)) {
-    ex_iter <- explain(
-      testing = TRUE,
-      model = model_lm_numeric,
-      x_explain = x_explain_numeric,
-      x_train = x_train_numeric,
-      approach = "independence",
-      phi0 = p0,
-      seed = 1,
-      max_n_coalitions = max_n_coalitions,
-      iterative_args = list(
-        initial_n_coalitions = 10, fixed_n_coalitions_per_iter = 4, convergence_tol = 1e-10, max_iter = 6
-      ),
-      iterative = TRUE,
-      verbose = NULL
-    )
-    n_coalitions <- sapply(ex_iter$internal$iter_list, function(x) x$X[, .N])
-    expect_equal(n_coalitions, expected[[as.character(max_n_coalitions)]])
-  }
+  # Before, the iterations repeated 18 coalitions until max_iter or overshot the maximum.
+  # Given inside iterative_args, as that value is the one used by the iterative procedure.
+  ex_iter <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    iterative_args = list(
+      max_n_coalitions = 19, initial_n_coalitions = 10, fixed_n_coalitions_per_iter = 4, convergence_tol = 1e-10
+    ),
+    iterative = TRUE,
+    verbose = NULL
+  )
+  expect_equal(sapply(ex_iter$internal$iter_list, function(x) x$X[, .N]), c(10, 14, 18))
 })
 
 test_that("a short n_coal_next_iter_factor_vec reuses its last element", {

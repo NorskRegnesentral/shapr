@@ -1786,22 +1786,8 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
 
   paired_shap_sampling <- internal$parameters$extra_computation_args$paired_shap_sampling
   dt_coal_samp_info <- internal$objects$dt_coal_samp_info
-  max_n_coalitions <- max_n_coalitions_input <- internal$parameters$max_n_coalitions
   n_shapley_values <- internal$parameters$n_shapley_values
   verbose <- internal$parameters$verbose
-
-  # Paired sampling adds coalitions in pairs, so an odd max_n_coalitions can never be reached exactly.
-  # Round down to an even number, or up to all coalitions if only one would be missing.
-  if (paired_shap_sampling && max_n_coalitions %% 2 == 1) {
-    max_n_coalitions <- if (max_n_coalitions == 2^n_shapley_values - 1) 2^n_shapley_values else max_n_coalitions - 1
-    if ("basic" %in% verbose) {
-      cli::cli_bullets(c("i" = paste0(
-        "Paired sampling requires an even number of coalitions. ",
-        "`max_n_coalitions` is therefore set to ", max_n_coalitions, "."
-      )))
-    }
-    internal$parameters$max_n_coalitions <- max_n_coalitions
-  }
 
   iterative_args <- internal$parameters$iterative_args
 
@@ -1809,6 +1795,24 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
     iterative_args,
     keep.null = TRUE
   )
+
+  # Paired sampling adds coalitions in pairs, so an odd max_n_coalitions can never be reached exactly.
+  # Round down to an even number, or up to all coalitions if only one would be missing.
+  # Done after merging, as iterative_args$max_n_coalitions is the value used by the iterative procedure.
+  max_n_coalitions <- max_n_coalitions_input <- iterative_args$max_n_coalitions
+  if (paired_shap_sampling && isTRUE(max_n_coalitions %% 2 == 1)) {
+    max_n_coalitions <- if (max_n_coalitions == 2^n_shapley_values - 1) 2^n_shapley_values else max_n_coalitions - 1
+    if ("basic" %in% verbose) {
+      cli::cli_bullets(c("i" = paste0(
+        "Paired sampling requires an even number of coalitions. ",
+        "`max_n_coalitions` is therefore set to ", max_n_coalitions, "."
+      )))
+    }
+    iterative_args$max_n_coalitions <- max_n_coalitions
+    if (isTRUE(internal$parameters$max_n_coalitions == max_n_coalitions_input)) {
+      internal$parameters$max_n_coalitions <- max_n_coalitions
+    }
+  }
 
   # Force setting the number of coalitions and iterations for non-iterative method
   if (isFALSE(iterative)) {
