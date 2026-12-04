@@ -352,7 +352,7 @@
     Output
          explain_id  none Solar.R  Wind  Temp Month   Day
               <int> <num>   <num> <num> <num> <num> <num>
-      1:          1 -1119  -22.11 423.6 273.5 18.65 3.925
+      1:          1 -1119   21.78 467.5 186.4 18.27 3.551
 
 # output_sage_asymmetric_causal_lm_gaussian
 
@@ -387,5 +387,5 @@
     Output
          explain_id  none Solar.R  Wind  Temp Month   Day
               <int> <num>   <num> <num> <num> <num> <num>
-      1:          1 -1119     156 356.5 162.4 18.68 3.923
+      1:          1 -1119   145.5   346 184.1 18.29 3.532
 
