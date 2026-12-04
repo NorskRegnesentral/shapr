@@ -23,7 +23,7 @@ setup_approach.categorical <- function(internal,
 
   joint_probability_dt <- internal$parameters$categorical.joint_prob_dt
   epsilon <- internal$parameters$categorical.epsilon
-  if (!is.numeric(epsilon) || length(epsilon) != 1 || is.na(epsilon) || epsilon <= 0) {
+  if (!is.numeric(epsilon) || length(epsilon) != 1 || !is.finite(epsilon) || epsilon <= 0) {
     cli::cli_abort("{.arg categorical.epsilon} must be a single positive numeric value.")
   }
 
