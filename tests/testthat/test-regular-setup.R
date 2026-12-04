@@ -1626,43 +1626,6 @@ test_that("ctree approach uses the user provided `ctree.minsplit`", {
   expect_true(root_is_leaf(minsplit = nrow(x_train_numeric) + 1))
 })
 
-test_that("ctree approach uses element k of a vector `ctree.mincriterion` when conditioning on k features", {
-  skip_if_not_installed("party")
-
-  # mincriterion = 0 accepts every split and mincriterion = 1 rejects every split
-  root_is_leaf <- function(given_ind) {
-    tree <- create_ctree(
-      given_ind = given_ind,
-      x_train = x_train_numeric,
-      mincriterion = c(0, 1, 1, 1, 1),
-      minsplit = 2,
-      minbucket = 1,
-      use_partykit = "never"
-    )$tree
-    return(tree@tree$terminal)
-  }
-
-  expect_false(root_is_leaf(given_ind = 1))
-  expect_true(root_is_leaf(given_ind = 1:2))
-
-  # A vector with equal values gives the same Shapley values as the scalar
-  explain_ctree <- function(mincriterion) {
-    explain(
-      testing = TRUE,
-      model = model_lm_numeric,
-      x_explain = x_explain_numeric,
-      x_train = x_train_numeric,
-      approach = "ctree",
-      phi0 = p0,
-      seed = 1,
-      n_MC_samples = 10,
-      max_n_coalitions = 8,
-      ctree.mincriterion = mincriterion
-    )$shapley_values_est
-  }
-  expect_equal(explain_ctree(rep(0.95, ncol(x_train_numeric))), explain_ctree(0.95))
-})
-
 test_that("erroneous input: `ctree.mincriterion`", {
   for (ctree.wrong_mincriterion in list(c(0.9, 0.95), 1.5, -0.1, NA_real_, "0.95")) {
     expect_error(
@@ -1676,7 +1639,7 @@ test_that("erroneous input: `ctree.mincriterion`", {
         seed = 1,
         ctree.mincriterion = ctree.wrong_mincriterion
       ),
-      "must be a number or a vector of length 5"
+      "must be a single numeric value between 0 and 1"
     )
   }
 })

@@ -1,9 +1,7 @@
 #' @rdname setup_approach
 #'
-#' @param ctree.mincriterion Numeric scalar or vector.
-#' Either a scalar or vector of length equal to the number of features in the model.
+#' @param ctree.mincriterion Numeric scalar.
 #' The value is equal to 1 - \eqn{\alpha} where \eqn{\alpha} is the nominal level of the conditional independence tests.
-#' If it is a vector, element `k` is used when conditioning on `k` features.
 #' The default value is 0.95.
 #'
 #' @param ctree.minsplit Numeric scalar.
@@ -37,12 +35,9 @@ setup_approach.ctree <- function(internal,
   internal <- insert_defaults(internal, defaults)
 
   mincriterion <- internal$parameters$ctree.mincriterion
-  n_features <- internal$parameters$n_features
-  if (!is.numeric(mincriterion) || !(length(mincriterion) %in% c(1, n_features)) ||
-    anyNA(mincriterion) || any(mincriterion < 0 | mincriterion > 1)) {
-    cli::cli_abort(
-      "{.arg ctree.mincriterion} must be a number or a vector of length {n_features}, with values in [0, 1]."
-    )
+  if (!is.numeric(mincriterion) || length(mincriterion) != 1 || is.na(mincriterion) ||
+    mincriterion < 0 || mincriterion > 1) {
+    cli::cli_abort("{.arg ctree.mincriterion} must be a single numeric value between 0 and 1.")
   }
 
   return(internal)
@@ -156,8 +151,6 @@ create_ctree <- function(given_ind,
 
     ynam <- paste0("Y", seq_len(ncol(y)))
     fmla <- as.formula(paste(paste(ynam, collapse = "+"), "~ ."))
-
-    if (length(mincriterion) > 1) mincriterion <- mincriterion[length(given_ind)]
 
     # Run party:ctree if that works. If that fails, run partykit instead
     if (use_partykit == "on_error") {

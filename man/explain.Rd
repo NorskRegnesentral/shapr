@@ -243,10 +243,8 @@ If \code{categorical.joint_prob_dt} is not supplied, probabilities/frequencies a
 estimated using \code{x_train}. If certain observations occur in \code{x_explain} and NOT in \code{x_train},
 then epsilon is used as the proportion of times that these observations occur in the training data.
 In theory, this proportion should be zero, but this causes an error later in the Shapley computation.}
-    \item{\code{ctree.mincriterion}}{Numeric scalar or vector.
-Either a scalar or vector of length equal to the number of features in the model.
+    \item{\code{ctree.mincriterion}}{Numeric scalar.
 The value is equal to 1 - \eqn{\alpha} where \eqn{\alpha} is the nominal level of the conditional independence tests.
-If it is a vector, element \code{k} is used when conditioning on \code{k} features.
 The default value is 0.95.}
     \item{\code{ctree.minsplit}}{Numeric scalar.
 Determines the minimum value that the sum of the left and right daughter nodes must reach for a split.
