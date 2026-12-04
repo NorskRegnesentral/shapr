@@ -1,11 +1,18 @@
 #' @rdname predict_model
 #' @export
-predict_model.ar <- function(x, newdata, newreg, horizon, ...) {
+predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx, y, ...) {
   if (!requireNamespace("stats", quietly = TRUE)) {
     cli::cli_abort("The {.pkg stats} package is required for predicting stats models.")
   }
 
-  pred_matrix <- t(apply(as.matrix(newdata), 1, function(n) predict(x, rev(n), n.ahead = horizon, se.fit = FALSE)))
+  # Replace the explained lags at the end of the observed series, so that lags beyond explain_y_lags
+  # (when it is smaller than the AR order) keep their observed values, as in predict_model.Arima()
+  newdata <- as.matrix(newdata)
+  pred_matrix <- t(vapply(seq_len(nrow(newdata)), function(i) {
+    y_hist <- y[seq_len(explain_idx[i])]
+    y_hist[seq.int(length.out = ncol(newdata), to = length(y_hist))] <- rev(newdata[i, ])
+    predict(x, y_hist, n.ahead = horizon, se.fit = FALSE)
+  }, numeric(horizon)))
   if (horizon == 1) {
     pred_matrix <- matrix(pred_matrix, ncol = 1)
   }

@@ -398,3 +398,37 @@ test_that("workflows model works with explain", {
   expect_equal(nrow(explanation$shapley_values_est), 2)
   expect_equal(ncol(explanation$shapley_values_est), 4)
 })
+
+test_that("glm and gam are explained on the response scale for all families", {
+  skip_if_not_installed("mgcv")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  models <- list(
+    glm = glm(Ozone ~ ., data = data_train, family = poisson()),
+    gam = mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = poisson())
+  )
+  for (model in models) {
+    explanation <- explain(
+      model, x_explain_reg, x_train_reg,
+      approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+    )
+    # Before, non-binomial families were explained on the link scale (log counts here)
+    expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg, type = "response")))
+  }
+})
+
+test_that("subclasses of supported models are supported", {
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("MASS")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  models <- list(
+    bam = mgcv::bam(Ozone ~ s(Solar.R) + Wind, data = data_train), # class c("bam", "gam", ...)
+    negbin = MASS::glm.nb(Ozone ~ ., data = data_train) # class c("negbin", "glm", ...)
+  )
+  for (model in models) {
+    explanation <- explain(
+      model, x_explain_reg, x_train_reg,
+      approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+    )
+    expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg, type = "response")))
+  }
+})

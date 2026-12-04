@@ -8,7 +8,10 @@ get_predict_model <- function(predict_model, model) {
   # Check that predict_model provides the right output format (R and Python)
   # Return the predict_model to use subsequently (R only)
 
-  model_class0 <- class(model)[1]
+  supported_models <- get_supported_models()
+
+  # Use the first supported class, so subclasses (e.g. bam from gam, negbin from glm) are supported
+  model_class0 <- intersect(class(model), supported_models[predict_model == TRUE, model_class])[1]
 
   # Check predict_model
   if (!(is.function(predict_model)) &&
@@ -16,12 +19,9 @@ get_predict_model <- function(predict_model, model) {
     cli::cli_abort("`predict_model` must be NULL or a function.")
   }
 
-  supported_models <- get_supported_models()
-
   # Get native predict_model if not passed and available
   if (is.null(predict_model)) {
-    native_func_available <- supported_models[predict_model == TRUE, model_class0 %in% model_class]
-    if (native_func_available) {
+    if (!is.na(model_class0)) {
       predict_model <- get(paste0("predict_model.", model_class0))
     } else {
       cli::cli_abort(
