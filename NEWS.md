@@ -8,6 +8,10 @@
 * Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use group-aware labels, correct group counts and ties in top-k plots, and optionally label means for all-numeric groups. Groups without means are shown by name, drawn grey in feature-colored beeswarm plots, and skipped in scatter plots. Beeswarm plots now error with a pointer to `col` when a color is passed through `...`. (branch: martin/group-plotting-geneshap)
 
 ### Bug fixes
+* `glm` and `mgcv::gam` models with a non-binomial family (e.g. Poisson) are now explained on the response scale, as `predict(type = "response")`. Before, only binomial models used the response scale, and other families were explained on the link scale (e.g. log counts). This changes the Shapley values of such models. (branch: fix-model-support)
+* Subclasses of natively supported models are now supported, e.g. `mgcv::bam()` (a `gam`), `MASS::glm.nb()` (a `glm`) and `forecast::Arima()` with `forecast` < 9 (an `Arima`). Before, only the first class of the model was checked. (branch: fix-model-support)
+* Fixed `explain_forecast()` for `ar` models giving wrong forecasts when `explain_y_lags` is smaller than the AR order. The unexplained lags now keep their observed values, as for `Arima` models. (branch: fix-model-support)
+* Fixed `explain_forecast()` with `group_lags = TRUE` failing when an exogenous variable has no lags (`explain_xreg_lags` contains 0). (branch: fix-model-support)
 * Fixed bar and waterfall plots of several observations showing another observation's feature label on a bar when two observations have exactly the same absolute Shapley value. ([#537](https://github.com/NorskRegnesentral/shapr/pull/537))
 * Fixed the grammar of the warning given when `iterative = TRUE` is used with the `vaeac` or `regression_surrogate` approach, and avoided listing `vaeac` more than once when it appears multiple times in a combined `approach` vector. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 

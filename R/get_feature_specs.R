@@ -10,7 +10,10 @@ get_feature_specs <- function(get_model_specs, model) {
 
   model_class <- NULL # due to NSE
 
-  model_class0 <- class(model)[1]
+  supported_models <- get_supported_models()
+
+  # Use the first supported class, so subclasses (e.g. bam from gam, negbin from glm) are supported
+  model_class0 <- intersect(class(model), supported_models[get_model_specs == TRUE, model_class])[1]
 
   # get_model_specs
   if (!is.function(get_model_specs) &&
@@ -21,13 +24,9 @@ get_feature_specs <- function(get_model_specs, model) {
     # defined and not valid for the specified model
   }
 
-  supported_models <- get_supported_models()
-
-
   # Get native get_model_specs if not passed and available
   if (is.null(get_model_specs)) {
-    native_func_available <- supported_models[get_model_specs == TRUE, model_class0 %in% model_class]
-    if (native_func_available) {
+    if (!is.na(model_class0)) {
       get_model_specs <- get(paste0("get_model_specs.", model_class0))
     } else {
       # The checks are disabled in the check_data function
@@ -40,7 +39,7 @@ get_feature_specs <- function(get_model_specs, model) {
     feature_specs <- tryCatch(get_model_specs(model), error = errorfun)
     if (class(feature_specs)[1] == "error") {
       cli::cli_abort(paste0(
-        "The `get_model_specs` function for class `", model_class0, "` is invalid. ",
+        "The `get_model_specs` function for class `", class(model)[1], "` is invalid. ",
         "See the 'Advanced usage' section of ",
         "{.vignette shapr::general_usage} vignette ",
         "for more information on running shapr with custom models. ",
@@ -55,7 +54,7 @@ get_feature_specs <- function(get_model_specs, model) {
       all(names(feature_specs) == c("labels", "classes", "factor_levels")))) {
       cli::cli_abort(
         paste0(
-          "The `get_model_specs` function for class `", model_class0,
+          "The `get_model_specs` function for class `", class(model)[1],
           "` does not return a list of length 3 with elements \"labels\", \"classes\", and \"factor_levels\". ",
           "See the 'Advanced usage' section of ",
           "{.vignette shapr::general_usage} vignette ",

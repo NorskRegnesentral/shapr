@@ -738,3 +738,43 @@ test_that("ARIMA gives the same output with different horizons with grouping", {
     h2$shapley_values_est[horizon == 2]
   )
 })
+
+test_that("ar forecasts use the observed lags beyond explain_y_lags", {
+  model <- ar(data_arima$Temp, order.max = 3, aic = FALSE)
+  explanation <- explain_forecast(
+    testing = TRUE,
+    model = model,
+    y = data_arima[, "Temp"],
+    train_idx = 4:140,
+    explain_idx = 145:146,
+    explain_y_lags = 2, # Smaller than the AR order
+    horizon = 1,
+    approach = "independence",
+    phi0 = mean(data_arima$Temp),
+    seed = 1,
+    group_lags = FALSE,
+    verbose = NULL
+  )
+  pred_full_history <- sapply(145:146, function(i) predict(model, data_arima$Temp[seq_len(i)], n.ahead = 1)$pred[1])
+  expect_equal(unname(explanation$pred_explain), pred_full_history)
+})
+
+test_that("group_lags = TRUE works with xreg without lags", {
+  explanation <- explain_forecast(
+    testing = TRUE,
+    model = model_arima_temp2,
+    y = data_arima[1:150, "Temp"],
+    xreg = data_arima[, c("Wind", "Solar.R", "Ozone")],
+    train_idx = 3:148,
+    explain_idx = 149:150,
+    explain_y_lags = 2,
+    explain_xreg_lags = c(0, 2, 1), # Before, the first xreg (no lags) had no name and gave an error
+    horizon = 2,
+    approach = "independence",
+    phi0 = rep(mean(data_arima$Temp), 2),
+    seed = 1,
+    group_lags = TRUE,
+    verbose = NULL
+  )
+  expect_named(explanation$shapley_values_est, c("explain_idx", "horizon", "none", "Temp", "Wind", "Solar.R", "Ozone"))
+})

@@ -5,15 +5,7 @@ predict_model.gam <- function(x, newdata, ...) {
     cli::cli_abort("The {.pkg mgcv} package is required for predicting `gam` models.")
   }
 
-  if (x$family[[1]] == "binomial") {
-    as.vector(
-      predict(x, as.data.frame(newdata), type = "response")
-    )
-  } else {
-    as.vector(
-      predict(x, as.data.frame(newdata))
-    )
-  }
+  as.vector(predict(x, as.data.frame(newdata), type = "response"))
 }
 
 #' @rdname get_model_specs
