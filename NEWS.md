@@ -8,6 +8,7 @@
 * Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use group-aware labels, correct group counts and ties in top-k plots, and optionally label means for all-numeric groups. Groups without means are shown by name, drawn grey in feature-colored beeswarm plots, and skipped in scatter plots. Beeswarm plots now error with a pointer to `col` when a color is passed through `...`. (branch: martin/group-plotting-geneshap)
 
 ### Bug fixes
+* Fixed bar and waterfall plots of several observations showing another observation's feature label on a bar when two observations have exactly the same absolute Shapley value. ([#537](https://github.com/NorskRegnesentral/shapr/pull/537))
 * Fixed the grammar of the warning given when `iterative = TRUE` is used with the `vaeac` or `regression_surrogate` approach, and avoided listing `vaeac` more than once when it appears multiple times in a combined `approach` vector. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 
 ### Documentation

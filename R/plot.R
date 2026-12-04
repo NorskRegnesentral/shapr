@@ -426,14 +426,8 @@ plot.shapr <- function(x,
     dt_plot[, start := c(expected, head(end, -1)), by = id]
     dt_plot[, phi_significant := format(phi, digits = digits), by = id]
 
-    # helpers for labelling y-axis correctly
-    if (bar_plot_order == "largest_first") {
-      desc_labels <- dt_plot[variable != "none" & variable != "rest", description[order(abs(phi))]]
-    } else if (bar_plot_order == "smallest_first") {
-      desc_labels <- dt_plot[variable != "none" & variable != "rest", description[order(-abs(phi))]]
-    } else if (bar_plot_order == "original") {
-      desc_labels <- dt_plot[variable != "none" & variable != "rest", description[order(unique_label)]]
-    }
+    # labels for the y-axis, in the same order as the breaks (the factor levels of unique_label)
+    desc_labels <- dt_plot[variable != "none" & variable != "rest", description[order(unique_label)]]
     if (top_k_features < n_plot_features) { # if there is a "rest" of collapsed lower-rank features
       desc_labels <- c(
         rest_label,
