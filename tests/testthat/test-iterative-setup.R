@@ -494,3 +494,81 @@ test_that("output_verbose_NULL", {
     )
   })
 })
+
+test_that("odd max_n_coalitions works with paired sampling", {
+  # Paired sampling needs an even number of coalitions, so an odd max_n_coalitions is rounded down
+  ex_non_iter <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    max_n_coalitions = 11,
+    iterative = FALSE,
+    verbose = NULL
+  )
+  expect_equal(ex_non_iter$internal$iter_list[[1]]$X[, .N], 10)
+
+  # Before, the iterations repeated 18 coalitions until max_iter (max 19) or overshot to 22 (max 21)
+  expected <- list("19" = c(10, 14, 18), "21" = c(10, 14, 18, 20))
+  for (max_n_coalitions in c(19, 21)) {
+    ex_iter <- explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "independence",
+      phi0 = p0,
+      seed = 1,
+      max_n_coalitions = max_n_coalitions,
+      iterative_args = list(
+        initial_n_coalitions = 10, fixed_n_coalitions_per_iter = 4, convergence_tol = 1e-10, max_iter = 6
+      ),
+      iterative = TRUE,
+      verbose = NULL
+    )
+    n_coalitions <- sapply(ex_iter$internal$iter_list, function(x) x$X[, .N])
+    expect_equal(n_coalitions, expected[[as.character(max_n_coalitions)]])
+  }
+})
+
+test_that("a short n_coal_next_iter_factor_vec reuses its last element", {
+  ex <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    iterative_args = list(
+      initial_n_coalitions = 6,
+      convergence_tol = 1e-10,
+      n_coal_next_iter_factor_vec = c(0.1, 0.2),
+      max_iter = 4
+    ),
+    iterative = TRUE,
+    verbose = NULL
+  )
+  expect_equal(sapply(ex$internal$iter_list, `[[`, "n_coal_next_iter_factor"), c(0.1, 0.2, 0.2, 0.2))
+})
+
+test_that("compute_sd = FALSE is rejected for iterative estimation", {
+  expect_error(
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "independence",
+      phi0 = p0,
+      seed = 1,
+      iterative = TRUE,
+      extra_computation_args = list(compute_sd = FALSE),
+      verbose = NULL
+    ),
+    "cannot be used with `iterative = TRUE`"
+  )
+})

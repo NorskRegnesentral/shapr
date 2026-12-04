@@ -9,6 +9,9 @@
 
 ### Bug fixes
 * Fixed bar and waterfall plots of several observations showing another observation's feature label on a bar when two observations have exactly the same absolute Shapley value. ([#537](https://github.com/NorskRegnesentral/shapr/pull/537))
+* Fixed an odd `max_n_coalitions` with paired sampling (the default): it now rounds down to an even number (or up to all coalitions if only one is missing) instead of erroring in non-iterative runs, and stalling or overshooting the maximum in iterative runs. (branch: fix-iterative-edge-cases)
+* Fixed iterative estimation failing with "missing value where TRUE/FALSE needed" when `n_coal_next_iter_factor_vec` is shorter than the number of iterations, e.g. with the default vector and `max_iter > 20`. The last element is now reused for the remaining iterations. (branch: fix-iterative-edge-cases)
+* `extra_computation_args$compute_sd = FALSE` with `iterative = TRUE` now gives an error. Before, the zero standard deviations made the run stop as converged after the first iteration. (branch: fix-iterative-edge-cases)
 * Fixed the grammar of the warning given when `iterative = TRUE` is used with the `vaeac` or `regression_surrogate` approach, and avoided listing `vaeac` more than once when it appears multiple times in a combined `approach` vector. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 
 ### Documentation

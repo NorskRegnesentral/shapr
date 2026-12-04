@@ -1240,6 +1240,15 @@ set_extra_comp_params <- function(internal) {
 
   extra_computation_args <- trans_null_extra_est_args(extra_computation_args)
 
+  # The iterative procedure decides convergence from the standard deviations
+  if (isTRUE(internal$parameters$iterative) && isFALSE(extra_computation_args$compute_sd)) {
+    cli::cli_abort(c(
+      "`extra_computation_args$compute_sd = FALSE` cannot be used with `iterative = TRUE`.",
+      "i" = "The iterative procedure needs the standard deviations to check for convergence.",
+      "i" = "Set `iterative = FALSE` to skip computing the standard deviations."
+    ))
+  }
+
   # Check that we are not doing paired sampling when computing asymmetric Shapley values
   if (internal$parameters$asymmetric && extra_computation_args$paired_shap_sampling) {
     cli::cli_abort(paste0(
@@ -1777,6 +1786,22 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
 
   paired_shap_sampling <- internal$parameters$extra_computation_args$paired_shap_sampling
   dt_coal_samp_info <- internal$objects$dt_coal_samp_info
+  max_n_coalitions <- max_n_coalitions_input <- internal$parameters$max_n_coalitions
+  n_shapley_values <- internal$parameters$n_shapley_values
+  verbose <- internal$parameters$verbose
+
+  # Paired sampling adds coalitions in pairs, so an odd max_n_coalitions can never be reached exactly.
+  # Round down to an even number, or up to all coalitions if only one would be missing.
+  if (paired_shap_sampling && max_n_coalitions %% 2 == 1) {
+    max_n_coalitions <- if (max_n_coalitions == 2^n_shapley_values - 1) 2^n_shapley_values else max_n_coalitions - 1
+    if ("basic" %in% verbose) {
+      cli::cli_bullets(c("i" = paste0(
+        "Paired sampling requires an even number of coalitions. ",
+        "`max_n_coalitions` is therefore set to ", max_n_coalitions, "."
+      )))
+    }
+    internal$parameters$max_n_coalitions <- max_n_coalitions
+  }
 
   iterative_args <- internal$parameters$iterative_args
 
@@ -1792,8 +1817,13 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
   }
 
   # If paired_shap_sampling is TRUE, we need the number of coalitions to be even
+  # (without exceeding max_n_coalitions if it was rounded down to an even number above)
   if (paired_shap_sampling) {
-    iterative_args$initial_n_coalitions <- ceiling(iterative_args$initial_n_coalitions * 0.5) * 2
+    initial_n_coalitions_even <- ceiling(iterative_args$initial_n_coalitions * 0.5) * 2
+    if (iterative_args$initial_n_coalitions <= max_n_coalitions_input) {
+      initial_n_coalitions_even <- min(initial_n_coalitions_even, max_n_coalitions)
+    }
+    iterative_args$initial_n_coalitions <- initial_n_coalitions_even
   }
 
   # Update exact if initial_n_coalitions is at least the total number of coalitions (2^n_shapley_values)
