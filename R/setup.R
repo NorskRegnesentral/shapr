@@ -70,7 +70,7 @@ setup <- function(x_train,
   check_verbose(verbose)
 
   # Check testing already here to use it below
-  if (!is.logical(testing) && length(testing) == 1) {
+  if (!(is.logical(testing) && length(testing) == 1 && !is.na(testing))) {
     cli::cli_abort("`testing` must be a single logical.")
   }
 
@@ -207,8 +207,8 @@ get_parameters <- function(approach,
                            ...) {
   # approach is checked comprehensively later
 
-  if (!is.logical(iterative) && length(iterative) == 1) {
-    cli::cli_abort("`iterative` must be a single logical.")
+  if (!is.null(iterative) && !(is.logical(iterative) && length(iterative) == 1 && !is.na(iterative))) {
+    cli::cli_abort("`iterative` must be `NULL` or a single logical.")
   }
   if (!is.list(iterative_args)) {
     cli::cli_abort("`iterative_args` must be a list.")
@@ -503,6 +503,11 @@ check_data <- function(internal) {
         "are rows in `x_explain` when `scope = \"global\"`."
       ))
     }
+  } else if (!is.null(y_explain)) {
+    cli::cli_warn(c(
+      "`y_explain` is only used when `scope = \"global\"` and is ignored.",
+      "i" = "Set `scope = \"global\"` to compute SAGE values."
+    ))
   }
 
   # Check model vs x_train (allowing different label ordering in specs from model)
@@ -717,7 +722,15 @@ check_and_set_parameters <- function(internal, type) {
   }
 
   # Check group
-  if (!is.null(group)) check_groups(feature_names, group)
+  if (!is.null(group)) {
+    check_groups(feature_names, group)
+  } else if (length(feature_names) == 1) {
+    # Otherwise a single feature fails later with a misleading `initial_n_coalitions` error
+    cli::cli_abort(c(
+      "Only a single feature ({.val {feature_names}}) is provided.",
+      "i" = "The predictions must be decomposed in at least two features to be meaningful."
+    ))
+  }
 
   # Check approach
   check_approach(internal)
@@ -1378,7 +1391,7 @@ check_extra_computation_args <- function(extra_computation_args) {
   list2env(extra_computation_args, envir = environment()) # Make accessible in the environment
 
   # paired_shap_sampling
-  if (!is.logical(paired_shap_sampling) && length(paired_shap_sampling) == 1) {
+  if (!(is.logical(paired_shap_sampling) && length(paired_shap_sampling) == 1 && !is.na(paired_shap_sampling))) {
     cli::cli_abort("`paired_shap_sampling` must be a single logical.")
   }
 
@@ -1388,7 +1401,8 @@ check_extra_computation_args <- function(extra_computation_args) {
   }
 
   # semi_deterministic_sampling
-  if (!is.logical(semi_deterministic_sampling) && length(semi_deterministic_sampling) == 1) {
+  if (!(is.logical(semi_deterministic_sampling) && length(semi_deterministic_sampling) == 1 &&
+    !is.na(semi_deterministic_sampling))) {
     cli::cli_abort("`semi_deterministic_sampling` must be a single logical.")
   }
 

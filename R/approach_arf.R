@@ -167,6 +167,14 @@ check_arf_available <- function() {
       "i" = "Install {.pkg arf} to use this approach."
     ))
   }
+  # forge() needs the `evidence_row_mode` and `parallel` arguments, which arf 0.2.0 does not have
+  arf_version <- as.character(utils::packageVersion("arf"))
+  if (utils::compareVersion(arf_version, "0.2.4") < 0) {
+    cli::cli_abort(c(
+      "{.code approach = \"arf\"} requires {.pkg arf} version 0.2.4 or later.",
+      "i" = "The installed version is {.val {arf_version}}. Please update {.pkg arf}."
+    ))
+  }
 }
 
 #' @keywords internal

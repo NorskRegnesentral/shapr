@@ -312,7 +312,10 @@ def explain(
         x_test=x_train.head(2), predict_model=predict_model, model=model
     )
 
-    rinternal.rx2["timing_list"].rx2["test_prediction"] = base.Sys_time()
+    # Rebuild the list, as assigning into the nested rx2() element does not update rinternal
+    rinternal.rx2["timing_list"] = ro.ListVector(
+        {**dict(rinternal.rx2["timing_list"].items()), "test_prediction": base.Sys_time()}
+    )
 
     rinternal = additional_regression_setup(rinternal, model, predict_model, x_train, x_explain)
 
@@ -320,6 +323,11 @@ def explain(
     rinternal = shapr.setup_approach(
         internal=rinternal
     )  # model and predict_model are not supported in Python
+
+    # Set here, as setup_approach() returns from UseMethod() and cannot record its own timing
+    rinternal.rx2["timing_list"] = ro.ListVector(
+        {**dict(rinternal.rx2["timing_list"].items()), "setup_approach": base.Sys_time()}
+    )
 
     rinternal.rx2["main_timing_list"] = rinternal.rx2["timing_list"]
 

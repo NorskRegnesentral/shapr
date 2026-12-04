@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   approaches do not support iterative estimation and always use direct (non-iterative) estimation, with a
   warning if `iterative = True`. No functional change. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 
+### Fixed
+- The timing output now includes the `test_prediction` and `setup_approach` steps, as in R. The test prediction
+  timestamp was previously lost, and setting up the approach was never recorded. (branch: fix-small-issues)
+
 ## [0.6.1] - 2026-10-02
 
 ### Changed

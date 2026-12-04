@@ -8,6 +8,14 @@
 * Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use group-aware labels, correct group counts and ties in top-k plots, and optionally label means for all-numeric groups. Groups without means are shown by name, drawn grey in feature-colored beeswarm plots, and skipped in scatter plots. Beeswarm plots now error with a pointer to `col` when a color is passed through `...`. (branch: martin/group-plotting-geneshap)
 
 ### Bug fixes
+* The checks of `iterative`, `testing`, `extra_computation_args$paired_shap_sampling` and `extra_computation_args$semi_deterministic_sampling` now reject `NA` and vectors, instead of failing later with unclear errors. (branch: fix-small-issues)
+* Explaining a model with a single feature now gives an informative error instead of a misleading `initial_n_coalitions` error. (branch: fix-small-issues)
+* `y_explain` with `scope = "local"` now gives a warning that it is ignored. (branch: fix-small-issues)
+* `summary()` and the printed output of SAGE explanations (`scope = "global"`) now refer to SAGE values instead of Shapley values. (branch: fix-small-issues)
+* The intended error for survival `ranger` models is now shown (ranger uses `treetype = "Survival"`). (branch: fix-small-issues)
+* The `arf` approach now requires `arf` (>= 0.2.4), as earlier versions lack arguments used in `arf::forge()`. An informative error is given for older versions. (branch: fix-small-issues)
+* The time spent setting up the approach is now recorded in the timing output as `setup_approach`, instead of being counted in the main computation. (branch: fix-small-issues)
+* Fixed sampling of training rows in the `ctree` approach when a leaf holds a single training observation, and of explicands in `empirical.type = "AICc_each_k"`/`"AICc_full"` when one sample is drawn for a coalition. `sample()` drew from `1:x` instead of returning `x`. (branch: fix-small-issues)
 * Fixed bar and waterfall plots of several observations showing another observation's feature label on a bar when two observations have exactly the same absolute Shapley value. ([#537](https://github.com/NorskRegnesentral/shapr/pull/537))
 * Fixed the grammar of the warning given when `iterative = TRUE` is used with the `vaeac` or `regression_surrogate` approach, and avoided listing `vaeac` more than once when it appears multiple times in a combined `approach` vector. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 

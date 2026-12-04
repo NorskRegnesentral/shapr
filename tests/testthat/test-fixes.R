@@ -64,3 +64,116 @@ test_that("check_computability rejects future-batched vaeac with a serializing f
   # ...but not for a non-torch approach under the same plan.
   expect_no_warning(check_computability(make_internal("gaussian")))
 })
+
+test_that("logical arguments reject NA and vectors", {
+  explain_lm <- function(...) {
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "independence",
+      phi0 = p0,
+      seed = 1,
+      ...
+    )
+  }
+
+  expect_error(explain_lm(iterative = NA), "`iterative` must be `NULL` or a single logical")
+  expect_error(explain_lm(iterative = c(TRUE, FALSE)), "`iterative` must be `NULL` or a single logical")
+  expect_error(
+    explain_lm(extra_computation_args = list(paired_shap_sampling = NA)),
+    "`paired_shap_sampling` must be a single logical"
+  )
+  expect_error(
+    explain_lm(extra_computation_args = list(semi_deterministic_sampling = c(TRUE, FALSE))),
+    "`semi_deterministic_sampling` must be a single logical"
+  )
+  expect_error(
+    explain(
+      testing = NA, model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      approach = "independence", phi0 = p0, seed = 1
+    ),
+    "`testing` must be a single logical"
+  )
+})
+
+test_that("a single feature gives an informative error", {
+  model_one_feature <- lm(Ozone ~ Temp, data = data_complete)
+
+  expect_error(
+    explain(
+      testing = TRUE,
+      model = model_one_feature,
+      x_explain = x_explain_numeric[, "Temp"],
+      x_train = x_train_numeric[, "Temp"],
+      approach = "independence",
+      phi0 = p0,
+      seed = 1
+    ),
+    "Only a single feature"
+  )
+})
+
+test_that("y_explain with scope = 'local' gives a warning", {
+  expect_warning(
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "independence",
+      phi0 = p0,
+      seed = 1,
+      y_explain = data_explain[[y_var_numeric]]
+    ),
+    "`y_explain` is only used when `scope = \"global\"`"
+  )
+})
+
+test_that("summary of SAGE values uses SAGE wording", {
+  explanation <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    scope = "global",
+    y_explain = data_explain[[y_var_numeric]],
+    verbose = NULL
+  )
+
+  printed <- cli::ansi_strip(cli::cli_fmt(print(summary(explanation))))
+  expect_true(any(grepl("Summary of SAGE explanation", printed)))
+  expect_true(any(grepl("Estimated SAGE values", printed)))
+  expect_false(any(grepl("Shapley value", printed)))
+})
+
+test_that("survival ranger models give the intended error", {
+  skip_if_not_installed("ranger")
+  skip_if_not_installed("survival")
+
+  model_surv <- ranger::ranger(
+    survival::Surv(Ozone, Ozone_sub30) ~ Solar.R + Wind + Temp,
+    data = data_complete,
+    num.trees = 5
+  )
+
+  expect_error(model_checker(model_surv), "survival type of ranger models")
+})
+
+test_that("the timing summary includes setting up the approach", {
+  explanation <- explain(
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    verbose = NULL
+  )
+
+  expect_true("setup_approach" %in% names(explanation$timing$overall_timing_secs))
+})
