@@ -572,3 +572,9 @@ test_that("compute_sd = FALSE is rejected for iterative estimation", {
     "cannot be used with `iterative = TRUE`"
   )
 })
+
+test_that("the default initial_n_coalitions uses the number of groups", {
+  # 7 groups of 3 features: basing the default on the 21 features gave all 2^7 = 128 coalitions
+  internal <- list(parameters = list(iterative = TRUE, n_features = 21, n_shapley_values = 7, max_n_coalitions = 128))
+  expect_equal(get_iterative_args_default(internal)$initial_n_coalitions, 13)
+})
