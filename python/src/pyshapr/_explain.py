@@ -475,36 +475,12 @@ def batch_prepare_vS_MC(S: Any, rinternal: Any, model: Any, predict_model: Calla
         S=S, internal=rinternal, causal_sampling=causal_sampling
     )
 
-    type_ = rinternal.rx2("parameters").rx2("type")[0]
-
-    if type_ == "forecast":
-        horizon = rinternal.rx2("parameters").rx2("horizon")[0]
-        n_endo = rinternal.rx2("data").rx2("n_endo")[0]
-        explain_idx = rinternal.rx2("parameters").rx2("explain_idx")[0]
-        explain_lags = rinternal.rx2("parameters").rx2("explain_lags")[0]
-        y = rinternal.rx2("data").rx2("y")
-        xreg = rinternal.rx2("data").rx2("xreg")
-        dt = compute_preds(
-            dt=dt,
-            feature_names=feature_names,
-            predict_model=predict_model,
-            model=model,
-            type_=type_,
-            horizon=horizon,
-            n_endo=n_endo,
-            explain_idx=explain_idx,
-            explain_lags=explain_lags,
-            y=y,
-            xreg=xreg,
-        )
-    else:
-        dt = compute_preds(
-            dt=dt,
-            feature_names=feature_names,
-            predict_model=predict_model,
-            model=model,
-            type_=type_,
-        )
+    dt = compute_preds(
+        dt=dt,
+        feature_names=feature_names,
+        predict_model=predict_model,
+        model=model,
+    )
 
     dt_vS = shapr.compute_MCint(dt)
 
@@ -519,29 +495,8 @@ def compute_preds(
     feature_names: list[str],
     predict_model: Callable,
     model: Any,
-    type_: str,
-    horizon: int | None = None,
-    n_endo: int | None = None,
-    explain_idx: Any | None = None,
-    explain_lags: Any | None = None,
-    y: Any | None = None,
-    xreg: Any | None = None,
 ) -> Any:
-    # Predictions
-    if type_ == "forecast":
-        preds = predict_model(
-            model,
-            r2py(dt).loc[:, :n_endo],
-            r2py(dt).loc[:, n_endo:],
-            horizon,
-            explain_idx,
-            explain_lags,
-            y,
-            xreg,
-        )
-
-    else:
-        preds = predict_model(model, r2py(dt).loc[:, feature_names])
+    preds = predict_model(model, r2py(dt).loc[:, feature_names])
 
     return ro.r.cbind(dt, p_hat=ro.FloatVector(preds.tolist()))
 
