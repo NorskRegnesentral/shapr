@@ -54,10 +54,17 @@ shapley_setup <- function(internal) {
   coalition_map <- X[, .(id_coalition, coalitions_str)]
 
   # Get weighted matrix ----------------
-  W <- weight_matrix(
-    X = X,
-    normalize_W_weights = TRUE
-  )
+  if (!is.null(dt_valid_causal_coalitions) && nrow(X) == max_n_coalitions_causal) {
+    # All coalitions respecting the causal ordering are used, so the asymmetric Shapley values are computed
+    # exactly from their definition. The KernelSHAP least squares fit is only exact for a complete causal
+    # ordering of single features, and otherwise spreads interactions within a component over all features.
+    W <- weight_matrix_asymmetric(X = X, causal_ordering = causal_ordering)
+  } else {
+    W <- weight_matrix(
+      X = X,
+      normalize_W_weights = TRUE
+    )
+  }
 
   ## Get feature matrix ---------
   S <- coalition_matrix_cpp(
@@ -548,6 +555,69 @@ coal_feature_mapper <- function(x, coal_feature_list) {
   } else {
     integer(0)
   }
+}
+
+#' Calculate the Weight Matrix for Exact Asymmetric Shapley Values
+#'
+#' @description Computes the weight matrix `W` such that `W %*% v(S)` gives the asymmetric Shapley values
+#' (Frye et al., 2020) when all coalitions that respect the causal ordering are evaluated. The asymmetric Shapley
+#' value averages the marginal contributions over the orderings of the features that respect the causal ordering.
+#' For feature `i` in component `k` of size `m_k`, with `E_k` the union of the earlier components, this equals
+#' the ordinary Shapley value of `i` within component `k`, with `E_k` always included:
+#' \deqn{\phi_i = \sum_{T \subseteq C_k \setminus \{i\}} \frac{|T|!(m_k - |T| - 1)!}{m_k!}
+#' [v(E_k \cup T \cup \{i\}) - v(E_k \cup T)].}
+#' This gives the same weights as averaging over all valid orderings, without enumerating them.
+#'
+#' @param X data.table.
+#' Output from [create_coalition_table()]. Must contain all coalitions that respect `causal_ordering`.
+#' @param causal_ordering List of integer vectors with the causal ordering of the features (or groups).
+#'
+#' @return Numeric matrix of dimension `(m + 1) x nrow(X)`, where `m` is the number of features (or groups).
+#' The first row gives `phi0 = v(empty set)`, and row `i + 1` gives the weights of the coalitions for feature `i`.
+#'
+#' @keywords internal
+#' @author Lars Henry Berge Olsen
+weight_matrix_asymmetric <- function(X, causal_ordering) {
+  coalitions <- X[["coalitions"]]
+  m <- length(unlist(causal_ordering))
+
+  # Use the sorted feature indices as keys, to look up the column of each coalition in X
+  coalition_key <- function(x) paste(sort(x), collapse = " ")
+  coalition_keys <- vapply(coalitions, coalition_key, character(1))
+
+  W <- matrix(0, nrow = m + 1, ncol = length(coalitions))
+  W[1, which(lengths(coalitions) == 0)] <- 1
+
+  earlier <- integer(0)
+  for (component in causal_ordering) {
+    m_k <- length(component)
+    for (i in component) {
+      others <- component[component != i]
+      for (t_size in seq(0, m_k - 1)) {
+        # |T|! (m_k - |T| - 1)! / m_k!
+        weight <- 1 / (m_k * choose(m_k - 1, t_size))
+        # Index-based combn(), as combn(x, ...) uses seq_len(x) when x is a single number
+        subsets <- lapply(
+          asplit(utils::combn(length(others), t_size), 2),
+          function(idx) others[idx]
+        )
+
+        keys_with_i <- vapply(subsets, function(subset) coalition_key(c(earlier, subset, i)), character(1))
+        keys_without_i <- vapply(subsets, function(subset) coalition_key(c(earlier, subset)), character(1))
+        with_i <- match(keys_with_i, coalition_keys)
+        without_i <- match(keys_without_i, coalition_keys)
+        if (anyNA(c(with_i, without_i))) {
+          cli::cli_abort("Not all coalitions respecting the causal ordering are present in `X`.")
+        }
+
+        W[i + 1, with_i] <- W[i + 1, with_i] + weight
+        W[i + 1, without_i] <- W[i + 1, without_i] - weight
+      }
+    }
+    earlier <- c(earlier, component)
+  }
+
+  return(W)
 }
 
 #' Calculate Weighted Matrix

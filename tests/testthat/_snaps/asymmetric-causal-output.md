@@ -28,11 +28,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none Solar.R    Wind   Temp  Month    Day
-              <int> <num>   <num>   <num>  <num>  <num>  <num>
-      1:          1 42.44 -24.516  29.347 11.557 -0.626 -3.161
-      2:          2 42.44  -7.632   8.053 -7.467 -4.634 -2.200
-      3:          3 42.44  -3.458 -18.240  4.321 -1.347  1.156
+         explain_id  none Solar.R    Wind   Temp   Month    Day
+              <int> <num>   <num>   <num>  <num>   <num>  <num>
+      1:          1 42.44 -22.914  30.949  8.396 -0.6469 -3.182
+      2:          2 42.44  -6.421   9.264 -9.855 -4.6507 -2.217
+      3:          3 42.44  -2.125 -16.908  1.778 -1.4079  1.095
 
 # output_asym_cond_reg
 
@@ -65,9 +65,9 @@
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
-      1:          1 42.44 -11.337  15.032 14.506 -2.656 -2.943
-      2:          2 42.44   5.546  -6.262 -4.518 -6.664 -1.982
-      3:          3 42.44   9.720 -32.555  7.270 -3.377  1.374
+      1:          1 42.44 -11.063  15.306 13.883 -2.618 -2.905
+      2:          2 42.44   5.430  -6.378 -4.368 -6.622 -1.940
+      3:          3 42.44   9.725 -32.551  7.265 -3.379  1.372
 
 # output_asym_cond_reg_iterative
 
@@ -105,9 +105,9 @@
     Output
          explain_id  none Solar.R    Wind   Temp  Month    Day
               <int> <num>   <num>   <num>  <num>  <num>  <num>
-      1:          1 42.44 -11.354  15.015 14.544 -2.658 -2.945
-      2:          2 42.44   5.553  -6.255 -4.527 -6.666 -1.984
-      3:          3 42.44   9.720 -32.556  7.270 -3.377  1.374
+      1:          1 42.44 -11.063  15.306 13.883 -2.618 -2.905
+      2:          2 42.44   5.430  -6.378 -4.368 -6.622 -1.940
+      3:          3 42.44   9.725 -32.551  7.265 -3.379  1.372
 
 # output_symmetric_conditional
 
@@ -246,11 +246,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none Solar.R    Wind    Temp  Month    Day
-              <int> <num>   <num>   <num>   <num>  <num>  <num>
-      1:          1 42.44 -12.804  11.755 17.3723 -0.499 -3.222
-      2:          2 42.44   1.471  -2.609 -5.9820 -4.592 -2.168
-      3:          3 42.44  14.736 -31.711 -0.3884 -1.430  1.225
+         explain_id  none Solar.R    Wind   Temp   Month    Day
+              <int> <num>   <num>   <num>  <num>   <num>  <num>
+      1:          1 42.44 -11.076  13.482 14.025 -0.5527 -3.276
+      2:          2 42.44   2.995  -1.085 -8.922 -4.6461 -2.221
+      3:          3 42.44  12.290 -34.157  4.612 -1.4840  1.171
 
 # output_asym_caus_conf_FALSE
 
@@ -283,11 +283,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none  Solar.R     Wind   Temp  Month    Day
-              <int> <num>    <num>    <num>  <num>  <num>  <num>
-      1:          1 42.44 -15.4362  17.9420 13.883 -0.626 -3.161
-      2:          2 42.44  -0.8741  -0.4898 -5.682 -4.634 -2.200
-      3:          3 42.44   7.2517 -30.3922  5.763 -1.347  1.156
+         explain_id  none  Solar.R    Wind   Temp   Month    Day
+              <int> <num>    <num>   <num>  <num>   <num>  <num>
+      1:          1 42.44 -15.4862  17.892 14.025 -0.6469 -3.182
+      2:          2 42.44   0.7627   1.147 -8.922 -4.6507 -2.217
+      3:          3 42.44   7.8883 -29.756  4.612 -1.4079  1.095
 
 # output_asym_caus_conf_mix
 
@@ -320,11 +320,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none Solar.R    Wind    Temp  Month    Day
-              <int> <num>   <num>   <num>   <num>  <num>  <num>
-      1:          1 42.44 -12.804  11.755 17.4378 -0.626 -3.161
-      2:          2 42.44   1.471  -2.609 -5.9087 -4.634 -2.200
-      3:          3 42.44  14.736 -31.711 -0.4028 -1.347  1.156
+         explain_id  none Solar.R    Wind   Temp   Month    Day
+              <int> <num>   <num>   <num>  <num>   <num>  <num>
+      1:          1 42.44 -11.076  13.482 14.025 -0.6469 -3.182
+      2:          2 42.44   2.995  -1.085 -8.922 -4.6507 -2.217
+      3:          3 42.44  12.290 -34.157  4.612 -1.4079  1.095
 
 # output_asym_caus_conf_mix_n_coal
 
@@ -392,11 +392,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none Solar.R    Wind   Temp  Month     Day
-              <int> <num>   <num>   <num>  <num>  <num>   <num>
-      1:          1 42.44  -9.609   9.859 17.410 -4.136 -0.9212
-      2:          2 42.44  14.220 -17.195 -7.333 -1.904 -1.6682
-      3:          3 42.44   0.661 -20.737  7.258 -5.048  0.2978
+         explain_id  none Solar.R   Wind   Temp  Month     Day
+              <int> <num>   <num>  <num>  <num>  <num>   <num>
+      1:          1 42.44  -8.909  10.56 15.919 -4.092 -0.8764
+      2:          2 42.44  14.336 -17.08 -7.505 -1.934 -1.6980
+      3:          3 42.44   2.905 -18.49  3.821 -5.573 -0.2273
 
 # output_asym_caus_conf_mix_ctree
 
@@ -429,11 +429,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none Solar.R   Wind   Temp  Month     Day
-              <int> <num>   <num>  <num>  <num>  <num>   <num>
-      1:          1 42.44 -17.734  20.45 19.217 -5.820 -3.5086
-      2:          2 42.44  19.188 -15.28 -9.429 -8.159 -0.1952
-      3:          3 42.44   5.409 -29.78  8.986 -1.464 -0.7140
+         explain_id  none Solar.R   Wind   Temp  Month      Day
+              <int> <num>   <num>  <num>  <num>  <num>    <num>
+      1:          1 42.44 -17.882  20.30 18.405 -5.266 -2.95515
+      2:          2 42.44  17.798 -16.67 -6.912 -8.027 -0.06305
+      3:          3 42.44   7.443 -27.75  7.385 -2.698 -1.94718
 
 # output_sym_caus_conf_TRUE
 
@@ -781,11 +781,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none  Solar.R    Wind     Temp    Day Month_factor
-              <int> <num>    <num>   <num>    <num>  <num>        <num>
-      1:          1 42.44  -2.8521  17.231  5.46662 -6.018       -3.243
-      2:          2 42.44   0.6492  -4.826 -0.02641 -5.053       -6.127
-      3:          3 42.44 -10.7232 -14.690  8.32742  1.080        5.406
+         explain_id  none Solar.R    Wind  Temp     Day Month_factor
+              <int> <num>   <num>   <num> <num>   <num>        <num>
+      1:          1 42.44 -2.5272  17.556 7.250 -7.2346       -4.460
+      2:          2 42.44 -0.4418  -5.917 4.315 -6.1332       -7.206
+      3:          3 42.44 -9.9558 -13.923 7.474  0.7395        5.065
 
 # output_mixed_asym_caus_conf_mixed_2
 
@@ -818,11 +818,11 @@
       i Coalitions split into 6 batches (mean 1.3 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none Solar.R    Wind    Temp     Day Month_factor
-              <int> <num>   <num>   <num>   <num>   <num>        <num>
-      1:          1 42.44   1.656  17.903  0.2668 -3.7786       -5.463
-      2:          2 42.44  -2.941  -6.389  4.8876 -4.4941       -6.446
-      3:          3 42.44   4.715 -34.627 13.1031  0.4327        5.776
+         explain_id  none Solar.R    Wind  Temp     Day Month_factor
+              <int> <num>   <num>   <num> <num>   <num>        <num>
+      1:          1 42.44 -0.6094  15.638 7.250 -5.0048       -6.690
+      2:          2 42.44 -1.4553  -4.904 4.315 -5.6938       -7.646
+      3:          3 42.44  7.7316 -31.610 7.474  0.2308        5.574
 
 # output_mixed_asym_cond_reg
 
@@ -860,9 +860,9 @@
     Output
          explain_id  none Solar.R    Wind   Temp     Day Month_factor
               <int> <num>   <num>   <num>  <num>   <num>        <num>
-      1:          1 42.44 -11.302  15.083 14.284 -2.2810       -5.200
-      2:          2 42.44   5.496  -6.311 -4.642 -1.6403       -8.286
-      3:          3 42.44   9.635 -32.764  7.453  0.8939        4.183
+      1:          1 42.44 -11.003  15.382 13.861 -2.3689       -5.288
+      2:          2 42.44   5.375  -6.432 -4.362 -1.6596       -8.305
+      3:          3 42.44   9.640 -32.760  7.253  0.9889        4.278
 
 # output_categorical_asym_causal_mixed_cat
 
