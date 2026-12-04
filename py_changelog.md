@@ -11,6 +11,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- Support converting group-wise explanations with `to_shap()`. (branch:
+  martin/group-plotting-geneshap)
+
 ### Documentation
 
 - Documented in the `iterative` docstring of

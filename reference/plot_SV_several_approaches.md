@@ -4,8 +4,9 @@ Make plots to visualize and compare the estimated Shapley values for a
 list of
 [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
 objects applied to the same data and model. For group-wise Shapley
-values, the features values plotted are the mean feature values for all
-features in each group.
+values, group names are shown without feature values by default. Set
+`include_group_feature_means = TRUE` to also show the mean feature value
+for each numeric group.
 
 ## Usage
 
@@ -152,10 +153,11 @@ plot_SV_several_approaches(
 
 - include_group_feature_means:
 
-  Logical. Whether to include the average feature value in a group on
-  the y-axis or not. If `FALSE` (default), then no value is shown for
-  the groups. If `TRUE`, then `shapr` includes the mean of the features
-  in each group.
+  Logical. Whether to show each group's mean feature value alongside its
+  name. Defaults to `FALSE`. If `TRUE`, means are shown only for groups
+  whose features are all numeric; other groups are shown by name.
+  Interpret these means cautiously, especially when features have
+  different units or scales.
 
 ## Value
 

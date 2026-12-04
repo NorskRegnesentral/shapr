@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">shapr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,6 +160,15 @@
 <span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a><span class="im">import</span> shap</span>
 <span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a></span>
 <span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a>shap.plots.waterfall(shap_exp[<span class="dv">0</span>])  <span class="co"># Plot the first observation</span></span></code></pre></div>
+<p>For group-wise explanations (<code>group=...</code>), <code>to_shap()</code> returns group Shapley values without feature data, so plots do not show or color by feature values. To color a plot using a summary of the original features, attach one value per group and observation to the SHAP object before plotting:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co"># Use the same group mapping and explained observations passed to pyshapr.explain().</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>shap_exp.data <span class="op">=</span> np.column_stack(</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>    [x_explain[columns].mean(axis<span class="op">=</span><span class="dv">1</span>).to_numpy() <span class="cf">for</span> columns <span class="kw">in</span> group.values()]</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>shap.plots.beeswarm(shap_exp)</span></code></pre></div>
+<p>This example uses group means, which are only plotting summaries and can be misleading when features have different units or scales. Each group mean requires all features in that group to be numeric; users may instead attach other suitable group-level values. For mixed data, use <code>np.nan</code> for groups without a meaningful numeric mean; SHAP beeswarm plots display these missing values in gray.</p>
 <hr></div>
 <div class="section level2">
 <h2 id="supported-models">Supported Models<a class="anchor" aria-label="anchor" href="#supported-models"></a></h2>
@@ -185,15 +194,15 @@
 <div class="section level2">
 <h2 id="sage-values">SAGE Values<a class="anchor" aria-label="anchor" href="#sage-values"></a></h2>
 <p><code>pyshapr</code> can also compute <strong>SAGE</strong> (Shapley Additive Global importancE) values, which explain the model’s global loss rather than individual predictions. Pass <code>scope="global"</code> together with the observed responses <code>y_explain</code>. By default the loss is log-loss for binary 0/1 responses and MSE otherwise; a custom Python loss can be supplied via <code>extra_computation_args={"global_loss_func": my_loss}</code>, where <code>my_loss(y, pred)</code> returns a single number. The per-observation Shapley values computed alongside the SAGE values are available through <code>explanation.get_shap_values_est()</code>.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>explanation <span class="op">=</span> pyshapr.explain(</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>    model<span class="op">=</span>model,</span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>    x_train<span class="op">=</span>x_train,</span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>    x_explain<span class="op">=</span>x_explain,</span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>    approach<span class="op">=</span><span class="st">"gaussian"</span>,</span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>    phi0<span class="op">=</span>y_train.mean().item(),</span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>    scope<span class="op">=</span><span class="st">"global"</span>,</span>
-<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>    y_explain<span class="op">=</span>y_explain,</span>
-<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>explanation <span class="op">=</span> pyshapr.explain(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>    model<span class="op">=</span>model,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>    x_train<span class="op">=</span>x_train,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>    x_explain<span class="op">=</span>x_explain,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>    approach<span class="op">=</span><span class="st">"gaussian"</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>    phi0<span class="op">=</span>y_train.mean().item(),</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>    scope<span class="op">=</span><span class="st">"global"</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>    y_explain<span class="op">=</span>y_explain,</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>)</span></code></pre></div>
 <hr></div>
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a></h2>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shapr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,7 @@
 <span>  scatter_hist <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  include_group_feature_means <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  beeswarm_cex <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">index_x_explain</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">4</span><span class="op">)</span>,</span>
+<span>  beeswarm_color_by_feature <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -90,8 +91,7 @@ contribution (their Shapley values).
 <code>"scatter"</code> plots the feature values on the x-axis and Shapley values on the y-axis, as well as
 (optionally) a background scatter_hist showing the distribution of the feature data.
 <code>"beeswarm"</code> summarizes the distribution of the Shapley values along the x-axis for all the features.
-Each point gives the Shapley value of a given instance, where the points are colored by the feature value
-of that instance.
+Each point gives the Shapley value of a given instance, colored by its feature value by default.
 For SAGE values (<code>scope = "global"</code> in <code><a href="explain.html">explain()</a></code>), only <code>"bar"</code> and <code>"waterfall"</code> are supported, as SAGE
 produces a single global loss-based explanation rather than per-observation prediction explanations.</p></dd>
 
@@ -125,8 +125,9 @@ and to all observations for <code>plot_type = "scatter"</code> and <code>"beeswa
 <dt id="arg-top-k-features">top_k_features<a class="anchor" aria-label="anchor" href="#arg-top-k-features"></a></dt>
 <dd><p>Integer.
 How many features to include in the plot.
+For group-wise explanations this counts groups rather than individual features.
 E.g. if you have 15 features in your model you can plot the 5 most important features,
-for each explanation, by setting <code>top_k_features = 1:5</code>.
+for each explanation, by setting <code>top_k_features = 5</code>.
 Applicable for <code>plot_type</code> <code>"bar"</code> and <code>"waterfall"</code></p></dd>
 
 
@@ -148,6 +149,7 @@ If three colors are given, then the first colors high feature values, the second
 and the third colors low feature values.
 For instance, <code>col = c("red", "yellow", "blue")</code> will make high values red, mid-range values yellow,
 and low values blue.
+If <code>beeswarm_color_by_feature = FALSE</code>, a single color can be given instead.
 For <code>plot_type = "scatter"</code>, a single color is to be given, which determines the color of the points on the
 scatter plot.</p></dd>
 
@@ -182,14 +184,23 @@ that the bins are scaled so that when all the bins are stacked they fit the span
 
 <dt id="arg-include-group-feature-means">include_group_feature_means<a class="anchor" aria-label="anchor" href="#arg-include-group-feature-means"></a></dt>
 <dd><p>Logical.
-Whether to include the average feature value in a group on the y-axis or not.
-If <code>FALSE</code> (default), then no value is shown for the groups. If <code>TRUE</code>, then <code>shapr</code> includes the mean of the
-features in each group.</p></dd>
+Whether to represent each group by its mean feature value.
+If <code>FALSE</code> (default), bar and waterfall plots show group names without feature values.
+If <code>TRUE</code>, means are calculated for groups containing only numeric features. Other groups are shown by name
+in bar and waterfall labels, colored grey in feature-colored beeswarm plots, and skipped in scatter plots.
+Scatter plots report skipped groups and error if none of the requested groups has a mean.
+Interpret these means cautiously, especially when features have different units or scales.</p></dd>
 
 
 <dt id="arg-beeswarm-cex">beeswarm_cex<a class="anchor" aria-label="anchor" href="#arg-beeswarm-cex"></a></dt>
 <dd><p>Numeric.
 The cex argument of <code><a href="https://rdrr.io/pkg/ggbeeswarm/man/geom_beeswarm.html" class="external-link">ggbeeswarm::geom_beeswarm()</a></code>, controlling the spacing in the beeswarm plots.</p></dd>
+
+
+<dt id="arg-beeswarm-color-by-feature">beeswarm_color_by_feature<a class="anchor" aria-label="anchor" href="#arg-beeswarm-color-by-feature"></a></dt>
+<dd><p>Logical.
+Whether to color beeswarm points by feature value. Set to <code>FALSE</code> to plot group-wise Shapley values
+without requiring a single feature value per group.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -204,7 +215,11 @@ like <code><a href="https://rdrr.io/pkg/ggbeeswarm/man/geom_beeswarm.html" class
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>See the examples below, or <code><a href="../articles/general_usage.html">vignette("general_usage", package = "shapr")</a></code> for examples of
-how to use the function.</p>
+how to use the function.
+Group-wise bar and waterfall plots support both numeric and categorical features.
+For group-wise beeswarm plots without feature values, set <code>beeswarm_color_by_feature = FALSE</code>.
+Group-wise scatter plots and feature-colored beeswarm plots require <code>include_group_feature_means = TRUE</code>.
+When some groups do not have a mean, scatter plots skip those groups and report their names.</p>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
@@ -315,7 +330,7 @@ how to use the function.</p>
 <span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">xlab</a></span><span class="op">(</span><span class="st">"Variable"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting `shapr::explain()` at </span><span style="color: #0000BB; font-weight: bold;">2026-12-04 08:22:56</span> <span style="color: #00BBBB;">──────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting `shapr::explain()` at </span><span style="color: #0000BB; font-weight: bold;">2026-12-04 10:03:28</span> <span style="color: #00BBBB;">──────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   therefore set to `2^n_features = 16`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
@@ -328,7 +343,7 @@ how to use the function.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of Monte Carlo integration samples: <span style="color: #0000BB;">100</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of <span style="font-style: italic;">feature-wise</span> Shapley values: <span style="color: #0000BB;">4</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of observations to explain: <span style="color: #0000BB;">50</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Computations (temporary) saved at: <span style="color: #0000BB;">/tmp/RtmpWXRxf0/shapr_obj_2c0c6b4abf66.rds</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Computations (temporary) saved at: <span style="color: #0000BB;">/tmp/Rtmp9WJOoA/shapr_obj_27137e34a5a6.rds</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #0000BB; font-weight: bold;">Main computation started</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
@@ -343,7 +358,7 @@ how to use the function.</p>
 <span class="r-plt img"><img src="plot.shapr-7.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="plot.shapr-8.png" alt="" width="700" height="433"></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting `shapr::explain()` at </span><span style="color: #0000BB; font-weight: bold;">2026-12-04 08:23:08</span> <span style="color: #00BBBB;">──────────────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting `shapr::explain()` at </span><span style="color: #0000BB; font-weight: bold;">2026-12-04 10:03:39</span> <span style="color: #00BBBB;">──────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   therefore set to `2^n_features = 16`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
@@ -356,7 +371,7 @@ how to use the function.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of Monte Carlo integration samples: <span style="color: #0000BB;">100</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of <span style="font-style: italic;">feature-wise</span> Shapley values: <span style="color: #0000BB;">4</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of observations to explain: <span style="color: #0000BB;">50</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Computations (temporary) saved at: <span style="color: #0000BB;">/tmp/RtmpWXRxf0/shapr_obj_2c0c8ed4e99.rds</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Computations (temporary) saved at: <span style="color: #0000BB;">/tmp/Rtmp9WJOoA/shapr_obj_27133a75d95.rds</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #0000BB; font-weight: bold;">Main computation started</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shapr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,13 +47,17 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="shapr-development-version">shapr (development version)<a class="anchor" aria-label="anchor" href="#shapr-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.1.0.9001" id="shapr-1109001">shapr 1.1.0.9001<a class="anchor" aria-label="anchor" href="#shapr-1109001"></a></h2>
 <div class="section level4">
-<h4 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h4>
+<h4 id="new-features-1-1-0-9001">New features<a class="anchor" aria-label="anchor" href="#new-features-1-1-0-9001"></a></h4>
+<ul><li>Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via <code>beeswarm_color_by_feature = FALSE</code>. Use group-aware labels, correct group counts and ties in top-k plots, and optionally label means for all-numeric groups. Groups without means are shown by name, drawn grey in feature-colored beeswarm plots, and skipped in scatter plots. Beeswarm plots now error with a pointer to <code>col</code> when a color is passed through <code>...</code>. (branch: martin/group-plotting-geneshap)</li>
+</ul></div>
+<div class="section level4">
+<h4 id="bug-fixes-1-1-0-9001">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-0-9001"></a></h4>
 <ul><li>Fixed the grammar of the warning given when <code>iterative = TRUE</code> is used with the <code>vaeac</code> or <code>regression_surrogate</code> approach, and avoided listing <code>vaeac</code> more than once when it appears multiple times in a combined <code>approach</code> vector. (<a href="https://github.com/NorskRegnesentral/shapr/pull/535" class="external-link">#535</a>)</li>
 </ul></div>
 <div class="section level4">
-<h4 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h4>
+<h4 id="documentation-1-1-0-9001">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-1-0-9001"></a></h4>
 <ul><li>Documented in <code><a href="../reference/explain.html">explain()</a></code>/<code><a href="../reference/explain_forecast.html">explain_forecast()</a></code> and the general usage vignette that the <code>vaeac</code> and <code>regression_surrogate</code> approaches do not support iterative estimation and always use direct (non-iterative) estimation: if <code>approach</code> contains either of them, <code>iterative</code> is set to <code>FALSE</code>, with a warning if <code>iterative = TRUE</code>. (<a href="https://github.com/NorskRegnesentral/shapr/pull/535" class="external-link">#535</a>)</li>
 </ul></div>
 </div>

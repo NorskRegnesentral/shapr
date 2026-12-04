@@ -209,7 +209,7 @@ if (requireNamespace("xgboost", quietly = TRUE) &&
     ggplot2::scale_fill_manual(values = c("#E69F00", "#999999"))
 }
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-04 08:23:43 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-04 10:04:13 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -222,7 +222,7 @@ if (requireNamespace("xgboost", quietly = TRUE) &&
 #> • Number of Monte Carlo integration samples: 1
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: /tmp/RtmpWXRxf0/shapr_obj_2c0c2b5c528a.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp9WJOoA/shapr_obj_271365f2f4bb.rds
 #> 
 #> ── Main computation started ──
 #> 

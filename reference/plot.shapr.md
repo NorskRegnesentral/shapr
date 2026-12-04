@@ -20,6 +20,7 @@ plot(
   scatter_hist = TRUE,
   include_group_feature_means = FALSE,
   beeswarm_cex = 1/length(index_x_explain)^(1/4),
+  beeswarm_color_by_feature = TRUE,
   ...
 )
 ```
@@ -42,8 +43,8 @@ plot(
   background scatter_hist showing the distribution of the feature data.
   `"beeswarm"` summarizes the distribution of the Shapley values along
   the x-axis for all the features. Each point gives the Shapley value of
-  a given instance, where the points are colored by the feature value of
-  that instance. For SAGE values (`scope = "global"` in
+  a given instance, colored by its feature value by default. For SAGE
+  values (`scope = "global"` in
   [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)),
   only `"bar"` and `"waterfall"` are supported, as SAGE produces a
   single global loss-based explanation rather than per-observation
@@ -78,10 +79,12 @@ plot(
 
 - top_k_features:
 
-  Integer. How many features to include in the plot. E.g. if you have 15
-  features in your model you can plot the 5 most important features, for
-  each explanation, by setting `top_k_features = 1:5`. Applicable for
-  `plot_type` `"bar"` and `"waterfall"`
+  Integer. How many features to include in the plot. For group-wise
+  explanations this counts groups rather than individual features. E.g.
+  if you have 15 features in your model you can plot the 5 most
+  important features, for each explanation, by setting
+  `top_k_features = 5`. Applicable for `plot_type` `"bar"` and
+  `"waterfall"`
 
 - col:
 
@@ -106,9 +109,10 @@ plot(
   given, then the first colors high feature values, the second colors
   mid-range feature values, and the third colors low feature values. For
   instance, `col = c("red", "yellow", "blue")` will make high values
-  red, mid-range values yellow, and low values blue. For
-  `plot_type = "scatter"`, a single color is to be given, which
-  determines the color of the points on the scatter plot.
+  red, mid-range values yellow, and low values blue. If
+  `beeswarm_color_by_feature = FALSE`, a single color can be given
+  instead. For `plot_type = "scatter"`, a single color is to be given,
+  which determines the color of the points on the scatter plot.
 
 - bar_plot_phi0:
 
@@ -141,16 +145,27 @@ plot(
 
 - include_group_feature_means:
 
-  Logical. Whether to include the average feature value in a group on
-  the y-axis or not. If `FALSE` (default), then no value is shown for
-  the groups. If `TRUE`, then `shapr` includes the mean of the features
-  in each group.
+  Logical. Whether to represent each group by its mean feature value. If
+  `FALSE` (default), bar and waterfall plots show group names without
+  feature values. If `TRUE`, means are calculated for groups containing
+  only numeric features. Other groups are shown by name in bar and
+  waterfall labels, colored grey in feature-colored beeswarm plots, and
+  skipped in scatter plots. Scatter plots report skipped groups and
+  error if none of the requested groups has a mean. Interpret these
+  means cautiously, especially when features have different units or
+  scales.
 
 - beeswarm_cex:
 
   Numeric. The cex argument of
   [`ggbeeswarm::geom_beeswarm()`](https://rdrr.io/pkg/ggbeeswarm/man/geom_beeswarm.html),
   controlling the spacing in the beeswarm plots.
+
+- beeswarm_color_by_feature:
+
+  Logical. Whether to color beeswarm points by feature value. Set to
+  `FALSE` to plot group-wise Shapley values without requiring a single
+  feature value per group.
 
 - ...:
 
@@ -166,7 +181,13 @@ ggplot object with plots of the Shapley value explanations
 
 See the examples below, or
 [`vignette("general_usage", package = "shapr")`](https://norskregnesentral.github.io/shapr/articles/general_usage.md)
-for examples of how to use the function.
+for examples of how to use the function. Group-wise bar and waterfall
+plots support both numeric and categorical features. For group-wise
+beeswarm plots without feature values, set
+`beeswarm_color_by_feature = FALSE`. Group-wise scatter plots and
+feature-colored beeswarm plots require
+`include_group_feature_means = TRUE`. When some groups do not have a
+mean, scatter plots skip those groups and report their names.
 
 ## Author
 
@@ -277,7 +298,7 @@ if (requireNamespace("party", quietly = TRUE)) {
     ggplot2::xlab("Variable")
 }
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-04 08:22:56 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-04 10:03:28 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -290,7 +311,7 @@ if (requireNamespace("party", quietly = TRUE)) {
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 50
-#> • Computations (temporary) saved at: /tmp/RtmpWXRxf0/shapr_obj_2c0c6b4abf66.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp9WJOoA/shapr_obj_27137e34a5a6.rds
 #> 
 #> ── Main computation started ──
 #> 
@@ -305,7 +326,7 @@ if (requireNamespace("party", quietly = TRUE)) {
 
 
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-04 08:23:08 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-04 10:03:39 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -318,7 +339,7 @@ if (requireNamespace("party", quietly = TRUE)) {
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 50
-#> • Computations (temporary) saved at: /tmp/RtmpWXRxf0/shapr_obj_2c0c8ed4e99.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp9WJOoA/shapr_obj_27133a75d95.rds
 #> 
 #> ── Main computation started ──
 #> 
