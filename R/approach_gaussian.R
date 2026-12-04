@@ -41,6 +41,7 @@ setup_approach.gaussian <- function(internal,
   if (is.null(internal$parameters$gaussian.cov_mat)) {
     internal$parameters$gaussian.cov_mat <- get_cov_mat(x_train)
   }
+  check_cov_mat(internal$parameters$gaussian.cov_mat, internal$parameters$n_features, "gaussian.cov_mat")
 
   # Limit the per-batch sampling array size (uses more batches in high dimensions, see cap_dense_batch_size)
   per_coalition_size <- as.numeric(internal$parameters$n_MC_samples) *

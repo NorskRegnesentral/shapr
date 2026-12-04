@@ -164,7 +164,7 @@ In theory, this proportion should be zero, but this causes an error later in the
 \item{ctree.mincriterion}{Numeric scalar or vector.
 Either a scalar or vector of length equal to the number of features in the model.
 The value is equal to 1 - \eqn{\alpha} where \eqn{\alpha} is the nominal level of the conditional independence tests.
-If it is a vector, this indicates which value to use when conditioning on various numbers of features.
+If it is a vector, element \code{k} is used when conditioning on \code{k} features.
 The default value is 0.95.}
 
 \item{ctree.minsplit}{Numeric scalar.

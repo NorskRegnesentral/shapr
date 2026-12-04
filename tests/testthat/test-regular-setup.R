@@ -1525,6 +1525,175 @@ test_that("gaussian approach use the user provided parameters", {
   )
 })
 
+test_that("empirical approach uses the user provided `empirical.cov_mat`", {
+  empirical.provided_cov_mat <- diag(ncol(x_train_numeric))
+
+  e.empirical_provided_cov_mat <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "empirical",
+    phi0 = p0,
+    seed = 1,
+    n_MC_samples = 10,
+    empirical.cov_mat = empirical.provided_cov_mat
+  )
+
+  expect_equal(
+    e.empirical_provided_cov_mat$internal$parameters$empirical.cov_mat,
+    empirical.provided_cov_mat
+  )
+})
+
+test_that("categorical approach uses the user provided `categorical.epsilon`", {
+  # None of the explicands' feature combinations occur in x_train_categorical, so each is given frequency epsilon
+  categorical.provided_epsilon <- 2
+  n_train <- nrow(x_train_categorical)
+  n_explain <- nrow(x_explain_categorical)
+
+  e.categorical_provided_epsilon <- explain(
+    testing = TRUE,
+    model = model_lm_categorical,
+    x_explain = x_explain_categorical,
+    x_train = x_train_categorical,
+    approach = "categorical",
+    phi0 = p0,
+    seed = 1,
+    categorical.epsilon = categorical.provided_epsilon
+  )
+
+  joint_prob_dt <- e.categorical_provided_epsilon$internal$parameters$categorical.joint_prob_dt
+  expect_equal(
+    joint_prob_dt[x_explain_categorical, on = names(x_explain_categorical), joint_prob],
+    rep(categorical.provided_epsilon / (n_train + n_explain * categorical.provided_epsilon), n_explain)
+  )
+
+  for (categorical.wrong_epsilon in list(0, -1, c(1, 2), NA_real_, "1")) {
+    expect_error(
+      explain(
+        testing = TRUE,
+        model = model_lm_categorical,
+        x_explain = x_explain_categorical,
+        x_train = x_train_categorical,
+        approach = "categorical",
+        phi0 = p0,
+        seed = 1,
+        categorical.epsilon = categorical.wrong_epsilon
+      ),
+      "must be a single positive numeric value"
+    )
+  }
+})
+
+test_that("gaussian and empirical approaches check the dimension of the user provided covariance matrix", {
+  for (approach in c("gaussian", "empirical")) {
+    expect_error(
+      do.call(explain, c(
+        list(
+          testing = TRUE,
+          model = model_lm_numeric,
+          x_explain = x_explain_numeric,
+          x_train = x_train_numeric,
+          approach = approach,
+          phi0 = p0,
+          seed = 1
+        ),
+        setNames(list(diag(2)), paste0(approach, ".cov_mat"))
+      )),
+      paste0(approach, ".cov_mat.*must be a numeric 5 x 5 matrix")
+    )
+  }
+})
+
+test_that("ctree approach uses the user provided `ctree.minsplit`", {
+  skip_if_not_installed("party")
+
+  # With mincriterion = 0 every split is significant, so minsplit alone decides whether the root node is split
+  root_is_leaf <- function(minsplit) {
+    tree <- create_ctree(
+      given_ind = 1,
+      x_train = x_train_numeric,
+      mincriterion = 0,
+      minsplit = minsplit,
+      minbucket = 1,
+      use_partykit = "never"
+    )$tree
+    return(tree@tree$terminal)
+  }
+
+  expect_false(root_is_leaf(minsplit = 2))
+  expect_true(root_is_leaf(minsplit = nrow(x_train_numeric) + 1))
+})
+
+test_that("ctree approach uses element k of a vector `ctree.mincriterion` when conditioning on k features", {
+  skip_if_not_installed("party")
+
+  # mincriterion = 0 accepts every split and mincriterion = 1 rejects every split
+  root_is_leaf <- function(given_ind) {
+    tree <- create_ctree(
+      given_ind = given_ind,
+      x_train = x_train_numeric,
+      mincriterion = c(0, 1, 1, 1, 1),
+      minsplit = 2,
+      minbucket = 1,
+      use_partykit = "never"
+    )$tree
+    return(tree@tree$terminal)
+  }
+
+  expect_false(root_is_leaf(given_ind = 1))
+  expect_true(root_is_leaf(given_ind = 1:2))
+
+  # A vector with equal values gives the same Shapley values as the scalar
+  explain_ctree <- function(mincriterion) {
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "ctree",
+      phi0 = p0,
+      seed = 1,
+      n_MC_samples = 10,
+      max_n_coalitions = 8,
+      ctree.mincriterion = mincriterion
+    )$shapley_values_est
+  }
+  expect_equal(explain_ctree(rep(0.95, ncol(x_train_numeric))), explain_ctree(0.95))
+})
+
+test_that("erroneous input: `ctree.mincriterion`", {
+  for (ctree.wrong_mincriterion in list(c(0.9, 0.95), 1.5, -0.1, NA_real_, "0.95")) {
+    expect_error(
+      explain(
+        testing = TRUE,
+        model = model_lm_numeric,
+        x_explain = x_explain_numeric,
+        x_train = x_train_numeric,
+        approach = "ctree",
+        phi0 = p0,
+        seed = 1,
+        ctree.mincriterion = ctree.wrong_mincriterion
+      ),
+      "must be a number or a vector of length 5"
+    )
+  }
+})
+
+test_that("ctree falls back to partykit when party::ctree fails, also when the error message contains braces", {
+  skip_if_not_installed("party")
+  skip_if_not_installed("partykit")
+
+  local_mocked_bindings(ctree = function(...) stop("Error in if (x) { : failed"), .package = "party")
+
+  expect_warning(
+    tree <- create_ctree(given_ind = 1, x_train = x_train_numeric, mincriterion = 0.95, minsplit = 20, minbucket = 7),
+    "Using .*partykit::ctree.* instead"
+  )
+  expect_s3_class(tree$tree, "party")
+})
+
 
 test_that("setting the seed for combined approaches works", {
   skip_if_not_installed("party")
