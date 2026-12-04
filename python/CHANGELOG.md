@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The timing output now includes the `test_prediction` and `setup_approach` steps, as in R. The test prediction
-  timestamp was previously lost, and setting up the approach was never recorded. (branch: fix-small-issues)
+  timestamp was previously lost, and setting up the approach was never recorded. ([#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 
 ## [0.6.1] - 2026-10-02
 
