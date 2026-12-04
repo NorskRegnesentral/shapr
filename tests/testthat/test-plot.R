@@ -381,6 +381,20 @@ test_that("grouped bar plot with group feature means", {
   )
 })
 
+test_that("grouped plots with group feature means for mixed data", {
+  skip_if_not_installed("ggbeeswarm")
+  vdiffr::expect_doppelganger(
+    title = "grouped_beeswarm_plot_group_means_mixed",
+    fig = plot(grouped_mixed, plot_type = "beeswarm", include_group_feature_means = TRUE)
+  )
+
+  expect_message(
+    scatter <- plot(grouped_mixed, plot_type = "scatter", include_group_feature_means = TRUE, print_ggplot = FALSE),
+    "Skipping groups without numeric means in the scatter plot: C"
+  )
+  vdiffr::expect_doppelganger(title = "grouped_scatter_plot_group_means_mixed", fig = scatter)
+})
+
 test_that("beeswarm plot asks for col instead of color in ...", {
   expect_error(plot(explain_mixed, plot_type = "beeswarm", color = "red"), "Use .col. to set the colors")
   expect_error(

@@ -110,8 +110,9 @@ that the bins are scaled so that when all the bins are stacked they fit the span
 \item{include_group_feature_means}{Logical.
 Whether to represent each group by its mean feature value.
 If \code{FALSE} (default), bar and waterfall plots show group names without feature values.
-If \code{TRUE}, all features must be numeric; the group means are shown in bar and waterfall labels,
-used on the scatter x-axis, and used to color beeswarm points when \code{beeswarm_color_by_feature = TRUE}.
+If \code{TRUE}, means are calculated for groups containing only numeric features. Other groups are shown by name
+in bar and waterfall labels, colored grey in feature-colored beeswarm plots, and skipped in scatter plots.
+Scatter plots report skipped groups and error if none of the requested groups has a mean.
 Interpret these means cautiously, especially when features have different units or scales.}
 
 \item{beeswarm_cex}{Numeric.
@@ -136,6 +137,7 @@ how to use the function.
 Group-wise bar and waterfall plots support both numeric and categorical features.
 For group-wise beeswarm plots without feature values, set \code{beeswarm_color_by_feature = FALSE}.
 Group-wise scatter plots and feature-colored beeswarm plots require \code{include_group_feature_means = TRUE}.
+When some groups do not have a mean, scatter plots skip those groups and report their names.
 }
 \examples{
 \donttest{

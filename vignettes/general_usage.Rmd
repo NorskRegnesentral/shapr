@@ -2015,11 +2015,12 @@ plot(explanation_group, plot_type = "beeswarm", beeswarm_color_by_feature = FALS
 ```
 
 Scatter plots and feature-colored beeswarm plots require a single value
-for each group. For entirely numeric data, setting
-`include_group_feature_means = TRUE` uses the mean of the features in each
-group, and labels the plot accordingly. The same option adds group means
-to bar and waterfall labels. Interpret these means cautiously, especially
-when features have different units or scales.
+for each group. Setting `include_group_feature_means = TRUE` uses the mean
+for groups containing only numeric features. Other groups are shown by
+name in bar and waterfall labels, colored grey in feature-colored
+beeswarm plots, and skipped with a message in scatter plots. Scatter plots
+error if none of the requested groups has a mean. Interpret group means
+cautiously, especially when features have different units or scales.
 
 ## Explain custom models
 

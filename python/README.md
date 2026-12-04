@@ -169,8 +169,9 @@ shap.plots.beeswarm(shap_exp)
 ```
 
 This example uses group means, which are only plotting summaries and can be misleading when
-features have different units or scales. All features in the groups must be numeric to calculate
-these means; users may instead attach other suitable group-level values.
+features have different units or scales. Each group mean requires all features in that group to be
+numeric; users may instead attach other suitable group-level values. For mixed data, use `np.nan`
+for groups without a meaningful numeric mean; SHAP beeswarm plots display these missing values in gray.
 
 ---
 

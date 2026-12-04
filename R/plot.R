@@ -78,8 +78,9 @@
 #' @param include_group_feature_means Logical.
 #' Whether to represent each group by its mean feature value.
 #' If `FALSE` (default), bar and waterfall plots show group names without feature values.
-#' If `TRUE`, all features must be numeric; the group means are shown in bar and waterfall labels,
-#' used on the scatter x-axis, and used to color beeswarm points when `beeswarm_color_by_feature = TRUE`.
+#' If `TRUE`, means are calculated for groups containing only numeric features. Other groups are shown by name
+#' in bar and waterfall labels, colored grey in feature-colored beeswarm plots, and skipped in scatter plots.
+#' Scatter plots report skipped groups and error if none of the requested groups has a mean.
 #' Interpret these means cautiously, especially when features have different units or scales.
 #' @param beeswarm_cex Numeric.
 #' The cex argument of [ggbeeswarm::geom_beeswarm()], controlling the spacing in the beeswarm plots.
@@ -94,6 +95,7 @@
 #' Group-wise bar and waterfall plots support both numeric and categorical features.
 #' For group-wise beeswarm plots without feature values, set `beeswarm_color_by_feature = FALSE`.
 #' Group-wise scatter plots and feature-colored beeswarm plots require `include_group_feature_means = TRUE`.
+#' When some groups do not have a mean, scatter plots skip those groups and report their names.
 #'
 #' @return ggplot object with plots of the Shapley value explanations
 #'
@@ -281,6 +283,8 @@ plot.shapr <- function(x,
     cli::cli_abort("`beeswarm_color_by_feature` must be a single logical value.")
   }
 
+  numeric_groups <- character()
+
   # For group-wise Shapley values, we check if we are to take the mean over grouped features
   if (is_groupwise) {
     if (!is.logical(include_group_feature_means) ||
@@ -300,22 +304,18 @@ plot.shapr <- function(x,
     }
 
     if (include_group_feature_means) {
-      if (any(x$internal$objects$feature_specs$classes != "numeric")) {
-        cli::cli_abort("`include_group_feature_means` cannot be `TRUE` for datasets with non-numerical features.")
-      }
-
-      # Take the mean over the grouped features and update the feature name to the group name
-      x$internal$data$x_explain <-
-        x$internal$data$x_explain[, lapply(
-          x$internal$parameters$group,
-          function(cols) rowMeans(.SD[, .SD, .SDcols = cols], na.rm = TRUE)
-        )]
-
-      x$internal$data$x_train <-
-        x$internal$data$x_train[, lapply(
-          x$internal$parameters$group,
-          function(cols) rowMeans(.SD[, .SD, .SDcols = cols], na.rm = TRUE)
-        )]
+      group_means <- calculate_group_feature_means(
+        x$internal$data$x_explain,
+        x$internal$parameters$group,
+        x$internal$objects$feature_specs$classes
+      )
+      numeric_groups <- group_means$numeric_groups
+      x$internal$data$x_explain <- group_means$means
+      x$internal$data$x_train <- calculate_group_feature_means(
+        x$internal$data$x_train,
+        x$internal$parameters$group,
+        x$internal$objects$feature_specs$classes
+      )$means
     }
   }
 
@@ -331,7 +331,11 @@ plot.shapr <- function(x,
   if ((!is_groupwise || include_group_feature_means) && !is_global) {
     desc_mat <- trimws(format(x$internal$data$x_explain, digits = digits))
     for (i in seq_len(ncol(desc_mat))) {
-      desc_mat[, i] <- paste0(shap_names[i], " = ", desc_mat[, i])
+      desc_mat[, i] <- if (is_groupwise && !(shap_names[i] %in% numeric_groups)) {
+        shap_names[i]
+      } else {
+        paste0(shap_names[i], " = ", desc_mat[, i])
+      }
     }
   } else {
     desc_mat <- trimws(format(x$shapley_values_est[, -c("none")], digits = digits))
@@ -381,7 +385,12 @@ plot.shapr <- function(x,
   if (plot_type == "scatter") {
     # Only plot the desired observations
     dt_plot <- dt_plot[id %in% index_x_explain]
-    gg <- make_scatter_plot(dt_plot, scatter_features, scatter_hist, col, factor_features)
+    groups_without_means <- if (is_groupwise) {
+      setdiff(names(x$internal$parameters$group), numeric_groups)
+    } else {
+      NULL
+    }
+    gg <- make_scatter_plot(dt_plot, scatter_features, scatter_hist, col, factor_features, groups_without_means)
     if (is_groupwise) gg <- gg + ggplot2::labs(x = "Mean feature values")
   } else if (plot_type == "beeswarm") {
     gg <- make_beeswarm_plot(dt_plot,
@@ -525,7 +534,7 @@ compute_scatter_hist_values <- function(dt_plot, scatter_features) {
   return(dt_scatter_hist)
 }
 
-make_scatter_plot <- function(dt_plot, scatter_features, scatter_hist, col, factor_cols) {
+make_scatter_plot <- function(dt_plot, scatter_features, scatter_hist, col, factor_cols, groups_without_means = NULL) {
   if (is.null(col)) {
     col <- "#619CFF"
   } else if (length(col) != 1) {
@@ -545,6 +554,19 @@ make_scatter_plot <- function(dt_plot, scatter_features, scatter_hist, col, fact
         "Some or all of the listed feature names in 'scatter_features' do not match the names in the data."
       )
     }
+  }
+
+  skipped_groups <- intersect(scatter_features, groups_without_means)
+  if (length(skipped_groups) > 0) {
+    cli::cli_inform(paste0(
+      "Skipping groups without numeric means in the scatter plot: ",
+      paste(skipped_groups, collapse = ", "),
+      "."
+    ))
+    scatter_features <- setdiff(scatter_features, groups_without_means)
+  }
+  if (length(scatter_features) == 0) {
+    cli::cli_abort("No groups with numeric means were selected for the scatter plot.")
   }
 
   dt_plot <- dt_plot[variable %in% scatter_features]
@@ -1598,7 +1620,8 @@ make_MSEv_coalition_plots <- function(MSEv_coalition_dt,
 #' @param geom_col_width Numeric. Bar width. By default, set to 85% of the [ggplot2::resolution()] of the data.
 #' @param include_group_feature_means Logical.
 #' Whether to show each group's mean feature value alongside its name.
-#' Defaults to `FALSE`. If `TRUE`, all features must be numeric.
+#' Defaults to `FALSE`. If `TRUE`, means are shown only for groups whose features are all numeric;
+#' other groups are shown by name.
 #' Interpret these means cautiously, especially when features have different units or scales.
 #' @param index_explicands_sort Boolean. If `FALSE` (default), then `shapr` plots the explicands in the order
 #' specified in `index_explicands`. If `TRUE`, then `shapr` sort the indices in increasing order based on their id.
@@ -2045,25 +2068,31 @@ create_feature_descriptions_dt <- function(explanation_list,
   if (explanation_list[[1]]$internal$parameters$is_groupwise) {
     # Group-wise Shapley values
 
-    if (include_group_feature_means && any(explanation_list[[1]]$internal$objects$feature_specs$classes != "numeric")) {
-      cli::cli_abort("`include_group_feature_means` cannot be `TRUE` for datasets with non-numerical features.")
-    }
-
     # Get the relevant explicands
     x_explain <- explanation_list[[1]]$internal$data$x_explain[index_explicands]
 
     # Check if we are to compute the mean feature value within each group for each explicand
     if (include_group_feature_means) {
-      feature_groups <- explanation_list[[1]]$internal$parameters$group
-      x_explain <-
-        x_explain[, lapply(feature_groups, function(cols) rowMeans(.SD[, .SD, .SDcols = cols], na.rm = TRUE))]
+      group_means <- calculate_group_feature_means(
+        x_explain,
+        explanation_list[[1]]$internal$parameters$group,
+        explanation_list[[1]]$internal$objects$feature_specs$classes
+      )
+      x_explain <- group_means$means
 
       # Extract only the relevant columns
       x_explain <- x_explain[, only_these_features_wo_none, with = FALSE]
 
       # Create the description matrix
       desc_mat <- trimws(format(x_explain, digits = digits))
-      for (i in seq_len(ncol(desc_mat))) desc_mat[, i] <- paste0(colnames(desc_mat)[i], " = ", desc_mat[, i])
+      for (i in seq_len(ncol(desc_mat))) {
+        group_name <- colnames(desc_mat)[i]
+        desc_mat[, i] <- if (group_name %in% group_means$numeric_groups) {
+          paste0(group_name, " = ", desc_mat[, i])
+        } else {
+          group_name
+        }
+      }
     } else {
       # Create the description matrix
       desc_mat <- matrix(rep(only_these_features_wo_none, each = nrow(x_explain)), nrow = nrow(x_explain))
@@ -2095,6 +2124,24 @@ create_feature_descriptions_dt <- function(explanation_list,
   dt_desc_long$.description <- factor(dt_desc_long$.description, levels = levels, ordered = TRUE)
 
   return(dt_desc_long)
+}
+
+#' @keywords internal
+calculate_group_feature_means <- function(x, feature_groups, feature_classes) {
+  numeric_groups <- vapply(feature_groups, function(cols) all(feature_classes[cols] %in% "numeric"), logical(1))
+  means <- lapply(seq_along(feature_groups), function(i) {
+    if (numeric_groups[i]) {
+      rowMeans(x[, .SD, .SDcols = feature_groups[[i]]], na.rm = TRUE)
+    } else {
+      rep(NA_real_, nrow(x))
+    }
+  })
+  names(means) <- names(feature_groups)
+
+  return(list(
+    means = data.table::as.data.table(means),
+    numeric_groups = names(feature_groups)[numeric_groups]
+  ))
 }
 
 #' @keywords internal

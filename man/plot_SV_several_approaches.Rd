@@ -87,7 +87,8 @@ OrRd, PuBu, PuBuGn, PuRd, Purples, RdPu, Reds, YlGn, YlGnBu, YlOrBr, YlOrRd}
 
 \item{include_group_feature_means}{Logical.
 Whether to show each group's mean feature value alongside its name.
-Defaults to \code{FALSE}. If \code{TRUE}, all features must be numeric.
+Defaults to \code{FALSE}. If \code{TRUE}, means are shown only for groups whose features are all numeric;
+other groups are shown by name.
 Interpret these means cautiously, especially when features have different units or scales.}
 }
 \value{
