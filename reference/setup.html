@@ -257,6 +257,9 @@ Any combination can be used, e.g., <code>verbose = c("basic", "vS_details")</cod
 <dt id="arg-iterative">iterative<a class="anchor" aria-label="anchor" href="#arg-iterative"></a></dt>
 <dd><p>Logical or NULL.
 If <code>NULL</code> (default), set to <code>TRUE</code> if there are more than 5 features/groups, and <code>FALSE</code> otherwise.
+The <code>"vaeac"</code> and <code>"regression_surrogate"</code> approaches do not support iterative estimation and always use direct
+(non-iterative) estimation: if <code>approach</code> contains either of them, <code>iterative</code> is set to <code>FALSE</code>,
+with a warning if <code>iterative = TRUE</code>.
 If <code>TRUE</code>, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.

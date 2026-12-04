@@ -1531,7 +1531,10 @@ sufficiently small. If the variances are too high, we estimate the
 number of required samples to reach convergence, and thereby add more
 coalitions. The process is repeated until the variances are below the
 threshold. Specifics related to the iterative process and convergence
-criterion are set through <code>iterative_args</code> argument.</p>
+criterion are set through <code>iterative_args</code> argument. The
+<code>vaeac</code> and <code>regression_surrogate</code> approaches do
+not support iterative estimation and always use direct (non-iterative)
+estimation.</p>
 <p>The convergence criterion we use is adopted from <span class="citation">Covert and Lee (2021)</span>, and slightly modified to
 work for multiple observations</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">median</mi><mo>⁡</mo></mrow><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><munder><mi mathvariant="normal">max</mi><mi>j</mi></munder><mover><mtext mathvariant="normal">sd</mtext><mo accent="true">̂</mo></mover><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo></mrow><mrow><munder><mi mathvariant="normal">max</mi><mi>j</mi></munder><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><munder><mi mathvariant="normal">min</mi><mi>j</mi></munder><msub><mover><mi>ϕ</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">

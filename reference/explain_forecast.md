@@ -123,14 +123,18 @@ explain_forecast(
 - iterative:
 
   Logical or NULL. If `NULL` (default), set to `TRUE` if there are more
-  than 5 features/groups, and `FALSE` otherwise. If `TRUE`, Shapley
-  values are estimated iteratively for faster, sufficiently accurate
-  results. First an initial number of coalitions is sampled, then
-  bootstrapping estimates the variance of the Shapley values. A
-  convergence criterion determines if the variances are sufficiently
-  small. If not, additional samples are added. The process repeats until
-  the variances are below the threshold. Specifics for the iterative
-  process and convergence criterion are set via `iterative_args`.
+  than 5 features/groups, and `FALSE` otherwise. The `"vaeac"` and
+  `"regression_surrogate"` approaches do not support iterative
+  estimation and always use direct (non-iterative) estimation: if
+  `approach` contains either of them, `iterative` is set to `FALSE`,
+  with a warning if `iterative = TRUE`. If `TRUE`, Shapley values are
+  estimated iteratively for faster, sufficiently accurate results. First
+  an initial number of coalitions is sampled, then bootstrapping
+  estimates the variance of the Shapley values. A convergence criterion
+  determines if the variances are sufficiently small. If not, additional
+  samples are added. The process repeats until the variances are below
+  the threshold. Specifics for the iterative process and convergence
+  criterion are set via `iterative_args`.
 
 - group_lags:
 
@@ -648,7 +652,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-03 15:00:18 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-04 08:22:49 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -663,7 +667,7 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/RtmpMMZWC0/shapr_obj_671560f5484d.rds
+#> • Computations (temporary) saved at: /tmp/RtmpWXRxf0/shapr_obj_2c0c1808426a.rds
 #> 
 #> ── Main computation started ──
 #> 

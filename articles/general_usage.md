@@ -1382,7 +1382,9 @@ If the variances are too high, we estimate the number of required
 samples to reach convergence, and thereby add more coalitions. The
 process is repeated until the variances are below the threshold.
 Specifics related to the iterative process and convergence criterion are
-set through `iterative_args` argument.
+set through `iterative_args` argument. The `vaeac` and
+`regression_surrogate` approaches do not support iterative estimation
+and always use direct (non-iterative) estimation.
 
 The convergence criterion we use is adopted from Covert and Lee (2021),
 and slightly modified to work for multiple observations

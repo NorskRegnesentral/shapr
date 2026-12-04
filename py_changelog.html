@@ -51,6 +51,13 @@
 <p>All notable changes to the Python <code>pyshapr</code> library will be documented in this file. Changes to the underlying <code>shapr</code> R package is documented in <a href="https://norskregnesentral.github.io/shapr/news/index.html">shapr CHANGELOG</a></p>
 <p>The format is based on <a href="https://keepachangelog.com/en/1.0.0/" class="external-link">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/spec/v2.0.0.html" class="external-link">Semantic Versioning</a>.</p>
 <div class="section level2">
+<h2 id="unreleased">Unreleased<a class="anchor" aria-label="anchor" href="#unreleased"></a></h2>
+<div class="section level3">
+<h3 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h3>
+<ul><li>Documented in the <code>iterative</code> docstring of <code><a href="reference/explain.html">explain()</a></code> that the <code>"vaeac"</code> and <code>"regression_surrogate"</code> approaches do not support iterative estimation and always use direct (non-iterative) estimation, with a warning if <code>iterative = True</code>. No functional change. (<a href="https://github.com/NorskRegnesentral/shapr/pull/535" class="external-link">#535</a>)</li>
+</ul></div>
+</div>
+<div class="section level2">
 <h2 id="id_061---2026-10-02">[0.6.1] - 2026-10-02<a class="anchor" aria-label="anchor" href="#id_061---2026-10-02"></a></h2>
 <div class="section level3">
 <h3 id="changed">Changed<a class="anchor" aria-label="anchor" href="#changed"></a></h3>
@@ -194,7 +201,7 @@
 <ul><li>Added <code>tabulate&gt;=0.8.10</code> dependency for markdown table formatting in DataFrame comparisons</li>
 </ul></div>
 <div class="section level3">
-<h3 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h3>
+<h3 id="documentation-1">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1"></a></h3>
 <ul><li>Added Python 3.10+ requirement notice in README</li>
 <li>Improved installation instructions</li>
 <li>Added this changelog for better version tracking</li>
