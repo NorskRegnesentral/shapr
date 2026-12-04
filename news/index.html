@@ -54,11 +54,17 @@
 </ul></div>
 <div class="section level4">
 <h4 id="bug-fixes-1-1-0-9001">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-0-9001"></a></h4>
-<ul><li>Fixed the grammar of the warning given when <code>iterative = TRUE</code> is used with the <code>vaeac</code> or <code>regression_surrogate</code> approach, and avoided listing <code>vaeac</code> more than once when it appears multiple times in a combined <code>approach</code> vector. (<a href="https://github.com/NorskRegnesentral/shapr/pull/535" class="external-link">#535</a>)</li>
+<ul><li>Fixed bar and waterfall plots of several observations showing another observation’s feature label on a bar when two observations have exactly the same absolute Shapley value. (<a href="https://github.com/NorskRegnesentral/shapr/pull/537" class="external-link">#537</a>)</li>
+<li>Fixed the grammar of the warning given when <code>iterative = TRUE</code> is used with the <code>vaeac</code> or <code>regression_surrogate</code> approach, and avoided listing <code>vaeac</code> more than once when it appears multiple times in a combined <code>approach</code> vector. (<a href="https://github.com/NorskRegnesentral/shapr/pull/535" class="external-link">#535</a>)</li>
 </ul></div>
 <div class="section level4">
 <h4 id="documentation-1-1-0-9001">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-1-0-9001"></a></h4>
 <ul><li>Documented in <code><a href="../reference/explain.html">explain()</a></code>/<code><a href="../reference/explain_forecast.html">explain_forecast()</a></code> and the general usage vignette that the <code>vaeac</code> and <code>regression_surrogate</code> approaches do not support iterative estimation and always use direct (non-iterative) estimation: if <code>approach</code> contains either of them, <code>iterative</code> is set to <code>FALSE</code>, with a warning if <code>iterative = TRUE</code>. (<a href="https://github.com/NorskRegnesentral/shapr/pull/535" class="external-link">#535</a>)</li>
+</ul></div>
+<div class="section level4">
+<h4 id="new-features-1-1-0-9001-1">New features<a class="anchor" aria-label="anchor" href="#new-features-1-1-0-9001-1"></a></h4>
+<ul><li>
+<code><a href="../reference/explain.html">explain()</a></code> and <code><a href="../reference/explain_forecast.html">explain_forecast()</a></code> now print a completion message, including the total elapsed time when not running in testing mode, whenever <code>verbose</code> is not <code>NULL</code> (branch: feature/verbose-basic-completion).</li>
 </ul></div>
 </div>
     <div class="section level2">

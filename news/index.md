@@ -15,6 +15,10 @@
 
 #### Bug fixes
 
+- Fixed bar and waterfall plots of several observations showing another
+  observation’s feature label on a bar when two observations have
+  exactly the same absolute Shapley value.
+  ([\#537](https://github.com/NorskRegnesentral/shapr/pull/537))
 - Fixed the grammar of the warning given when `iterative = TRUE` is used
   with the `vaeac` or `regression_surrogate` approach, and avoided
   listing `vaeac` more than once when it appears multiple times in a
@@ -31,6 +35,15 @@
   contains either of them, `iterative` is set to `FALSE`, with a warning
   if `iterative = TRUE`.
   ([\#535](https://github.com/NorskRegnesentral/shapr/pull/535))
+
+#### New features
+
+- [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
+  and
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  now print a completion message, including the total elapsed time when
+  not running in testing mode, whenever `verbose` is not `NULL` (branch:
+  feature/verbose-basic-completion).
 
 ## shapr 1.1.0
 

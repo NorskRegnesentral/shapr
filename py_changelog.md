@@ -9,7 +9,14 @@ The format is based on [Keep a
 Changelog](https://keepachangelog.com/en/1.0.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## \[Unreleased\]
+
+### Added
+
+- [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
+  now prints a completion message when `verbose` is not `None`,
+  including the total elapsed time outside testing mode. Older installed
+  `shapr` versions without this message helper remain supported.
 
 ### Added
 
