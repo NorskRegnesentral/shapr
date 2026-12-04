@@ -1467,11 +1467,11 @@ check_and_set_iterative <- function(internal) {
 
   # Always iterative = FALSE for vaeac and regression_surrogate
   if (any(approach %in% c("vaeac", "regression_surrogate"))) {
-    unsupported <- approach[approach %in% c("vaeac", "regression_surrogate")]
+    unsupported <- unique(approach[approach %in% c("vaeac", "regression_surrogate")])
 
     if (isTRUE(iterative)) {
       msg <- paste0(
-        "Iterative estimation of Shapley values are not supported for approach = ",
+        "Iterative estimation of Shapley values is not supported for approach = ",
         paste0(unsupported, collapse = ", "), ". Setting iterative = FALSE."
       )
       cli::cli_warn(c("!" = msg), immediate. = TRUE)

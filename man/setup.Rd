@@ -158,6 +158,9 @@ Any combination can be used, e.g., \code{verbose = c("basic", "vS_details")}.}
 
 \item{iterative}{Logical or NULL.
 If \code{NULL} (default), set to \code{TRUE} if there are more than 5 features/groups, and \code{FALSE} otherwise.
+The \code{"vaeac"} and \code{"regression_surrogate"} approaches do not support iterative estimation and always use direct
+(non-iterative) estimation: if \code{approach} contains either of them, \code{iterative} is set to \code{FALSE},
+with a warning if \code{iterative = TRUE}.
 If \code{TRUE}, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
