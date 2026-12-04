@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `explain()` now prints a completion message when `verbose` is not `None`, including the total elapsed time outside
   testing mode. Older installed `shapr` versions without this message helper remain supported.
 
+### Documentation
+- Documented in the `iterative` docstring of `explain()` that the `"vaeac"` and `"regression_surrogate"`
+  approaches do not support iterative estimation and always use direct (non-iterative) estimation, with a
+  warning if `iterative = True`. No functional change. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
+
 ## [0.6.1] - 2026-10-02
 
 ### Changed

@@ -51,6 +51,26 @@ test_that("non-iterative estimation does not force exact for moderate n_features
 })
 
 
+test_that("vaeac in a combined approach forces non-iterative estimation with a single warning entry", {
+  internal <- list(parameters = list(
+    approach = c("gaussian", "vaeac", "vaeac", "ctree", "empirical"),
+    iterative = TRUE,
+    n_shapley_values = 6
+  ))
+
+  expect_warning(
+    out <- check_and_set_iterative(internal),
+    "is not supported for approach = vaeac. Setting iterative = FALSE.",
+    fixed = TRUE
+  )
+  expect_false(out$parameters$iterative)
+
+  internal$parameters$iterative <- NULL
+  expect_no_warning(out <- check_and_set_iterative(internal))
+  expect_false(out$parameters$iterative)
+})
+
+
 test_that("iterative feature wise and groupwise computations identical", {
   groups <- list(
     Solar.R = "Solar.R",
