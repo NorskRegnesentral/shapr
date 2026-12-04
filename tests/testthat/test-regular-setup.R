@@ -1569,7 +1569,7 @@ test_that("categorical approach uses the user provided `categorical.epsilon`", {
     rep(categorical.provided_epsilon / (n_train + n_explain * categorical.provided_epsilon), n_explain)
   )
 
-  for (categorical.wrong_epsilon in list(0, -1, c(1, 2), NA_real_, "1")) {
+  for (categorical.wrong_epsilon in list(0, -1, c(1, 2), NA_real_, Inf, "1")) {
     expect_error(
       explain(
         testing = TRUE,
