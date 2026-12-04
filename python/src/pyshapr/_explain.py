@@ -140,6 +140,9 @@ def explain(
       choices such as the mean of the predictions in the training data are also reasonable.
     iterative: bool or None, optional
       If `None` (default), the argument is set to `True` if there are more than 5 features/groups, and `False` otherwise.
+      The `"vaeac"` and `"regression_surrogate"` approaches do not support iterative estimation and always use direct
+      (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `False`,
+      with a warning if `iterative = True`.
       If `True`, the Shapley values are estimated iteratively in an iterative manner.
     max_n_coalitions: int or None, optional
       The upper limit on the number of unique feature/group coalitions to use in the iterative procedure
