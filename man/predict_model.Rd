@@ -21,7 +21,7 @@ predict_model(x, newdata, ...)
 
 \method{predict_model}{default}(x, newdata, ...)
 
-\method{predict_model}{ar}(x, newdata, newreg, horizon, ...)
+\method{predict_model}{ar}(x, newdata, newreg, horizon, explain_idx, y, ...)
 
 \method{predict_model}{Arima}(
   x,
