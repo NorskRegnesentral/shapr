@@ -46,9 +46,10 @@ prepare_next_iteration <- function(internal) {
       proposal_new_n_coalitions
     )
 
-    # Ensure an even number also after thresholding
+    # Ensure an even number also after thresholding. Round up so we always add at least one pair; this cannot
+    # exceed max_n_coalitions as both it and current_n_coalitions are even with paired sampling.
     if (paired_shap_sampling) {
-      proposal_new_n_coalitions <- round(proposal_new_n_coalitions * 0.5) * 2
+      proposal_new_n_coalitions <- ceiling(proposal_new_n_coalitions * 0.5) * 2
     }
 
     if (proposal_new_n_coalitions >= 2^n_shapley_values - current_n_coalitions) {
@@ -65,7 +66,7 @@ prepare_next_iteration <- function(internal) {
 
     if (!is.null(n_coal_next_iter_factor_vec[1])) {
       next_iter_list$n_coal_next_iter_factor <- ifelse(
-        length(n_coal_next_iter_factor_vec) >= iter,
+        length(n_coal_next_iter_factor_vec) > iter,
         n_coal_next_iter_factor_vec[iter + 1],
         n_coal_next_iter_factor_vec[length(n_coal_next_iter_factor_vec)]
       )
