@@ -1586,7 +1586,7 @@ test_that("categorical approach uses the user provided `categorical.epsilon`", {
   }
 })
 
-test_that("gaussian and empirical approaches check the dimension of the user provided covariance matrix", {
+test_that("gaussian and empirical approaches check the dimensions of the user provided mean and covariance matrix", {
   for (approach in c("gaussian", "empirical")) {
     expect_error(
       do.call(explain, c(
@@ -1604,6 +1604,20 @@ test_that("gaussian and empirical approaches check the dimension of the user pro
       paste0(approach, ".cov_mat.*must be a numeric 5 x 5 matrix")
     )
   }
+
+  expect_error(
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "gaussian",
+      phi0 = p0,
+      seed = 1,
+      gaussian.mu = 1:2
+    ),
+    "gaussian.mu.*must be a numeric vector of length 5"
+  )
 })
 
 test_that("ctree approach uses the user provided `ctree.minsplit`", {

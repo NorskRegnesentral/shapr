@@ -20,6 +20,7 @@ setup_approach.gaussian <- function(internal,
 
   x_train <- internal$data$x_train
   feature_specs <- internal$objects$feature_specs
+  n_features <- internal$parameters$n_features
 
   # Checking if factor features are present
   if (any(feature_specs$classes == "factor")) {
@@ -36,12 +37,15 @@ setup_approach.gaussian <- function(internal,
   if (is.null(internal$parameters$gaussian.mu)) {
     internal$parameters$gaussian.mu <- get_mu_vec(x_train)
   }
+  if (!is.numeric(internal$parameters$gaussian.mu) || length(internal$parameters$gaussian.mu) != n_features) {
+    cli::cli_abort("{.arg gaussian.mu} must be a numeric vector of length {n_features} (one value per feature).")
+  }
 
   # If gaussian.cov_mat is not provided directly in internal list, use sample covariance of training data
   if (is.null(internal$parameters$gaussian.cov_mat)) {
     internal$parameters$gaussian.cov_mat <- get_cov_mat(x_train)
   }
-  check_cov_mat(internal$parameters$gaussian.cov_mat, internal$parameters$n_features, "gaussian.cov_mat")
+  check_cov_mat(internal$parameters$gaussian.cov_mat, n_features, "gaussian.cov_mat")
 
   # Limit the per-batch sampling array size (uses more batches in high dimensions, see cap_dense_batch_size)
   per_coalition_size <- as.numeric(internal$parameters$n_MC_samples) *
