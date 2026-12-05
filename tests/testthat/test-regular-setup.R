@@ -1957,3 +1957,20 @@ test_that("timeseries approach handles one-sided `timeseries.bounds`", {
   expect_false(anyNA(imputed_upper))
   expect_lte(max(imputed_upper), 6)
 })
+
+test_that("timeseries approach does not give NaN when all kernel weights underflow", {
+  # With large values, exp(-0.5 * distance^2 / sigma^2) is 0 for all training series unless the exponent is shifted
+  data_scaled <- data_ts_train * 100
+  e.timeseries <- explain(
+    testing = TRUE,
+    model = lm(lm_ts_formula, data_scaled),
+    x_explain = x_explain_ts * 100,
+    x_train = x_train_ts * 100,
+    approach = "timeseries",
+    phi0 = mean(data_scaled$X41),
+    seed = 1,
+    group = group_ts,
+    iterative = FALSE
+  )
+  expect_false(anyNA(e.timeseries$shapley_values_est))
+})

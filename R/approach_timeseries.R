@@ -93,11 +93,16 @@ prepare_data.timeseries <- function(internal, index_features = NULL, ...) {
 
       tmp[[j]] <- matrix(rep(x_explain_i, nrow(x_train)), nrow = nrow(x_train), byrow = TRUE)
 
-      w_vec <- exp(-0.5 * rowSums(
+      # The (unnormalized) weight of training series l is
+      #   w_l = exp(-0.5 * sum_{t in S} (x_explain_t - x_train_lt)^2 / sigma^2),
+      # so log_w_vec below holds log(w_l)
+      log_w_vec <- -0.5 * rowSums(
         (matrix(rep(x_explain_i[S[j, ] == 1, drop = FALSE], nrow(x_train)), nrow = nrow(x_train), byrow = TRUE) -
           x_train[, S[j, ] == 1, drop = FALSE])^2
-      )
-      / timeseries.fixed_sigma^2)
+      ) / timeseries.fixed_sigma^2
+      # Subtract the maximum before exponentiating (log-sum-exp trick) to avoid all weights underflowing to 0.
+      # This scales all weights by the same constant, which is reversed by the normalization w_vec / sum(w_vec) below
+      w_vec <- exp(log_w_vec - max(log_w_vec))
 
       for (k in seq_len(nrow(Sbar_segments))) {
         impute_these <- seq(Sbar_segments$Sbar_starts[k], Sbar_segments$Sbar_ends[k])
