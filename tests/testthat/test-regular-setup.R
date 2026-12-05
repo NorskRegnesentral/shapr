@@ -1896,3 +1896,81 @@ test_that("output_lm_numeric_vS_batching_method", {
     )
   )
 })
+
+test_that("timeseries approach conditions only on the observed time points", {
+  run_timeseries <- function(x_explain, x_train) {
+    explain(
+      testing = TRUE,
+      model = model_lm_ts,
+      x_explain = x_explain,
+      x_train = x_train,
+      approach = "timeseries",
+      phi0 = p0_ts,
+      seed = 1,
+      group = group_ts,
+      iterative = FALSE,
+      output_args = list(keep_samp_for_vS = TRUE)
+    )
+  }
+
+  # Two explicands that are equal in S1-S3 and differ in S4 have the same v(S) for coalitions without S4
+  x_explain <- x_explain_ts[c(1, 1)]
+  x_explain[2, paste0("X", 31:40) := x_explain_ts[2, paste0("X", 31:40), with = FALSE]]
+  e.timeseries <- run_timeseries(x_explain, x_train_ts)
+  X <- e.timeseries$internal$iter_list[[1]]$X
+  id_without_S4 <- X[sapply(coalitions, function(groups) length(groups) > 0 && !(4 %in% groups)), id_coalition]
+  dt_vS <- e.timeseries$internal$output$dt_vS[id_coalition %in% id_without_S4]
+  expect_equal(dt_vS$p_hat1_1, dt_vS$p_hat1_2)
+
+  # A training series equal to the explicand is imputed as the explicand itself
+  e.timeseries <- run_timeseries(x_explain_ts[1], rbind(x_train_ts, x_explain_ts[1]))
+  dt_samp <- e.timeseries$internal$output$dt_samp_for_vS[!id_coalition %in% c(1, 16)]
+  samp_copy <- dt_samp[, .SD[nrow(x_train_ts) + 1], by = id_coalition][, paste0("X", 1:40), with = FALSE]
+  expect_equal(unname(as.matrix(samp_copy)), unname(as.matrix(x_explain_ts[rep(1, 14)])))
+})
+
+test_that("timeseries approach handles one-sided `timeseries.bounds`", {
+  imputed_values <- function(timeseries.bounds) {
+    e.timeseries <- explain(
+      testing = TRUE,
+      model = model_lm_ts,
+      x_explain = x_explain_ts,
+      x_train = x_train_ts,
+      approach = "timeseries",
+      phi0 = p0_ts,
+      seed = 1,
+      group = group_ts,
+      iterative = FALSE,
+      output_args = list(keep_samp_for_vS = TRUE),
+      timeseries.bounds = timeseries.bounds
+    )
+    S <- e.timeseries$internal$iter_list[[1]]$S
+    dt_samp <- e.timeseries$internal$output$dt_samp_for_vS[!id_coalition %in% c(1, 16)]
+    return(as.matrix(dt_samp[, paste0("X", 1:40), with = FALSE])[S[dt_samp$id_coalition, ] == 0])
+  }
+
+  imputed_lower <- imputed_values(c(4, NA))
+  expect_false(anyNA(imputed_lower))
+  expect_gte(min(imputed_lower), 4)
+
+  imputed_upper <- imputed_values(c(NA, 6))
+  expect_false(anyNA(imputed_upper))
+  expect_lte(max(imputed_upper), 6)
+})
+
+test_that("timeseries approach does not give NaN when all kernel weights underflow", {
+  # With large values, exp(-0.5 * distance^2 / sigma^2) is 0 for all training series unless the exponent is shifted
+  data_scaled <- data_ts_train * 100
+  e.timeseries <- explain(
+    testing = TRUE,
+    model = lm(lm_ts_formula, data_scaled),
+    x_explain = x_explain_ts * 100,
+    x_train = x_train_ts * 100,
+    approach = "timeseries",
+    phi0 = mean(data_scaled$X41),
+    seed = 1,
+    group = group_ts,
+    iterative = FALSE
+  )
+  expect_false(anyNA(e.timeseries$shapley_values_est))
+})
