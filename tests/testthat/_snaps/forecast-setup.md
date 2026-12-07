@@ -153,14 +153,14 @@
       i Coalitions split into 4 batches (mean 1 per batch). 
       v `shapr::explain_forecast()` finished.
     Output
-         explain_idx horizon  none  Temp   Wind
-               <int>   <int> <num> <num>  <num>
-      1:         149       1  77.9 -8.09 -2.421
-      2:         150       1  77.9 -3.25 -2.384
-      3:         149       2  77.9 -8.09 -2.797
-      4:         150       2  77.9 -3.25 -0.224
-      5:         149       3  77.9 -8.09 -0.635
-      6:         150       3  77.9 -3.26 -1.420
+         explain_idx horizon  none  Temp    Wind
+               <int>   <int> <num> <num>   <num>
+      1:         149       1  77.9 -8.09 -2.4208
+      2:         150       1  77.9 -3.25 -2.3837
+      3:         149       2  77.9 -9.76 -1.8409
+      4:         150       2  77.9 -4.10  0.0651
+      5:         149       3  77.9 -9.10  0.0492
+      6:         150       3  77.9 -3.23 -0.7260
 
 # erroneous input: `train_idx`
 

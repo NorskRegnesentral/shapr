@@ -32,7 +32,7 @@ predict_model.Arima <- function(x, newdata, newreg, horizon, explain_idx, explai
 
     if (ncol(xreg) == 0) {
       x <- forecast::Arima(y = y_hist, model = x)
-      prediction[i, ] <- predict(x, h = horizon)$pred
+      prediction[i, ] <- stats::predict(x, n.ahead = horizon)$pred
     } else {
       for (j in seq_along(explain_lags$xreg)) {
         if (length(newdata_xreg_cols_list[[j]]) == 0) next
@@ -42,7 +42,7 @@ predict_model.Arima <- function(x, newdata, newreg, horizon, explain_idx, explai
 
       x <- forecast::Arima(y = y_hist, xreg = xreg_hist, model = x)
       xreg_pred <- matrix(newreg[i, ], horizon)
-      prediction[i, ] <- predict(x, newxreg = xreg_pred, h = horizon)$pred
+      prediction[i, ] <- stats::predict(x, newxreg = xreg_pred, n.ahead = horizon)$pred
     }
   }
 
