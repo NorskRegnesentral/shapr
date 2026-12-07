@@ -416,13 +416,19 @@ test_that("glm and gam are explained on the response scale for all families", {
   }
 })
 
-test_that("gam families with one response column per category use the link scale", {
+test_that("ocat and Cox PH gams are explained on the link scale", {
   skip_if_not_installed("mgcv")
   data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  data_train$Ozone <- cut(data_train$Ozone, 3, labels = FALSE)
-  model <- mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = mgcv::ocat(R = 3))
-  # type = "response" gives one probability per category; one score per row is needed
-  expect_equal(predict_model(model, x_explain_reg), as.vector(predict(model, x_explain_reg, type = "link")))
+  data_train$Ozone_cat <- cut(data_train$Ozone, 3, labels = FALSE)
+  models <- list(
+    # type = "response" gives one probability per category
+    ocat = mgcv::gam(Ozone_cat ~ s(Solar.R) + Wind, data = data_train, family = mgcv::ocat(R = 3)),
+    # type = "response" needs an evaluation time
+    cox = mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = mgcv::cox.ph())
+  )
+  for (model in models) {
+    expect_equal(predict_model(model, x_explain_reg), as.vector(predict(model, x_explain_reg, type = "link")))
+  }
 })
 
 test_that("subclasses of supported models are supported", {

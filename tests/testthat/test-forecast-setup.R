@@ -804,4 +804,29 @@ test_that("ar forecasts ignore xreg lags and work without y when all lags are gi
   pred_direct <- sapply(1:2, function(i) predict(model, unname(rev(unlist(newdata[i, ]))), n.ahead = 1)$pred[1])
   expect_equal(predict_model(model, newdata, NULL, 1)$p_hat1, unname(pred_direct))
   expect_error(predict_model(model, newdata[, 1:2], NULL, 1), "fewer lags than the AR order")
+  expect_error(
+    predict_model(model, newdata[, 1:2], NULL, 1, explain_idx = c(2, 2), y = data_arima$Temp),
+    "must be at least 3"
+  )
+})
+
+test_that("ar forecasts work without y lags", {
+  model <- ar(data_arima$Temp, order.max = 3, aic = FALSE)
+  explanation <- explain_forecast(
+    testing = TRUE,
+    model = model,
+    y = data_arima[, "Temp"],
+    xreg = data_arima[, c("Wind", "Solar.R")],
+    train_idx = 4:140,
+    explain_idx = 145:146,
+    explain_y_lags = 0,
+    explain_xreg_lags = c(0, 0),
+    horizon = 1,
+    approach = "independence",
+    phi0 = mean(data_arima$Temp),
+    seed = 1,
+    verbose = NULL
+  )
+  pred_full_history <- sapply(145:146, function(i) predict(model, data_arima$Temp[seq_len(i)], n.ahead = 1)$pred[1])
+  expect_equal(unname(explanation$pred_explain), pred_full_history)
 })

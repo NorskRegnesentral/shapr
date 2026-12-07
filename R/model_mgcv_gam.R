@@ -5,13 +5,11 @@ predict_model.gam <- function(x, newdata, ...) {
     cli::cli_abort("The {.pkg mgcv} package is required for predicting `gam` models.")
   }
 
-  newdata <- as.data.frame(newdata)
-  pred <- predict(x, newdata, type = "response")
-  # Some families (e.g. ocat) give one response column per category; use the single link-scale score instead
-  if (is.matrix(pred) && ncol(pred) > 1) {
-    pred <- predict(x, newdata, type = "link")
-  }
-  as.vector(pred)
+  # Cox PH needs an evaluation time for response predictions, and ocat gives one response column per category,
+  # so these families are explained on the link scale (one score per row)
+  link_family <- startsWith(x$family$family, "Cox PH") || startsWith(x$family$family, "Ordered Categorical")
+  type <- if (link_family) "link" else "response"
+  as.vector(predict(x, as.data.frame(newdata), type = type))
 }
 
 #' @rdname get_model_specs

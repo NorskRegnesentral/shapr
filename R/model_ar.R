@@ -12,8 +12,10 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
 
   # When explain_y_lags is smaller than the AR order, the older lags keep their observed values,
   # as in predict_model.Arima()
+  # predict.ar() needs a nonempty series, also for AR(0) models
   ar_order <- x$order
-  use_history <- n_y_lags < ar_order
+  window_length <- max(ar_order, 1)
+  use_history <- n_y_lags < window_length
   if (use_history) {
     if (is.null(y) || is.null(explain_idx)) {
       cli::cli_abort(c(
@@ -21,14 +23,22 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
         "i" = "{.arg newdata} has {n_y_lags} lag{?s}, but the AR order is {ar_order}."
       ))
     }
+    if (any(explain_idx < window_length)) {
+      cli::cli_abort(c(
+        "{.arg explain_idx} must be at least {window_length} when {.arg newdata} has fewer lags than the AR order.",
+        "i" = "Otherwise there are too few observations before {.arg explain_idx} to forecast from."
+      ))
+    }
     y <- as.matrix(y)[, 1]
   }
 
-  pred_matrix <- t(vapply(seq_len(nrow(y_lags)), function(i) {
-    y_hist <- rev(y_lags[i, ])
+  # With no y lags, newdata has no columns, so count the predictions from explain_idx
+  n_pred <- if (is.null(explain_idx)) nrow(newdata) else length(explain_idx)
+  pred_matrix <- t(vapply(seq_len(n_pred), function(i) {
+    y_hist <- if (n_y_lags > 0) rev(y_lags[i, ]) else numeric(0)
     if (use_history) {
       # Only the last ar_order observations affect the forecast
-      y_window <- y[seq.int(max(1, explain_idx[i] - ar_order + 1), explain_idx[i])]
+      y_window <- y[seq.int(explain_idx[i] - window_length + 1, explain_idx[i])]
       y_window[seq.int(length.out = n_y_lags, to = length(y_window))] <- y_hist
       y_hist <- y_window
     }
