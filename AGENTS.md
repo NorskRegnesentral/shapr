@@ -210,8 +210,9 @@ checks compliance with `lintr`.
 
 - Run `styler::style_pkg()` before submitting any R code changes. A
   GitHub Actions workflow also runs this automatically on PRs.
-- Run `lintr::lint_package()` and resolve all reported issues before
-  submitting.
+- Run
+  [`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html)
+  and resolve all reported issues before submitting.
 - The `.lintr` config sets a **120-character line limit** and disables
   `object_name_linter`, `object_usage_linter`, `commented_code_linter`,
   `indentation_linter`, and `return_linter`.
@@ -469,7 +470,8 @@ where appropriate.
 `styler::style_pkg()` or targeted `styler` formatting has run on changed
 R files.
 
-`lintr::lint_package()` passes with no new issues.
+[`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html)
+passes with no new issues.
 
 Exported functions have roxygen2 docs with `@inheritParams` where
 applicable.

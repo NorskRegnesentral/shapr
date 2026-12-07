@@ -180,7 +180,7 @@
 <h3 id="formatting-and-linting">Formatting and Linting<a class="anchor" aria-label="anchor" href="#formatting-and-linting"></a></h3>
 <p>The project enforces the <strong>tidyverse style guide</strong> via <code>styler</code> and checks compliance with <code>lintr</code>.</p>
 <ul><li>Run <code>styler::style_pkg()</code> before submitting any R code changes. A GitHub Actions workflow also runs this automatically on PRs.</li>
-<li>Run <code>lintr::lint_package()</code> and resolve all reported issues before submitting.</li>
+<li>Run <code><a href="https://lintr.r-lib.org/reference/lint.html" class="external-link">lintr::lint_package()</a></code> and resolve all reported issues before submitting.</li>
 <li>The <code>.lintr</code> config sets a <strong>120-character line limit</strong> and disables <code>object_name_linter</code>, <code>object_usage_linter</code>, <code>commented_code_linter</code>, <code>indentation_linter</code>, and <code>return_linter</code>.</li>
 <li>Only restyle code that is directly related to your change — do not reformat unrelated lines.</li>
 <li>The following paths are excluded from linting: <code>dev</code>, <code>inst/devel</code>, <code>inst/scripts</code>, <code>inst/code_paper</code>, <code>inst/demo</code>, <code>vignettes</code>, <code>R/RcppExports.R</code>, <code>R/zzz.R</code>.</li>
@@ -302,7 +302,7 @@
 <div class="section level3">
 <h3 id="r-formatting-documentation-and-tests">R Formatting, Documentation, And Tests<a class="anchor" aria-label="anchor" href="#r-formatting-documentation-and-tests"></a></h3>
 <ul class="task-list"><li><label><input type="checkbox"><code>styler::style_pkg()</code> or targeted <code>styler</code> formatting has run on changed R files.</label></li>
-<li><label><input type="checkbox"><code>lintr::lint_package()</code> passes with no new issues.</label></li>
+<li><label><input type="checkbox"><code><a href="https://lintr.r-lib.org/reference/lint.html" class="external-link">lintr::lint_package()</a></code> passes with no new issues.</label></li>
 <li><label><input type="checkbox">Exported functions have roxygen2 docs with <code>@inheritParams</code> where applicable.</label></li>
 <li><label><input type="checkbox">Internal documented functions have <code>@keywords internal</code>.</label></li>
 <li><label><input type="checkbox">New test files follow the <code>test-&lt;area&gt;-setup.R</code> / <code>test-&lt;area&gt;-output.R</code> pattern.</label></li>

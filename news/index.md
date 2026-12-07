@@ -15,6 +15,51 @@
 
 #### Bug fixes
 
+- The checks of `iterative`, `testing`,
+  `extra_computation_args$paired_shap_sampling` and
+  `extra_computation_args$semi_deterministic_sampling` now reject `NA`
+  and vectors, instead of failing later with unclear errors.
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- Explaining a model with a single feature now gives an informative
+  error instead of a misleading `initial_n_coalitions` error.
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- `y_explain` with `scope = "local"` now gives a warning that it is
+  ignored.
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- [`summary()`](https://rdrr.io/r/base/summary.html) and the printed
+  output of SAGE explanations (`scope = "global"`) now refer to SAGE
+  values instead of Shapley values.
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- The intended error for survival `ranger` models is now shown (ranger
+  uses `treetype = "Survival"`).
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- The `arf` approach now requires `arf` (\>= 0.2.4), as earlier versions
+  lack arguments used in
+  [`arf::forge()`](https://bips-hb.github.io/arf/reference/forge.html).
+  An informative error is given for older versions.
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- The time spent setting up the approach is now recorded in the timing
+  output as `setup_approach`, instead of being counted in the main
+  computation.
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- Fixed sampling of training rows in the `ctree` approach when a leaf
+  holds a single training observation, and of explicands in
+  `empirical.type = "AICc_each_k"`/`"AICc_full"` when one sample is
+  drawn for a coalition.
+  [`sample()`](https://rdrr.io/r/base/sample.html) drew from `1:x`
+  instead of returning `x`.
+  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- Fixed
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  for `Arima` models fitted with
+  [`stats::arima()`](https://rdrr.io/r/stats/arima.html) or
+  [`forecast::Arima()`](https://pkg.robjhyndman.com/forecast/reference/Arima.html).
+  Explanations now use the supplied regressor lags when
+  `explain_xreg_lags > 0`. For multi-step forecasts, the ARIMA component
+  now advances at each horizon instead of reusing its one-step
+  prediction, both with and without exogenous regressors. This corrects
+  forecasts and their explanations beyond the first step.
+  ([\#541](https://github.com/NorskRegnesentral/shapr/pull/541))
 - Fixed bar and waterfall plots of several observations showing another
   observation’s feature label on a bar when two observations have
   exactly the same absolute Shapley value.
