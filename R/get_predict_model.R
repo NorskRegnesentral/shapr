@@ -64,7 +64,7 @@ test_predict_model <- function(x_test, predict_model, model, internal) {
   }
   if (class(tmp)[1] == "error") {
     cli::cli_abort(paste0(
-      "The predict_model function for class `", class(model), "` is invalid. ",
+      "The predict_model function for class `", class(model)[1], "` is invalid. ",
       "See the 'Advanced usage' section of ",
       "{.vignette shapr::general_usage} vignette ",
       "for more information on running shapr with custom models. ",
@@ -77,7 +77,7 @@ test_predict_model <- function(x_test, predict_model, model, internal) {
     (length(tmp) == 2 || (!is.null(dim(tmp)) && nrow(tmp) == 2 && ncol(tmp) == internal$parameters$output_size)))) {
     cli::cli_abort(
       paste0(
-        "The predict_model function for class `", class(model),
+        "The predict_model function for class `", class(model)[1],
         "` does not return a numeric output of the desired length ",
         "for single output models or a data.table of the correct ",
         "dimensions for a multiple output model. ",

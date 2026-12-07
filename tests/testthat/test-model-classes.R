@@ -462,3 +462,18 @@ test_that("multi-response lm models work with a custom predict_model", {
   )
   expect_equal(unname(explanation$pred_explain), unname(predict_ozone(model, x_explain_reg)))
 })
+
+test_that("models inheriting from lm work with a custom predict_model", {
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  fit <- lm(Ozone ~ Solar.R + Wind, data = data_train)
+  # Like e.g. rms::ols, which inherits from lm but is not a regular lm object
+  model <- structure(list(coefficients = coef(fit)), class = c("my_model", "lm"))
+  predict_my_model <- function(x, newdata) {
+    as.vector(cbind(1, as.matrix(newdata)) %*% x$coefficients)
+  }
+  explanation <- explain(
+    model, x_explain_reg, x_train_reg,
+    approach = "independence", phi0 = phi0_reg, seed = 123, predict_model = predict_my_model, verbose = NULL
+  )
+  expect_equal(unname(explanation$pred_explain), unname(predict(fit, x_explain_reg)))
+})

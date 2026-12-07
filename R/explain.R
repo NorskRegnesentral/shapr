@@ -539,7 +539,7 @@ explain <- function(model,
     set.seed(seed)
   }
   # Gets and check feature specs from the model
-  feature_specs <- get_feature_specs(get_model_specs, model)
+  feature_specs <- get_feature_specs(get_model_specs, model, predict_model)
 
   # Sets up and organizes input parameters
   # Checks the input parameters and their compatibility
