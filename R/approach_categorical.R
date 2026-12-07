@@ -22,7 +22,10 @@ setup_approach.categorical <- function(internal,
   internal <- insert_defaults(internal, defaults)
 
   joint_probability_dt <- internal$parameters$categorical.joint_prob_dt
-  epsilon <- internal$parameters$epsilon
+  epsilon <- internal$parameters$categorical.epsilon
+  if (!is.numeric(epsilon) || length(epsilon) != 1 || !is.finite(epsilon) || epsilon <= 0) {
+    cli::cli_abort("{.arg categorical.epsilon} must be a single positive numeric value.")
+  }
 
   feature_names <- internal$parameters$feature_names
   feature_specs <- internal$objects$feature_specs
@@ -45,7 +48,7 @@ setup_approach.categorical <- function(internal,
 
     # Add these feature value combinations, and their corresponding frequency, to joint_prob_dt0
     if (N_explain_not_in_train > 0) {
-      joint_prob_dt0 <- rbind(joint_prob_dt0, cbind(explain_not_in_train, N = categorical.epsilon))
+      joint_prob_dt0 <- rbind(joint_prob_dt0, cbind(explain_not_in_train, N = epsilon))
     }
 
     # Compute the joint probability for each feature value combination

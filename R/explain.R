@@ -42,6 +42,9 @@
 #' The quantity refers to the number of unique feature coalitions if `group = NULL`,
 #' and group coalitions if `group != NULL`.
 #' `max_n_coalitions = NULL` corresponds to `2^n_features`.
+#' With paired sampling (`extra_computation_args$paired_shap_sampling = TRUE`, the default), coalitions are sampled
+#' in pairs, so an odd `max_n_coalitions` is rounded down to an even number
+#' (or up to all `2^n_features` coalitions if only one is missing).
 #'
 #' @param group List.
 #' If `NULL`, regular feature-wise Shapley values are computed.

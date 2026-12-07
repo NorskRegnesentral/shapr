@@ -1525,6 +1525,152 @@ test_that("gaussian approach use the user provided parameters", {
   )
 })
 
+test_that("empirical approach uses the user provided `empirical.cov_mat`", {
+  empirical.provided_cov_mat <- diag(ncol(x_train_numeric))
+
+  e.empirical_provided_cov_mat <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "empirical",
+    phi0 = p0,
+    seed = 1,
+    n_MC_samples = 10,
+    empirical.cov_mat = empirical.provided_cov_mat
+  )
+
+  expect_equal(
+    e.empirical_provided_cov_mat$internal$parameters$empirical.cov_mat,
+    empirical.provided_cov_mat
+  )
+})
+
+test_that("categorical approach uses the user provided `categorical.epsilon`", {
+  # None of the explicands' feature combinations occur in x_train_categorical, so each is given frequency epsilon
+  categorical.provided_epsilon <- 2
+  n_train <- nrow(x_train_categorical)
+  n_explain <- nrow(x_explain_categorical)
+
+  e.categorical_provided_epsilon <- explain(
+    testing = TRUE,
+    model = model_lm_categorical,
+    x_explain = x_explain_categorical,
+    x_train = x_train_categorical,
+    approach = "categorical",
+    phi0 = p0,
+    seed = 1,
+    categorical.epsilon = categorical.provided_epsilon
+  )
+
+  joint_prob_dt <- e.categorical_provided_epsilon$internal$parameters$categorical.joint_prob_dt
+  expect_equal(
+    joint_prob_dt[x_explain_categorical, on = names(x_explain_categorical), joint_prob],
+    rep(categorical.provided_epsilon / (n_train + n_explain * categorical.provided_epsilon), n_explain)
+  )
+
+  for (categorical.wrong_epsilon in list(0, -1, c(1, 2), NA_real_, Inf, "1")) {
+    expect_error(
+      explain(
+        testing = TRUE,
+        model = model_lm_categorical,
+        x_explain = x_explain_categorical,
+        x_train = x_train_categorical,
+        approach = "categorical",
+        phi0 = p0,
+        seed = 1,
+        categorical.epsilon = categorical.wrong_epsilon
+      ),
+      "must be a single positive numeric value"
+    )
+  }
+})
+
+test_that("gaussian and empirical approaches check the dimensions of the user provided mean and covariance matrix", {
+  for (approach in c("gaussian", "empirical")) {
+    expect_error(
+      do.call(explain, c(
+        list(
+          testing = TRUE,
+          model = model_lm_numeric,
+          x_explain = x_explain_numeric,
+          x_train = x_train_numeric,
+          approach = approach,
+          phi0 = p0,
+          seed = 1
+        ),
+        setNames(list(diag(2)), paste0(approach, ".cov_mat"))
+      )),
+      paste0(approach, ".cov_mat.*must be a numeric 5 x 5 matrix")
+    )
+  }
+
+  expect_error(
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "gaussian",
+      phi0 = p0,
+      seed = 1,
+      gaussian.mu = 1:2
+    ),
+    "gaussian.mu.*must be a numeric vector of length 5"
+  )
+})
+
+test_that("ctree approach uses the user provided `ctree.minsplit`", {
+  skip_if_not_installed("party")
+
+  # With mincriterion = 0 every split is significant, so minsplit alone decides whether the root node is split
+  root_is_leaf <- function(minsplit) {
+    tree <- create_ctree(
+      given_ind = 1,
+      x_train = x_train_numeric,
+      mincriterion = 0,
+      minsplit = minsplit,
+      minbucket = 1,
+      use_partykit = "never"
+    )$tree
+    return(tree@tree$terminal)
+  }
+
+  expect_false(root_is_leaf(minsplit = 2))
+  expect_true(root_is_leaf(minsplit = nrow(x_train_numeric) + 1))
+})
+
+test_that("erroneous input: `ctree.mincriterion`", {
+  for (ctree.wrong_mincriterion in list(c(0.9, 0.95), 1.5, -0.1, NA_real_, "0.95")) {
+    expect_error(
+      explain(
+        testing = TRUE,
+        model = model_lm_numeric,
+        x_explain = x_explain_numeric,
+        x_train = x_train_numeric,
+        approach = "ctree",
+        phi0 = p0,
+        seed = 1,
+        ctree.mincriterion = ctree.wrong_mincriterion
+      ),
+      "must be a single numeric value between 0 and 1"
+    )
+  }
+})
+
+test_that("ctree falls back to partykit when party::ctree fails, also when the error message contains braces", {
+  skip_if_not_installed("party")
+  skip_if_not_installed("partykit")
+
+  local_mocked_bindings(ctree = function(...) stop("Error in if (x) { : failed"), .package = "party")
+
+  expect_warning(
+    tree <- create_ctree(given_ind = 1, x_train = x_train_numeric, mincriterion = 0.95, minsplit = 20, minbucket = 7),
+    "Using .*partykit::ctree.* instead"
+  )
+  expect_s3_class(tree$tree, "party")
+})
+
 
 test_that("setting the seed for combined approaches works", {
   skip_if_not_installed("party")
@@ -1895,4 +2041,82 @@ test_that("output_lm_numeric_vS_batching_method", {
       names(ex_future$internal$iter_list[[1]]$vS_list)
     )
   )
+})
+
+test_that("timeseries approach conditions only on the observed time points", {
+  run_timeseries <- function(x_explain, x_train) {
+    explain(
+      testing = TRUE,
+      model = model_lm_ts,
+      x_explain = x_explain,
+      x_train = x_train,
+      approach = "timeseries",
+      phi0 = p0_ts,
+      seed = 1,
+      group = group_ts,
+      iterative = FALSE,
+      output_args = list(keep_samp_for_vS = TRUE)
+    )
+  }
+
+  # Two explicands that are equal in S1-S3 and differ in S4 have the same v(S) for coalitions without S4
+  x_explain <- x_explain_ts[c(1, 1)]
+  x_explain[2, paste0("X", 31:40) := x_explain_ts[2, paste0("X", 31:40), with = FALSE]]
+  e.timeseries <- run_timeseries(x_explain, x_train_ts)
+  X <- e.timeseries$internal$iter_list[[1]]$X
+  id_without_S4 <- X[sapply(coalitions, function(groups) length(groups) > 0 && !(4 %in% groups)), id_coalition]
+  dt_vS <- e.timeseries$internal$output$dt_vS[id_coalition %in% id_without_S4]
+  expect_equal(dt_vS$p_hat1_1, dt_vS$p_hat1_2)
+
+  # A training series equal to the explicand is imputed as the explicand itself
+  e.timeseries <- run_timeseries(x_explain_ts[1], rbind(x_train_ts, x_explain_ts[1]))
+  dt_samp <- e.timeseries$internal$output$dt_samp_for_vS[!id_coalition %in% c(1, 16)]
+  samp_copy <- dt_samp[, .SD[nrow(x_train_ts) + 1], by = id_coalition][, paste0("X", 1:40), with = FALSE]
+  expect_equal(unname(as.matrix(samp_copy)), unname(as.matrix(x_explain_ts[rep(1, 14)])))
+})
+
+test_that("timeseries approach handles one-sided `timeseries.bounds`", {
+  imputed_values <- function(timeseries.bounds) {
+    e.timeseries <- explain(
+      testing = TRUE,
+      model = model_lm_ts,
+      x_explain = x_explain_ts,
+      x_train = x_train_ts,
+      approach = "timeseries",
+      phi0 = p0_ts,
+      seed = 1,
+      group = group_ts,
+      iterative = FALSE,
+      output_args = list(keep_samp_for_vS = TRUE),
+      timeseries.bounds = timeseries.bounds
+    )
+    S <- e.timeseries$internal$iter_list[[1]]$S
+    dt_samp <- e.timeseries$internal$output$dt_samp_for_vS[!id_coalition %in% c(1, 16)]
+    return(as.matrix(dt_samp[, paste0("X", 1:40), with = FALSE])[S[dt_samp$id_coalition, ] == 0])
+  }
+
+  imputed_lower <- imputed_values(c(4, NA))
+  expect_false(anyNA(imputed_lower))
+  expect_gte(min(imputed_lower), 4)
+
+  imputed_upper <- imputed_values(c(NA, 6))
+  expect_false(anyNA(imputed_upper))
+  expect_lte(max(imputed_upper), 6)
+})
+
+test_that("timeseries approach does not give NaN when all kernel weights underflow", {
+  # With large values, exp(-0.5 * distance^2 / sigma^2) is 0 for all training series unless the exponent is shifted
+  data_scaled <- data_ts_train * 100
+  e.timeseries <- explain(
+    testing = TRUE,
+    model = lm(lm_ts_formula, data_scaled),
+    x_explain = x_explain_ts * 100,
+    x_train = x_train_ts * 100,
+    approach = "timeseries",
+    phi0 = mean(data_scaled$X41),
+    seed = 1,
+    group = group_ts,
+    iterative = FALSE
+  )
+  expect_false(anyNA(e.timeseries$shapley_values_est))
 })

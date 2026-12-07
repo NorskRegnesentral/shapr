@@ -109,9 +109,10 @@ setup_approach.empirical <- function(internal,
   x_train <- internal$data$x_train
 
   # If empirical.cov_mat is not provided directly, use sample covariance of training data
-  if (is.null(empirical.cov_mat)) {
+  if (is.null(internal$parameters$empirical.cov_mat)) {
     internal$parameters$empirical.cov_mat <- get_cov_mat(x_train)
   }
+  check_cov_mat(internal$parameters$empirical.cov_mat, internal$parameters$n_features, "empirical.cov_mat")
 
   internal$tmp <- list(
     model = model,
