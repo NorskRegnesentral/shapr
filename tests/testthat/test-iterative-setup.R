@@ -530,6 +530,26 @@ test_that("odd max_n_coalitions works with paired sampling", {
   expect_equal(sapply(ex_iter$internal$iter_list, function(x) x$X[, .N]), c(10, 14, 18))
 })
 
+test_that("an odd max_n_coalitions is rounded up if rounding down would go below the minimum", {
+  # 4 groups have a minimum of min(10, 4 + 1) = 5 coalitions, so 4 would be too few
+  for (max_n in c(3, 5)) {
+    ex <- explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "independence",
+      phi0 = p0,
+      seed = 1,
+      group = list(A = c("Solar.R", "Wind"), B = "Temp", C = "Month", D = "Day"),
+      max_n_coalitions = max_n,
+      iterative = FALSE,
+      verbose = NULL
+    )
+    expect_equal(ex$internal$iter_list[[1]]$X[, .N], 6)
+  }
+})
+
 test_that("a short n_coal_next_iter_factor_vec reuses its last element", {
   ex <- explain(
     testing = TRUE,

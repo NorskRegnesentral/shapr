@@ -918,6 +918,12 @@ check_and_set_asymmetric <- function(internal) {
 }
 
 
+# Minimum recommended max_n_coalitions for regular (symmetric) Shapley values with n features (or groups)
+#' @keywords internal
+get_min_n_coalitions <- function(n) {
+  min(10, n + 1)
+}
+
 #' @keywords internal
 adjust_max_n_coalitions <- function(internal) {
   verbose <- internal$parameters$verbose
@@ -989,7 +995,7 @@ adjust_max_n_coalitions <- function(internal) {
         }
       }
       # Set max_n_coalitions to lower bound
-      if (isFALSE(is.null(max_n_coalitions)) && max_n_coalitions < min(10, n_features + 1)) {
+      if (isFALSE(is.null(max_n_coalitions)) && max_n_coalitions < get_min_n_coalitions(n_features)) {
         if (n_features <= 3) {
           max_n_coalitions <- 2^n_features
           if ("basic" %in% verbose) {
@@ -1001,13 +1007,13 @@ adjust_max_n_coalitions <- function(internal) {
             cli::cli_bullets(c("i" = msg1, " " = msg2))
           }
         } else {
-          max_n_coalitions <- min(10, n_features + 1)
+          max_n_coalitions <- get_min_n_coalitions(n_features)
           if ("basic" %in% verbose) {
             msg1 <- paste0(
               "`max_n_coalitions` is smaller than `max(10, n_features + 1 = ", n_features + 1, ")`, ",
               "which will result in unreliable results."
             )
-            msg2 <- paste0("It is therefore set to ", min(10, n_features + 1), ".")
+            msg2 <- paste0("It is therefore set to ", get_min_n_coalitions(n_features), ".")
             cli::cli_bullets(c("i" = msg1, " " = msg2))
           }
         }
@@ -1025,7 +1031,7 @@ adjust_max_n_coalitions <- function(internal) {
         }
       }
       # Set max_n_coalitions to lower bound
-      if (isFALSE(is.null(max_n_coalitions)) && max_n_coalitions < min(10, n_shapley_values + 1)) {
+      if (isFALSE(is.null(max_n_coalitions)) && max_n_coalitions < get_min_n_coalitions(n_shapley_values)) {
         if (n_shapley_values <= 3) {
           max_n_coalitions <- 2^n_shapley_values
           if ("basic" %in% verbose) {
@@ -1037,13 +1043,13 @@ adjust_max_n_coalitions <- function(internal) {
             cli::cli_bullets(c("i" = msg1, " " = msg2))
           }
         } else {
-          max_n_coalitions <- min(10, n_shapley_values + 1)
+          max_n_coalitions <- get_min_n_coalitions(n_shapley_values)
           if ("basic" %in% verbose) {
             msg1 <- paste0(
               "`max_n_coalitions` is smaller than `max(10, n_groups + 1 = ", n_shapley_values + 1, ")`,",
               " which will result in unreliable results."
             )
-            msg2 <- paste0("It is therefore set to ", min(10, n_shapley_values + 1), ".")
+            msg2 <- paste0("It is therefore set to ", get_min_n_coalitions(n_shapley_values), ".")
             cli::cli_bullets(c("i" = msg1, " " = msg2))
           }
         }
@@ -1245,6 +1251,7 @@ set_extra_comp_params <- function(internal) {
     cli::cli_abort(c(
       "`extra_computation_args$compute_sd = FALSE` cannot be used with `iterative = TRUE`.",
       "i" = "The iterative procedure needs the standard deviations to check for convergence.",
+      "i" = "Note that `iterative` defaults to `TRUE` when there are more than 5 features/groups.",
       "i" = "Set `iterative = FALSE` to skip computing the standard deviations."
     ))
   }
@@ -1798,10 +1805,18 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
 
   # Paired sampling adds coalitions in pairs, so an odd max_n_coalitions can never be reached exactly.
   # Round down to an even number, or up to all coalitions if only one would be missing.
+  # Also round up if rounding down would go below the minimum enforced in adjust_max_n_coalitions().
   # Done after merging, as iterative_args$max_n_coalitions is the value used by the iterative procedure.
   max_n_coalitions <- max_n_coalitions_input <- iterative_args$max_n_coalitions
   if (paired_shap_sampling && isTRUE(max_n_coalitions %% 2 == 1)) {
-    max_n_coalitions <- if (max_n_coalitions == 2^n_shapley_values - 1) 2^n_shapley_values else max_n_coalitions - 1
+    min_n_coalitions <- get_min_n_coalitions(n_shapley_values)
+    max_n_coalitions <- if (max_n_coalitions == 2^n_shapley_values - 1) {
+      2^n_shapley_values
+    } else if (max_n_coalitions - 1 < min_n_coalitions) {
+      max_n_coalitions + 1
+    } else {
+      max_n_coalitions - 1
+    }
     if ("basic" %in% verbose) {
       cli::cli_bullets(c("i" = paste0(
         "Paired sampling requires an even number of coalitions. ",
