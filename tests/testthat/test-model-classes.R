@@ -493,3 +493,16 @@ test_that("forecast models other than ARIMA are not treated as natively supporte
     "not natively supported"
   )
 })
+
+test_that("the model checker of a parent class still applies to subclasses", {
+  skip_if_not_installed("ranger")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  data_train$Ozone_cat <- factor(cut(data_train$Ozone, 3, labels = FALSE))
+  model <- ranger::ranger(Ozone_cat ~ Solar.R + Wind, data = data_train, probability = TRUE, num.trees = 10)
+  class(model) <- c("my_ranger", class(model))
+  # Three-class probability forests are not supported, also when the model is a subclass of ranger
+  expect_error(
+    explain(model, x_explain_reg, x_train_reg, approach = "independence", phi0 = 0.5, seed = 123, verbose = NULL),
+    "multi-classification"
+  )
+})

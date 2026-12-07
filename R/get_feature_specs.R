@@ -39,6 +39,12 @@ get_feature_specs <- function(get_model_specs, model, predict_model = NULL) {
 
   # Get feature_specs from the model object by get_model_specs(model)
   if (is.function(get_model_specs)) {
+    # The model checker of a parent class still applies, so its errors (e.g. an unsupported model type) are not
+    # caught by the fallback below
+    if (inherited_specs) {
+      model_checker(model)
+    }
+
     # Tests the get_model_specs function
     feature_specs <- tryCatch(get_model_specs(model), error = errorfun)
 
