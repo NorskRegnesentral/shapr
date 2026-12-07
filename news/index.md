@@ -133,6 +133,19 @@
   which never ran when the `party` error message contained a `{` because
   the message was pasted into the `cli` warning text.
   ([\#538](https://github.com/NorskRegnesentral/shapr/pull/538))
+- Fixed `lm` and `glm` models with transformed terms (e.g. `log(x)`,
+  `I(x^2)`, `poly(x, 2)` or `factor(x)`), which gave an error in the
+  feature checks because the model classes were named by term instead of
+  by feature. A feature used only inside a transformation now gets the
+  class from the data.
+  ([\#544](https://github.com/NorskRegnesentral/shapr/pull/544))
+- Fixed tidymodels `workflow` models with an ordered factor, with only
+  factor features that have the same number of levels, or without a
+  recipe (`add_formula()` or `add_variables()`), which all gave errors.
+  The feature specifications are now taken from the fitted workflow’s
+  blueprint, and ordered factors are passed to the workflow as ordered
+  factors.
+  ([\#544](https://github.com/NorskRegnesentral/shapr/pull/544))
 
 #### Documentation
 

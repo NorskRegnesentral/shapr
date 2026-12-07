@@ -257,7 +257,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
     )
 }
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-07 12:26:08 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-07 15:27:43 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -270,7 +270,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 25
-#> • Computations (temporary) saved at: /tmp/RtmpLmC4Md/shapr_obj_271b2f8cab29.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp8gmCfJ/shapr_obj_277b57be43d8.rds
 #> 
 #> ── Main computation started ──
 #> 
@@ -278,7 +278,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
 #> ✔ `shapr::explain()` finished in 0.8 seconds.
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-07 12:26:08 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-07 15:27:44 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -291,7 +291,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> • Number of Monte Carlo integration samples: 10
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 25
-#> • Computations (temporary) saved at: /tmp/RtmpLmC4Md/shapr_obj_271b7982264.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp8gmCfJ/shapr_obj_277b295b03f1.rds
 #> 
 #> ── Main computation started ──
 #> 
@@ -299,7 +299,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
 #> ✔ `shapr::explain()` finished in 0.4 seconds.
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-07 12:26:09 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-07 15:27:44 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -312,7 +312,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 25
-#> • Computations (temporary) saved at: /tmp/RtmpLmC4Md/shapr_obj_271b7f53d9f6.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp8gmCfJ/shapr_obj_277b30d443cc.rds
 #> 
 #> ── Main computation started ──
 #> 
@@ -320,7 +320,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
 #> ✔ `shapr::explain()` finished in 0.4 seconds.
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-07 12:26:09 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-07 15:27:45 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -333,7 +333,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 25
-#> • Computations (temporary) saved at: /tmp/RtmpLmC4Md/shapr_obj_271b743723c9.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp8gmCfJ/shapr_obj_277bced42eb.rds
 #> 
 #> ── Main computation started ──
 #> 
@@ -341,7 +341,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
 #> ✔ `shapr::explain()` finished in 1.7 second.
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-07 12:26:11 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-07 15:27:46 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -354,7 +354,7 @@ if (requireNamespace("xgboost", quietly = TRUE) && requireNamespace("ggplot2", q
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 25
-#> • Computations (temporary) saved at: /tmp/RtmpLmC4Md/shapr_obj_271b14012f3b.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp8gmCfJ/shapr_obj_277b1507d542.rds
 #> 
 #> ── Main computation started ──
 #> 
