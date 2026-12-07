@@ -494,3 +494,103 @@ test_that("output_verbose_NULL", {
     )
   })
 })
+
+test_that("odd max_n_coalitions works with paired sampling", {
+  # Paired sampling needs an even number of coalitions, so an odd max_n_coalitions is rounded down
+  ex_non_iter <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    max_n_coalitions = 11,
+    iterative = FALSE,
+    verbose = NULL
+  )
+  expect_equal(ex_non_iter$internal$iter_list[[1]]$X[, .N], 10)
+
+  # Before, the iterations repeated 18 coalitions until max_iter or overshot the maximum.
+  # Given inside iterative_args, as that value is the one used by the iterative procedure.
+  ex_iter <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    iterative_args = list(
+      max_n_coalitions = 19, initial_n_coalitions = 10, fixed_n_coalitions_per_iter = 4, convergence_tol = 1e-10
+    ),
+    iterative = TRUE,
+    verbose = NULL
+  )
+  expect_equal(sapply(ex_iter$internal$iter_list, function(x) x$X[, .N]), c(10, 14, 18))
+})
+
+test_that("an odd max_n_coalitions is rounded up if rounding down would go below the minimum", {
+  # 4 groups have a minimum of min(10, 4 + 1) = 5 coalitions, so 4 would be too few
+  for (max_n in c(3, 5)) {
+    ex <- explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "independence",
+      phi0 = p0,
+      seed = 1,
+      group = list(A = c("Solar.R", "Wind"), B = "Temp", C = "Month", D = "Day"),
+      max_n_coalitions = max_n,
+      iterative = FALSE,
+      verbose = NULL
+    )
+    expect_equal(ex$internal$iter_list[[1]]$X[, .N], 6)
+  }
+})
+
+test_that("a short n_coal_next_iter_factor_vec reuses its last element", {
+  ex <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "independence",
+    phi0 = p0,
+    seed = 1,
+    iterative_args = list(
+      initial_n_coalitions = 6,
+      convergence_tol = 1e-10,
+      n_coal_next_iter_factor_vec = c(0.1, 0.2),
+      max_iter = 4
+    ),
+    iterative = TRUE,
+    verbose = NULL
+  )
+  expect_equal(sapply(ex$internal$iter_list, `[[`, "n_coal_next_iter_factor"), c(0.1, 0.2, 0.2, 0.2))
+})
+
+test_that("compute_sd = FALSE is rejected for iterative estimation", {
+  expect_error(
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "independence",
+      phi0 = p0,
+      seed = 1,
+      iterative = TRUE,
+      extra_computation_args = list(compute_sd = FALSE),
+      verbose = NULL
+    ),
+    "cannot be used with `iterative = TRUE`"
+  )
+})
+
+test_that("the default initial_n_coalitions uses the number of groups", {
+  # 7 groups of 3 features: basing the default on the 21 features gave all 2^7 = 128 coalitions
+  internal <- list(parameters = list(iterative = TRUE, n_features = 21, n_shapley_values = 7, max_n_coalitions = 128))
+  expect_equal(get_iterative_args_default(internal)$initial_n_coalitions, 13)
+})

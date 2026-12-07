@@ -739,6 +739,35 @@ test_that("ARIMA gives the same output with different horizons with grouping", {
   )
 })
 
+test_that("Arima forecasts match the fitted model at every horizon without xreg", {
+  y <- data_arima$Temp[1:150]
+  actual <- predict_model(
+    model_arima_temp_noxreg, data.frame(Temp.1 = y[150], Temp.2 = y[149]),
+    newreg = matrix(numeric(), 1, 0), horizon = 3, explain_idx = 150, explain_lags = list(y = 2, xreg = integer()),
+    y = y, xreg = matrix(numeric(), 150, 0)
+  )
+  expected <- stats::predict(model_arima_temp_noxreg, n.ahead = 3)$pred
+  expect_equal(as.numeric(actual[1, ]), as.numeric(expected))
+})
+
+test_that("Arima forecasts use the supplied xreg history at every horizon", {
+  y <- data_arima$Temp[1:150]
+  xreg <- as.matrix(data_arima[, .(Wind, Solar.R, Ozone)])
+  future_xreg <- xreg[151:153, , drop = FALSE]
+  actual <- predict_model(
+    model_arima_temp2, data.frame(Temp.1 = y[150], Temp.2 = y[149], Wind.1 = 20, Wind.2 = 5, Ozone.1 = 80),
+    newreg = matrix(future_xreg, nrow = 1), horizon = 3, explain_idx = 150,
+    explain_lags = list(y = 2, xreg = c(2, 0, 1)), y = y, xreg = xreg
+  )
+
+  history <- xreg[1:150, , drop = FALSE]
+  history[149:150, "Wind"] <- c(5, 20)
+  history[150, "Ozone"] <- 80
+  refit <- forecast::Arima(y, model = model_arima_temp2, xreg = history)
+  expected <- stats::predict(refit, newxreg = future_xreg, n.ahead = 3)$pred
+  expect_equal(as.numeric(actual[1, ]), as.numeric(expected))
+})
+
 test_that("ar forecasts use the observed lags beyond explain_y_lags", {
   model <- ar(data_arima$Temp, order.max = 3, aic = FALSE)
   explanation <- explain_forecast(

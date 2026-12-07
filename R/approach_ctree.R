@@ -1,9 +1,7 @@
 #' @rdname setup_approach
 #'
-#' @param ctree.mincriterion Numeric scalar or vector.
-#' Either a scalar or vector of length equal to the number of features in the model.
+#' @param ctree.mincriterion Numeric scalar.
 #' The value is equal to 1 - \eqn{\alpha} where \eqn{\alpha} is the nominal level of the conditional independence tests.
-#' If it is a vector, this indicates which value to use when conditioning on various numbers of features.
 #' The default value is 0.95.
 #'
 #' @param ctree.minsplit Numeric scalar.
@@ -36,6 +34,11 @@ setup_approach.ctree <- function(internal,
 
   internal <- insert_defaults(internal, defaults)
 
+  mincriterion <- internal$parameters$ctree.mincriterion
+  if (!is.numeric(mincriterion) || length(mincriterion) != 1 || is.na(mincriterion) ||
+    mincriterion < 0 || mincriterion > 1) {
+    cli::cli_abort("{.arg ctree.mincriterion} must be a single numeric value between 0 and 1.")
+  }
 
   return(internal)
 }
@@ -155,17 +158,19 @@ create_ctree <- function(given_ind,
         party::ctree(fmla,
           data = df,
           controls = party::ctree_control(
+            minsplit = minsplit,
             minbucket = minbucket,
             mincriterion = mincriterion
           )
         )
       }, error = function(ex) {
-        msg1 <- paste0("{.fn party::ctree} ran into the error: ", ex)
+        msg1 <- "{.fn party::ctree} ran into the error: {conditionMessage(ex)}"
         msg2 <- "Using {.fn partykit::ctree} instead!"
         cli::cli_warn(c("!" = msg1, " " = msg2), immediate. = TRUE)
         partykit::ctree(fmla,
           data = df,
           control = partykit::ctree_control(
+            minsplit = minsplit,
             minbucket = minbucket,
             mincriterion = mincriterion,
             splitstat = "maximum"
@@ -176,6 +181,7 @@ create_ctree <- function(given_ind,
       datact <- party::ctree(fmla,
         data = df,
         controls = party::ctree_control(
+          minsplit = minsplit,
           minbucket = minbucket,
           mincriterion = mincriterion
         )
@@ -186,6 +192,7 @@ create_ctree <- function(given_ind,
       datact <- partykit::ctree(fmla,
         data = df,
         control = partykit::ctree_control(
+          minsplit = minsplit,
           minbucket = minbucket,
           mincriterion = mincriterion,
           splitstat = "maximum"
@@ -280,9 +287,9 @@ sample_ctree <- function(tree,
     if (use_all_obs) {
       newrowno <- rowno[fit.nodes == pred.nodes]
     } else {
-      newrowno <- sample(rowno[fit.nodes == pred.nodes], n_MC_samples,
-        replace = TRUE
-      )
+      leaf_rowno <- rowno[fit.nodes == pred.nodes]
+      # Index with sample.int, as sample() draws from 1:x when the leaf has a single row x
+      newrowno <- leaf_rowno[sample.int(length(leaf_rowno), n_MC_samples, replace = TRUE)]
     }
 
     depDT <- data.table::data.table(x_train[newrowno,

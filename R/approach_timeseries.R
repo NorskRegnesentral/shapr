@@ -5,9 +5,9 @@
 #' The default value is 2.
 #'
 #' @param timeseries.bounds Numeric vector of length two.
-#' Specifies the lower and upper bounds of the timeseries.
-#' The default is `c(NULL, NULL)`, i.e. no bounds.
-#' If one or both of these bounds are not `NULL`, we restrict the sampled time series to be between these bounds.
+#' Specifies the lower and upper bounds of the timeseries, use `NA` for no bound (e.g. `c(0, NA)`).
+#' The default is `NULL`, i.e. no bounds.
+#' If one or both of these bounds are not `NA`, we restrict the sampled time series to be between these bounds.
 #' This is useful if the underlying time series are scaled between 0 and 1, for example.
 #'
 #' @inheritParams default_doc_export
@@ -15,7 +15,7 @@
 #' @export
 setup_approach.timeseries <- function(internal,
                                       timeseries.fixed_sigma = 2,
-                                      timeseries.bounds = c(NULL, NULL),
+                                      timeseries.bounds = NULL,
                                       ...) {
   defaults <- mget(c("timeseries.fixed_sigma", "timeseries.bounds"))
 
@@ -47,8 +47,8 @@ prepare_data.timeseries <- function(internal, index_features = NULL, ...) {
   x_explain <- internal$data$x_explain
 
   timeseries.fixed_sigma <- internal$parameters$timeseries.fixed_sigma
-  timeseries.upper_bound <- internal$parameters$timeseries.bounds[1]
-  timeseries.lower_bound <- internal$parameters$timeseries.bounds[2]
+  timeseries.lower_bound <- internal$parameters$timeseries.bounds[1]
+  timeseries.upper_bound <- internal$parameters$timeseries.bounds[2]
 
   iter <- length(internal$iter_list)
 
@@ -93,11 +93,16 @@ prepare_data.timeseries <- function(internal, index_features = NULL, ...) {
 
       tmp[[j]] <- matrix(rep(x_explain_i, nrow(x_train)), nrow = nrow(x_train), byrow = TRUE)
 
-      w_vec <- exp(-0.5 * rowSums(
-        (matrix(rep(x_explain_i[S[j, ] == 0, drop = FALSE], nrow(x_train)), nrow = nrow(x_train), byrow = TRUE) -
-          x_train[, S[j, ] == 0, drop = FALSE])^2
-      )
-      / timeseries.fixed_sigma^2)
+      # The (unnormalized) weight of training series l is
+      #   w_l = exp(-0.5 * sum_{t in S} (x_explain_t - x_train_lt)^2 / sigma^2),
+      # so log_w_vec below holds log(w_l)
+      log_w_vec <- -0.5 * rowSums(
+        (matrix(rep(x_explain_i[S[j, ] == 1, drop = FALSE], nrow(x_train)), nrow = nrow(x_train), byrow = TRUE) -
+          x_train[, S[j, ] == 1, drop = FALSE])^2
+      ) / timeseries.fixed_sigma^2
+      # Subtract the maximum before exponentiating (log-sum-exp trick) to avoid all weights underflowing to 0.
+      # This scales all weights by the same constant, which is reversed by the normalization w_vec / sum(w_vec) below
+      w_vec <- exp(log_w_vec - max(log_w_vec))
 
       for (k in seq_len(nrow(Sbar_segments))) {
         impute_these <- seq(Sbar_segments$Sbar_starts[k], Sbar_segments$Sbar_ends[k])
@@ -105,27 +110,27 @@ prepare_data.timeseries <- function(internal, index_features = NULL, ...) {
         x_explain_cond_1 <- x_explain_i[, Sbar_segments$cond_1[k]]
         x_explain_cond_2 <- x_explain_i[, Sbar_segments$cond_2[k]]
 
-        x_train_starts <- x_train[, Sbar_segments$Sbar_starts[k]]
-        x_train_ends <- x_train[, Sbar_segments$Sbar_ends[k]]
+        x_train_cond_1 <- x_train[, Sbar_segments$cond_1[k]]
+        x_train_cond_2 <- x_train[, Sbar_segments$cond_2[k]]
 
         a_explain <- x_explain_cond_1
-        a_train <- x_train_starts
+        a_train <- x_train_cond_1
 
-        b_explain <- (x_explain_cond_2 - x_explain_cond_1) / Sbar_segments$len_Sbar_segment[k]
-        b_train <- (x_train_ends - x_train_starts) / Sbar_segments$len_Sbar_segment[k]
+        b_explain <- (x_explain_cond_2 - x_explain_cond_1) / (Sbar_segments$len_Sbar_segment[k] + 1)
+        b_train <- (x_train_cond_2 - x_train_cond_1) / (Sbar_segments$len_Sbar_segment[k] + 1)
 
-        lin_mod_explain <- a_explain + b_explain * 0:(Sbar_segments$len_Sbar_segment[k] - 1)
-        lin_mod_train <- a_train + b_train %o% (0:(Sbar_segments$len_Sbar_segment[k] - 1))
+        lin_mod_explain <- a_explain + b_explain * seq_len(Sbar_segments$len_Sbar_segment[k])
+        lin_mod_train <- a_train + b_train %o% seq_len(Sbar_segments$len_Sbar_segment[k])
 
         to_impute <- (x_train[, impute_these] - lin_mod_train) + matrix(rep(lin_mod_explain, nrow(x_train)),
           nrow = nrow(x_train), byrow = TRUE
         )
-        # If the bounds are not null, we floor/ceiling the new time series values
-        if (!is.null(timeseries.lower_bound)) {
-          to_impute <- pmin(to_impute, timeseries.lower_bound)
+        # If a bound is not NA, we floor/ceiling the new time series values
+        if (isTRUE(!is.na(timeseries.lower_bound))) {
+          to_impute <- pmax(to_impute, timeseries.lower_bound)
         }
-        if (!is.null(timeseries.upper_bound)) {
-          to_impute <- pmax(to_impute, timeseries.upper_bound)
+        if (isTRUE(!is.na(timeseries.upper_bound))) {
+          to_impute <- pmin(to_impute, timeseries.upper_bound)
         }
         tmp[[j]][, impute_these] <- to_impute
       }

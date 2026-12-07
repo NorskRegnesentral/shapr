@@ -42,6 +42,9 @@
 #' The quantity refers to the number of unique feature coalitions if `group = NULL`,
 #' and group coalitions if `group != NULL`.
 #' `max_n_coalitions = NULL` corresponds to `2^n_features`.
+#' With paired sampling (`extra_computation_args$paired_shap_sampling = TRUE`, the default), coalitions are sampled
+#' in pairs, so an odd `max_n_coalitions` is rounded down to an even number
+#' (or up to all `2^n_features` coalitions if only one is missing).
 #'
 #' @param group List.
 #' If `NULL`, regular feature-wise Shapley values are computed.
@@ -586,6 +589,9 @@ explain <- function(model,
 
   # Not called for approach %in% c("regression_surrogate","vaeac")
   internal <- setup_approach(internal, model = model, predict_model = predict_model)
+
+  # Set here, as setup_approach() returns from UseMethod() and cannot record its own timing
+  internal$timing_list$setup_approach <- Sys.time()
 
   internal$main_timing_list <- internal$timing_list
 

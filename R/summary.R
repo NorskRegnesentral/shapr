@@ -132,8 +132,12 @@ print.summary.shapr <- function(x, ...) {
   # Extract pre-formatted components from attribute
   pd <- attr(x, "print_data")
 
+  # SAGE (scope = "global") gives global loss explanations, not per-observation Shapley values
+  is_global <- identical(x$scope, "global")
+  values_txt <- if (is_global) "SAGE values" else "Shapley values"
+
   # Display header
-  cli::cli_h1("Summary of Shapley value explanation")
+  cli::cli_h1(if (is_global) "Summary of SAGE explanation" else "Summary of Shapley value explanation")
   if (isFALSE(pd$testing)) {
     cli::cli_ul(paste0(
       "Computed with ", pd$func_txt,
@@ -154,9 +158,9 @@ print.summary.shapr <- function(x, ...) {
 
   # Display Shapley value results
   if (pd$converged_exact) {
-    msg <- "Estimated Shapley values"
+    msg <- paste("Estimated", values_txt)
   } else {
-    msg <- "Estimated Shapley values (sd in parentheses)"
+    msg <- paste("Estimated", values_txt, "(sd in parentheses)")
   }
 
   cli::cli_h3(msg)

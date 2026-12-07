@@ -109,9 +109,10 @@ setup_approach.empirical <- function(internal,
   x_train <- internal$data$x_train
 
   # If empirical.cov_mat is not provided directly, use sample covariance of training data
-  if (is.null(empirical.cov_mat)) {
+  if (is.null(internal$parameters$empirical.cov_mat)) {
     internal$parameters$empirical.cov_mat <- get_cov_mat(x_train)
   }
+  check_cov_mat(internal$parameters$empirical.cov_mat, internal$parameters$n_features, "empirical.cov_mat")
 
   internal$tmp <- list(
     model = model,
@@ -442,7 +443,8 @@ compute_AICc_each_k <- function(internal, model, predict_model, index_features) 
         these_test <- this.optimsamp$samp_test[these_inds]
 
         these_train <- seq_len(n_train)
-        these_test <- sample(x = these_test, size = n_train, replace = TRUE)
+        # sample() would draw from 1:these_test if these_test had length 1
+        these_test <- these_test[sample.int(length(these_test), size = n_train, replace = TRUE)]
         current_cond_samp <- rep(unique(cond_samp), each = n_train)
 
         this_S <- S[this_cond, ]
@@ -545,7 +547,8 @@ compute_AICc_full <- function(internal, model, predict_model, index_features) {
       these_test <- this.optimsamp$samp_test
 
       these_train <- seq_len(n_train)
-      these_test <- sample(x = these_test, size = n_train, replace = TRUE)
+      # sample() would draw from 1:these_test if these_test had length 1
+      these_test <- these_test[sample.int(length(these_test), size = n_train, replace = TRUE)]
 
       X_list <- list(as.matrix(subset(x_train, select = S.cols)[these_train, ]))
       mcov_list <- list(stats::cov(X_list[[1]]))

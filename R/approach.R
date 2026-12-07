@@ -53,8 +53,6 @@ setup_approach <- function(internal, ...) {
     }
 
     UseMethod("setup_approach", this_class)
-
-    internal$timing_list$setup_approach <- Sys.time()
   }
 }
 
@@ -120,6 +118,16 @@ insert_defaults <- function(internal, defaults) {
   internal$parameters <- append(internal$parameters, defaults[overwrite_names])
 
   return(internal)
+}
+
+#' @keywords internal
+check_cov_mat <- function(cov_mat, n_features, arg_name) {
+  if (!(is.matrix(cov_mat) && is.numeric(cov_mat) && all(dim(cov_mat) == n_features))) {
+    cli::cli_abort(
+      "{.arg {arg_name}} must be a numeric {n_features} x {n_features} matrix (one row/column per feature)."
+    )
+  }
+  return(invisible(NULL))
 }
 
 #' @keywords internal

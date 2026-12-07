@@ -75,7 +75,10 @@ Upper limit on the number of unique feature/group coalitions to use in the itera
 If \code{iterative = FALSE}, it represents the number of feature/group coalitions to use directly.
 The quantity refers to the number of unique feature coalitions if \code{group = NULL},
 and group coalitions if \code{group != NULL}.
-\code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.}
+\code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.
+With paired sampling (\code{extra_computation_args$paired_shap_sampling = TRUE}, the default), coalitions are sampled
+in pairs, so an odd \code{max_n_coalitions} is rounded down to an even number
+(or up to all \code{2^n_features} coalitions if only one is missing).}
 
 \item{group}{List.
 If \code{NULL}, regular feature-wise Shapley values are computed.
@@ -243,10 +246,8 @@ If \code{categorical.joint_prob_dt} is not supplied, probabilities/frequencies a
 estimated using \code{x_train}. If certain observations occur in \code{x_explain} and NOT in \code{x_train},
 then epsilon is used as the proportion of times that these observations occur in the training data.
 In theory, this proportion should be zero, but this causes an error later in the Shapley computation.}
-    \item{\code{ctree.mincriterion}}{Numeric scalar or vector.
-Either a scalar or vector of length equal to the number of features in the model.
+    \item{\code{ctree.mincriterion}}{Numeric scalar.
 The value is equal to 1 - \eqn{\alpha} where \eqn{\alpha} is the nominal level of the conditional independence tests.
-If it is a vector, this indicates which value to use when conditioning on various numbers of features.
 The default value is 0.95.}
     \item{\code{ctree.minsplit}}{Numeric scalar.
 Determines the minimum value that the sum of the left and right daughter nodes must reach for a split.
@@ -341,9 +342,9 @@ That is, on average, all coalitions should be equally trained.}
 Represents the kernel bandwidth in the distance computation.
 The default value is 2.}
     \item{\code{timeseries.bounds}}{Numeric vector of length two.
-Specifies the lower and upper bounds of the timeseries.
-The default is \code{c(NULL, NULL)}, i.e. no bounds.
-If one or both of these bounds are not \code{NULL}, we restrict the sampled time series to be between these bounds.
+Specifies the lower and upper bounds of the timeseries, use \code{NA} for no bound (e.g. \code{c(0, NA)}).
+The default is \code{NULL}, i.e. no bounds.
+If one or both of these bounds are not \code{NA}, we restrict the sampled time series to be between these bounds.
 This is useful if the underlying time series are scaled between 0 and 1, for example.}
     \item{\code{vaeac.depth}}{Positive integer (default is \code{3}). The number of hidden layers
 in the neural networks of the masked encoder, full encoder, and decoder.}

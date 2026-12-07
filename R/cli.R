@@ -112,6 +112,7 @@ format_info_basic <- function(internal) {
   testing <- internal$parameters$testing
   group <- internal$parameters$group
   group_lags <- internal$parameters$group_lags
+  values_txt <- if (identical(internal$parameters$scope, "global")) "SAGE values" else "Shapley values"
 
   feat_group_txt <- ifelse(is_groupwise, "group-wise", "feature-wise")
   iterative_txt <- ifelse(iterative, "Iterative", "Non-iterative")
@@ -127,7 +128,7 @@ format_info_basic <- function(internal) {
     line_vec <- c(line_vec, "Number of Monte Carlo integration samples: {.val {n_MC_samples}}")
   }
 
-  line_vec <- c(line_vec, "Number of {.emph {feat_group_txt}} Shapley values: {.val {n_shapley_values}}")
+  line_vec <- c(line_vec, "Number of {.emph {feat_group_txt}} {values_txt}: {.val {n_shapley_values}}")
   if (isTRUE(is_groupwise) && !isTRUE(group_lags)) { # using !isTRUE since isFALSE(NULL)=FALSE
     # format the group list with name of each component followed by the string vector in curly braces
     string <- sapply(names(group), function(name) {
@@ -397,10 +398,11 @@ print_iter <- function(internal) {
       msg <- "Current "
     }
 
+    values_txt <- if (identical(internal$parameters$scope, "global")) "SAGE values" else "Shapley values"
     if (converged_exact) {
-      msg <- paste0(msg, "estimated Shapley values")
+      msg <- paste0(msg, "estimated ", values_txt)
     } else {
-      msg <- paste0(msg, "estimated Shapley values (sd)")
+      msg <- paste0(msg, "estimated ", values_txt, " (sd)")
     }
 
     cli::cli_verbatim(paste0("\n", msg, "\n", formatted_shapley_info))

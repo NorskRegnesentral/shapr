@@ -96,7 +96,7 @@ setup_approach(internal, ...)
 \method{setup_approach}{timeseries}(
   internal,
   timeseries.fixed_sigma = 2,
-  timeseries.bounds = c(NULL, NULL),
+  timeseries.bounds = NULL,
   ...
 )
 
@@ -161,10 +161,8 @@ estimated using \code{x_train}. If certain observations occur in \code{x_explain
 then epsilon is used as the proportion of times that these observations occur in the training data.
 In theory, this proportion should be zero, but this causes an error later in the Shapley computation.}
 
-\item{ctree.mincriterion}{Numeric scalar or vector.
-Either a scalar or vector of length equal to the number of features in the model.
+\item{ctree.mincriterion}{Numeric scalar.
 The value is equal to 1 - \eqn{\alpha} where \eqn{\alpha} is the nominal level of the conditional independence tests.
-If it is a vector, this indicates which value to use when conditioning on various numbers of features.
 The default value is 0.95.}
 
 \item{ctree.minsplit}{Numeric scalar.
@@ -286,9 +284,9 @@ Represents the kernel bandwidth in the distance computation.
 The default value is 2.}
 
 \item{timeseries.bounds}{Numeric vector of length two.
-Specifies the lower and upper bounds of the timeseries.
-The default is \code{c(NULL, NULL)}, i.e. no bounds.
-If one or both of these bounds are not \code{NULL}, we restrict the sampled time series to be between these bounds.
+Specifies the lower and upper bounds of the timeseries, use \code{NA} for no bound (e.g. \code{c(0, NA)}).
+The default is \code{NULL}, i.e. no bounds.
+If one or both of these bounds are not \code{NA}, we restrict the sampled time series to be between these bounds.
 This is useful if the underlying time series are scaled between 0 and 1, for example.}
 
 \item{vaeac.depth}{Positive integer (default is \code{3}). The number of hidden layers
