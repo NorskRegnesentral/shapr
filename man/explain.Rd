@@ -339,9 +339,9 @@ That is, on average, all coalitions should be equally trained.}
 Represents the kernel bandwidth in the distance computation.
 The default value is 2.}
     \item{\code{timeseries.bounds}}{Numeric vector of length two.
-Specifies the lower and upper bounds of the timeseries.
-The default is \code{c(NULL, NULL)}, i.e. no bounds.
-If one or both of these bounds are not \code{NULL}, we restrict the sampled time series to be between these bounds.
+Specifies the lower and upper bounds of the timeseries, use \code{NA} for no bound (e.g. \code{c(0, NA)}).
+The default is \code{NULL}, i.e. no bounds.
+If one or both of these bounds are not \code{NA}, we restrict the sampled time series to be between these bounds.
 This is useful if the underlying time series are scaled between 0 and 1, for example.}
     \item{\code{vaeac.depth}}{Positive integer (default is \code{3}). The number of hidden layers
 in the neural networks of the masked encoder, full encoder, and decoder.}
