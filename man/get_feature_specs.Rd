@@ -4,7 +4,7 @@
 \alias{get_feature_specs}
 \title{Get feature specifications from the model}
 \usage{
-get_feature_specs(get_model_specs, model)
+get_feature_specs(get_model_specs, model, predict_model = NULL)
 }
 \arguments{
 \item{get_model_specs}{Function.
@@ -26,6 +26,15 @@ Run \code{\link[=get_supported_models]{get_supported_models()}}
 for a table of which models \code{explain} supports natively. Unsupported models
 can still be explained by passing \code{predict_model} and (optionally) \code{get_model_specs},
 see details for more information.}
+
+\item{predict_model}{Function.
+Prediction function to use when \code{model} is not natively supported.
+(Run \code{\link[=get_supported_models]{get_supported_models()}} for a list of natively supported models.)
+The function must have two arguments, \code{model} and \code{newdata}, which specify the model
+and a data.frame/data.table to compute predictions for, respectively.
+The function must give the prediction as a numeric vector.
+\code{NULL} (the default) uses functions specified internally.
+Can also be used to override the default function for natively supported model classes.}
 }
 \description{
 Get feature specifications from the model

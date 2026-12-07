@@ -12,10 +12,7 @@ get_feature_specs <- function(get_model_specs, model, predict_model = NULL) {
 
   supported_models <- get_supported_models()
 
-  # Use the first supported class, so subclasses (e.g. bam from gam, negbin from glm) are supported.
-  # Multi-response lm models (mlm) are not, as the lm methods assume a single response.
-  model_class0 <- intersect(class(model), supported_models[get_model_specs == TRUE, model_class])[1]
-  if (inherits(model, "mlm")) model_class0 <- NA_character_
+  model_class0 <- get_native_model_class(model, supported_models[get_model_specs == TRUE, model_class])
   # With a custom predict_model, only use the specs of the model's own class, as the specs of a parent class
   # may not fit the model (e.g. rms::ols inherits from lm). The checks are then disabled, as before.
   if (!is.null(predict_model) && !identical(model_class0, class(model)[1])) model_class0 <- NA_character_

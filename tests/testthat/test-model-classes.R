@@ -477,3 +477,19 @@ test_that("models inheriting from lm work with a custom predict_model", {
   )
   expect_equal(unname(explanation$pred_explain), unname(predict(fit, x_explain_reg)))
 })
+
+test_that("forecast models other than ARIMA are not treated as natively supported", {
+  skip_if_not_installed("forecast")
+  model <- forecast::ets(data_arima$Temp[1:150])
+  skip_if_not(inherits(model, "fc_model"))
+  # Before, ets models (class c("fc_model", "ets")) were sent to the Arima methods
+  expect_true(is.na(get_native_model_class(model, c("fc_model", "Arima"))))
+  expect_error(
+    explain_forecast(
+      model = model, y = data_arima[1:150, "Temp"], train_idx = 3:148, explain_idx = 149:150,
+      explain_y_lags = 2, horizon = 1, approach = "independence", phi0 = 77, seed = 1, group_lags = FALSE,
+      verbose = NULL
+    ),
+    "not natively supported"
+  )
+})

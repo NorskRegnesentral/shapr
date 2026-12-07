@@ -10,10 +10,7 @@ get_predict_model <- function(predict_model, model) {
 
   supported_models <- get_supported_models()
 
-  # Use the first supported class, so subclasses (e.g. bam from gam, negbin from glm) are supported.
-  # Multi-response lm models (mlm) are not, as the lm methods assume a single response.
-  model_class0 <- intersect(class(model), supported_models[predict_model == TRUE, model_class])[1]
-  if (inherits(model, "mlm")) model_class0 <- NA_character_
+  model_class0 <- get_native_model_class(model, supported_models[predict_model == TRUE, model_class])
 
   # Check predict_model
   if (!(is.function(predict_model)) &&
@@ -87,4 +84,24 @@ test_predict_model <- function(x_test, predict_model, model, internal) {
       )
     )
   }
+}
+
+#' Get the Natively Supported Class of a Model
+#'
+#' Uses the first supported class, so subclasses (e.g. `bam` from `gam`, `negbin` from `glm`) are supported.
+#'
+#' @param model A model object.
+#' @param supported_classes Character vector. The classes with a native method.
+#'
+#' @return The class whose native method to use, or `NA` if the model is not natively supported.
+#' Multi-response `lm` models (`mlm`) are not supported, as the `lm` methods assume a single response,
+#' and `fc_model` only covers ARIMA models from the `forecast` package (not e.g. `forecast::ets()`).
+#'
+#' @keywords internal
+get_native_model_class <- function(model, supported_classes) {
+  model_class <- intersect(class(model), supported_classes)[1]
+  if (inherits(model, "mlm") || (identical(model_class, "fc_model") && !inherits(model, "Arima"))) {
+    model_class <- NA_character_
+  }
+  return(model_class)
 }
