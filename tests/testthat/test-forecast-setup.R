@@ -812,6 +812,14 @@ test_that("ar forecasts ignore xreg lags and work without y when all lags are gi
     predict_model(model, newdata[, 1:2], NULL, 1, explain_idx = 145, y = data_arima$Temp),
     "one value per row"
   )
+  # Fewer lags than the AR order: the supplied lags replace the latest observations, and older lags are observed
+  short_lags <- data.frame(lag1 = c(80, 60), lag2 = c(79, 70))
+  y_temp <- data_arima$Temp
+  pred_short <- predict_model(model, short_lags, NULL, 1, explain_idx = c(145, 146), y = y_temp)$p_hat1
+  expect_equal(pred_short, c(
+    predict(model, c(y_temp[143], 79, 80), n.ahead = 1)$pred[1],
+    predict(model, c(y_temp[144], 70, 60), n.ahead = 1)$pred[1]
+  ))
   # All lags given, so a single explain_idx does not drop rows
   expect_length(predict_model(model, newdata, NULL, 1, explain_idx = 145)$p_hat1, 2)
   # Only xreg lag columns: one forecast per row, and explain_idx must match the rows
