@@ -808,6 +808,12 @@ test_that("ar forecasts ignore xreg lags and work without y when all lags are gi
     predict_model(model, newdata[, 1:2], NULL, 1, explain_idx = c(2, 2), y = data_arima$Temp),
     "must be at least 3"
   )
+  expect_error(
+    predict_model(model, newdata[, 1:2], NULL, 1, explain_idx = 145, y = data_arima$Temp),
+    "one value per row"
+  )
+  # All lags given, so a single explain_idx does not drop rows
+  expect_length(predict_model(model, newdata, NULL, 1, explain_idx = 145)$p_hat1, 2)
 })
 
 test_that("ar forecasts work without y lags", {

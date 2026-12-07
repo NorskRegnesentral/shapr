@@ -5,9 +5,10 @@ predict_model.gam <- function(x, newdata, ...) {
     cli::cli_abort("The {.pkg mgcv} package is required for predicting `gam` models.")
   }
 
-  # Cox PH needs an evaluation time for response predictions, and ocat gives one response column per category,
-  # so these families are explained on the link scale (one score per row)
-  link_family <- startsWith(x$family$family, "Cox PH") || startsWith(x$family$family, "Ordered Categorical")
+  # These families have no single response-scale score per row from the features alone: Cox PH needs an evaluation
+  # time, gfam needs a family index, and ocat and multinom give one column per category. Use the link scale instead.
+  link_family_prefixes <- c("Cox PH", "Ordered Categorical", "multinom", "gfam")
+  link_family <- any(startsWith(x$family$family, link_family_prefixes))
   type <- if (link_family) "link" else "response"
   as.vector(predict(x, as.data.frame(newdata), type = type))
 }
