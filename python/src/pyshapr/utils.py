@@ -185,12 +185,10 @@ def r2py(robj: Any) -> Any:
         # Date-time columns (e.g. in the timing summary) are otherwise converted to seconds since the epoch
         for col_name in robj.names:
             if isinstance(robj.rx2(col_name), POSIXct):
+                # fromtimestamp() uses the local time zone rules, including daylight saving time, per value
                 seconds = np.asarray(robj.rx2(col_name), dtype=float)
-                local_tz = datetime.now().astimezone().tzinfo
-                result[col_name] = (
-                    pd.to_datetime(seconds, unit="s", utc=True)
-                    .tz_convert(local_tz)
-                    .tz_localize(None)
+                result[col_name] = pd.to_datetime(
+                    [pd.NaT if np.isnan(v) else datetime.fromtimestamp(v) for v in seconds]
                 )
         return result
     else:
