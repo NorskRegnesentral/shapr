@@ -86,7 +86,10 @@ Upper limit on the number of unique feature/group coalitions to use in the itera
 If \code{iterative = FALSE}, it represents the number of feature/group coalitions to use directly.
 The quantity refers to the number of unique feature coalitions if \code{group = NULL},
 and group coalitions if \code{group != NULL}.
-\code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.}
+\code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.
+With paired sampling (\code{extra_computation_args$paired_shap_sampling = TRUE}, the default), coalitions are sampled
+in pairs, so an odd \code{max_n_coalitions} is rounded down to an even number
+(or up to all \code{2^n_features} coalitions if only one is missing).}
 
 \item{iterative}{Logical or NULL.
 If \code{NULL} (default), set to \code{TRUE} if there are more than 5 features/groups, and \code{FALSE} otherwise.
