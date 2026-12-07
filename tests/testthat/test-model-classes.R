@@ -500,9 +500,39 @@ test_that("the model checker of a parent class still applies to subclasses", {
   data_train$Ozone_cat <- factor(cut(data_train$Ozone, 3, labels = FALSE))
   model <- ranger::ranger(Ozone_cat ~ Solar.R + Wind, data = data_train, probability = TRUE, num.trees = 10)
   class(model) <- c("my_ranger", class(model))
-  # Three-class probability forests are not supported, also when the model is a subclass of ranger
+  # Three-class probability forests are not supported, also when the model is a subclass of ranger,
+  # and also when get_model_specs is skipped
   expect_error(
     explain(model, x_explain_reg, x_train_reg, approach = "independence", phi0 = 0.5, seed = 123, verbose = NULL),
     "multi-classification"
+  )
+  expect_error(
+    explain(model, x_explain_reg, x_train_reg,
+      approach = "independence", phi0 = 0.5, seed = 123, get_model_specs = NA, verbose = NULL
+    ),
+    "multi-classification"
+  )
+})
+
+test_that("subclasses fall back to no feature checks when the parent class's specs do not fit", {
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg, w = seq_len(nrow(x_train_reg)))
+  # The weights give an extra "(weights)" class, so the lm specs do not fit the features
+  model <- lm(Ozone ~ Solar.R + Wind, data = data_train, weights = w)
+  class(model) <- c("my_lm", class(model))
+  expect_null(get_feature_specs(NULL, model))
+  explanation <- explain(
+    model, x_explain_reg, x_train_reg,
+    approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+  )
+  expect_equal(unname(explanation$pred_explain), unname(predict(model, x_explain_reg)))
+})
+
+test_that("errors from a parent class's predict_model say that it was inherited", {
+  model <- structure(list(), class = c("my_glm", "glm", "lm"))
+  expect_error(
+    explain(model, x_explain_reg, x_train_reg,
+      approach = "independence", phi0 = phi0_reg, seed = 123, get_model_specs = NA, verbose = NULL
+    ),
+    "which `my_glm` inherits from"
   )
 })

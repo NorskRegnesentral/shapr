@@ -21,7 +21,12 @@ get_predict_model <- function(predict_model, model) {
   # Get native predict_model if not passed and available
   if (is.null(predict_model)) {
     if (!is.na(model_class0)) {
+      # Check that the model is supported, also when get_model_specs is skipped (NA) or user-supplied
+      model_checker(model)
       predict_model <- get(paste0("predict_model.", model_class0))
+      if (model_class0 != class(model)[1]) {
+        attr(predict_model, "inherited_from") <- model_class0 # Used to explain errors in test_predict_model()
+      }
     } else {
       cli::cli_abort(
         paste0(
@@ -65,7 +70,8 @@ test_predict_model <- function(x_test, predict_model, model, internal) {
       "See the 'Advanced usage' section of ",
       "{.vignette shapr::general_usage} vignette ",
       "for more information on running shapr with custom models. ",
-      "A basic function test threw the following error: ", as.character(tmp[[1]])
+      "A basic function test threw the following error: ", as.character(tmp[[1]]),
+      inherited_predict_model_hint(predict_model, model)
     ))
   }
 
@@ -104,4 +110,24 @@ get_native_model_class <- function(model, supported_classes) {
     model_class <- NA_character_
   }
   return(model_class)
+}
+
+#' Explain That a Parent Class's predict_model Was Used
+#'
+#' @param predict_model Function. The predict_model in use.
+#' @param model A model object.
+#'
+#' @return A sentence for an error message, or an empty string if `predict_model` is not inherited from a parent
+#' class of `model`.
+#'
+#' @keywords internal
+inherited_predict_model_hint <- function(predict_model, model) {
+  parent_class <- attr(predict_model, "inherited_from")
+  if (is.null(parent_class)) {
+    return("")
+  }
+  return(paste0(
+    " Note: shapr used its `predict_model` method for class `", parent_class, "`, which `", class(model)[1],
+    "` inherits from. Supply your own `predict_model` if that method does not work for this model."
+  ))
 }

@@ -39,19 +39,13 @@ get_feature_specs <- function(get_model_specs, model, predict_model = NULL) {
 
   # Get feature_specs from the model object by get_model_specs(model)
   if (is.function(get_model_specs)) {
-    # The model checker of a parent class still applies, so its errors (e.g. an unsupported model type) are not
-    # caught by the fallback below
-    if (inherited_specs) {
-      model_checker(model)
-    }
-
     # Tests the get_model_specs function
     feature_specs <- tryCatch(get_model_specs(model), error = errorfun)
 
-    # The specs of a parent class may not fit the model, so then disable the checks instead of giving an error
-    valid_specs <- is.list(feature_specs) && !inherits(feature_specs, "error") && length(feature_specs) == 3 &&
-      all(names(feature_specs) == c("labels", "classes", "factor_levels"))
-    if (inherited_specs && !valid_specs) {
+    # The specs of a parent class may not fit the model (e.g. classes named by transformed terms), so then disable
+    # the checks instead of giving an error. Unsupported model types are still caught by model_checker() in
+    # get_predict_model().
+    if (inherited_specs && !consistent_feature_specs(feature_specs)) {
       return(NULL)
     }
 
@@ -89,4 +83,22 @@ get_feature_specs <- function(get_model_specs, model, predict_model = NULL) {
 
 
   return(feature_specs)
+}
+
+#' Check That Feature Specifications Are Consistent
+#'
+#' @param feature_specs The output of a `get_model_specs` function.
+#'
+#' @return `TRUE` if `feature_specs` is a list with `labels`, `classes` and `factor_levels`, where `classes` and
+#' `factor_levels` are named by the labels.
+#'
+#' @keywords internal
+consistent_feature_specs <- function(feature_specs) {
+  is.list(feature_specs) && !inherits(feature_specs, "error") &&
+    identical(names(feature_specs), c("labels", "classes", "factor_levels")) &&
+    is.character(feature_specs$labels) &&
+    setequal(names(feature_specs$classes), feature_specs$labels) &&
+    setequal(names(feature_specs$factor_levels), feature_specs$labels) &&
+    length(feature_specs$classes) == length(feature_specs$labels) &&
+    length(feature_specs$factor_levels) == length(feature_specs$labels)
 }
