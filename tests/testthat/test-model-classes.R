@@ -416,6 +416,15 @@ test_that("glm and gam are explained on the response scale for all families", {
   }
 })
 
+test_that("gam families with one response column per category use the link scale", {
+  skip_if_not_installed("mgcv")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  data_train$Ozone <- cut(data_train$Ozone, 3, labels = FALSE)
+  model <- mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = mgcv::ocat(R = 3))
+  # type = "response" gives one probability per category; one score per row is needed
+  expect_equal(predict_model(model, x_explain_reg), as.vector(predict(model, x_explain_reg, type = "link")))
+})
+
 test_that("subclasses of supported models are supported", {
   skip_if_not_installed("mgcv")
   skip_if_not_installed("MASS")

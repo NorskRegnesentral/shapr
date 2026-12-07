@@ -65,7 +65,8 @@ Suggests:
     dials,
     yardstick,
     hardhat,
-    rsample
+    rsample,
+    MASS
 LinkingTo:
     RcppArmadillo,
     Rcpp
