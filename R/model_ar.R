@@ -23,7 +23,7 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
         "i" = "{.arg newdata} has {n_y_lags} lag{?s}, but the AR order is {ar_order}."
       ))
     }
-    if (n_y_lags > 0 && length(explain_idx) != nrow(newdata)) {
+    if (ncol(newdata) > 0 && length(explain_idx) != nrow(newdata)) {
       cli::cli_abort("{.arg explain_idx} must have one value per row of {.arg newdata}.")
     }
     if (any(explain_idx < window_length)) {
@@ -35,8 +35,9 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
     y <- as.matrix(y)[, 1]
   }
 
-  # With no y lags, newdata has no columns (and no rows), so count the predictions from explain_idx
-  n_pred <- if (n_y_lags == 0 && !is.null(explain_idx)) length(explain_idx) else nrow(newdata)
+  # Count the predictions from the rows of newdata, unless it has no columns (and hence no rows), which happens
+  # when there are no y or xreg lags
+  n_pred <- if (ncol(newdata) > 0 || is.null(explain_idx)) nrow(newdata) else length(explain_idx)
   pred_matrix <- t(vapply(seq_len(n_pred), function(i) {
     y_hist <- if (n_y_lags > 0) rev(y_lags[i, ]) else numeric(0)
     if (use_history) {

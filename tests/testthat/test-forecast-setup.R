@@ -814,6 +814,20 @@ test_that("ar forecasts ignore xreg lags and work without y when all lags are gi
   )
   # All lags given, so a single explain_idx does not drop rows
   expect_length(predict_model(model, newdata, NULL, 1, explain_idx = 145)$p_hat1, 2)
+  # Only xreg lag columns: one forecast per row, and explain_idx must match the rows
+  xreg_lags_only <- data.frame(Wind.1 = c(7, 8), Wind.2 = c(9, 10))
+  expect_length(
+    predict_model(model, xreg_lags_only, NULL, 1,
+      explain_idx = c(145, 146), y = data_arima$Temp, explain_lags = list(y = 0, xreg = 2)
+    )$p_hat1,
+    2
+  )
+  expect_error(
+    predict_model(model, xreg_lags_only, NULL, 1,
+      explain_idx = 145, y = data_arima$Temp, explain_lags = list(y = 0, xreg = 2)
+    ),
+    "one value per row"
+  )
 })
 
 test_that("ar forecasts work without y lags", {
