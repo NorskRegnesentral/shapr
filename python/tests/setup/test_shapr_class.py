@@ -118,6 +118,19 @@ class TestShaprClassMethods:
         # Check it's an R object by checking for typical R object attributes
         assert hasattr(r_obj, "rx2")
 
+    def test_timing_includes_all_main_steps(self, explanation_object):
+        """Test that the timing output includes the steps set in Python, as in R."""
+        r_obj = explanation_object.get_r_object()
+        timing_names = list(r_obj.rx2("timing").rx2("overall_timing_secs").names)
+        for step in [
+            "setup",
+            "test_prediction",
+            "setup_approach",
+            "main_computation",
+            "finalize_explanation",
+        ]:
+            assert step in timing_names, f"Timing step '{step}' not found in {timing_names}"
+
     def test_get_results_default(self, explanation_object):
         """Test get_results() with no arguments returns all components."""
         results = explanation_object.get_results()

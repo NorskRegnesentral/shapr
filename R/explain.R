@@ -590,6 +590,9 @@ explain <- function(model,
   # Not called for approach %in% c("regression_surrogate","vaeac")
   internal <- setup_approach(internal, model = model, predict_model = predict_model)
 
+  # Set here, as setup_approach() returns from UseMethod() and cannot record its own timing
+  internal$timing_list$setup_approach <- Sys.time()
+
   internal$main_timing_list <- internal$timing_list
 
   converged <- FALSE

@@ -17,7 +17,7 @@
       * Approach: independence
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       
       -- Main computation started --
@@ -53,7 +53,7 @@
       * Approach: gaussian
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       
       -- Main computation started --
@@ -83,7 +83,7 @@
       * Approach: empirical
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       
       -- Main computation started --
@@ -117,7 +117,7 @@
       * Approach: copula
       * Procedure: Iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       
       -- Iterative computation started --
@@ -168,7 +168,7 @@
       * Approach: copula
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of group-wise Shapley values: 2
+      * Number of group-wise SAGE values: 2
       * Feature groups: A: {"Temp", "Month", "Day"}; B: {"Wind", "Solar.R"}
       * Number of observations to explain: 108
       
@@ -203,7 +203,7 @@
       * Approach: copula
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       
       -- Main computation started --
@@ -237,7 +237,7 @@
       * Approach: copula
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       
       -- Main computation started --
@@ -273,7 +273,7 @@
       * Approach: gaussian
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 1000
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       
       -- Main computation started --
@@ -305,7 +305,7 @@
       * Approach: gaussian
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 5
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       * Causal ordering: {Solar.R, Wind}, {Temp}, {Month, Day}
       * Components with confounding: {Solar.R, Wind}, {Temp}, {Month, Day}
@@ -339,7 +339,7 @@
       * Approach: gaussian
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 5
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       * Number of asymmetric coalitions: 8
       * Causal ordering: {Solar.R, Wind}, {Temp}, {Month, Day}
@@ -373,7 +373,7 @@
       * Approach: gaussian
       * Procedure: Non-iterative
       * Number of Monte Carlo integration samples: 5
-      * Number of feature-wise Shapley values: 5
+      * Number of feature-wise SAGE values: 5
       * Number of observations to explain: 108
       * Number of asymmetric coalitions: 8
       * Causal ordering: {Solar.R, Wind}, {Temp}, {Month, Day}
