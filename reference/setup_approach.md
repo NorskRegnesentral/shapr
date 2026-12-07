@@ -97,7 +97,7 @@ setup_approach(
 setup_approach(
   internal,
   timeseries.fixed_sigma = 2,
-  timeseries.bounds = c(NULL, NULL),
+  timeseries.bounds = NULL,
   ...
 )
 
@@ -378,10 +378,11 @@ setup_approach(
 - timeseries.bounds:
 
   Numeric vector of length two. Specifies the lower and upper bounds of
-  the timeseries. The default is `c(NULL, NULL)`, i.e. no bounds. If one
-  or both of these bounds are not `NULL`, we restrict the sampled time
-  series to be between these bounds. This is useful if the underlying
-  time series are scaled between 0 and 1, for example.
+  the timeseries, use `NA` for no bound (e.g. `c(0, NA)`). The default
+  is `NULL`, i.e. no bounds. If one or both of these bounds are not
+  `NA`, we restrict the sampled time series to be between these bounds.
+  This is useful if the underlying time series are scaled between 0 and
+  1, for example.
 
 - vaeac.depth:
 

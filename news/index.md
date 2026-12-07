@@ -19,6 +19,21 @@
   observation’s feature label on a bar when two observations have
   exactly the same absolute Shapley value.
   ([\#537](https://github.com/NorskRegnesentral/shapr/pull/537))
+- Fixed the `timeseries` approach, which weighted the training series by
+  their distance to the explicand on the unobserved instead of the
+  observed time points, so v(S) depended on the values it should
+  integrate out. It also shifted the training segments onto a line
+  through the wrong points, so a training series equal to the explicand
+  was not imputed exactly. Together these fixes roughly halve the MSEv
+  in the package tests, and change the Shapley values of the
+  `timeseries` approach. The kernel weights are also computed on the log
+  scale, so they no longer underflow to `NaN` Shapley values for large
+  data values.
+  ([\#539](https://github.com/NorskRegnesentral/shapr/pull/539))
+- Fixed one-sided `timeseries.bounds`: `c(0, NA)` or `c(NA, 1)` now sets
+  only the given bound, while before every imputed value became `NA`.
+  Use `NA` for a missing bound, as `c(0, NULL)` is just `0` in R.
+  ([\#539](https://github.com/NorskRegnesentral/shapr/pull/539))
 - Fixed the grammar of the warning given when `iterative = TRUE` is used
   with the `vaeac` or `regression_surrogate` approach, and avoided
   listing `vaeac` more than once when it appears multiple times in a

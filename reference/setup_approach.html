@@ -149,7 +149,7 @@ for more information about the different approaches.</p>
 <span><span class="fu">setup_approach</span><span class="op">(</span></span>
 <span>  <span class="va">internal</span>,</span>
 <span>  timeseries.fixed_sigma <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  timeseries.bounds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="cn">NULL</span><span class="op">)</span>,</span>
+<span>  timeseries.bounds <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -409,9 +409,9 @@ The default value is 2.</p></dd>
 
 <dt id="arg-timeseries-bounds">timeseries.bounds<a class="anchor" aria-label="anchor" href="#arg-timeseries-bounds"></a></dt>
 <dd><p>Numeric vector of length two.
-Specifies the lower and upper bounds of the timeseries.
-The default is <code>c(NULL, NULL)</code>, i.e. no bounds.
-If one or both of these bounds are not <code>NULL</code>, we restrict the sampled time series to be between these bounds.
+Specifies the lower and upper bounds of the timeseries, use <code>NA</code> for no bound (e.g. <code>c(0, NA)</code>).
+The default is <code>NULL</code>, i.e. no bounds.
+If one or both of these bounds are not <code>NA</code>, we restrict the sampled time series to be between these bounds.
 This is useful if the underlying time series are scaled between 0 and 1, for example.</p></dd>
 
 

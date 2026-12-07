@@ -427,11 +427,11 @@ explain_forecast(
   `timeseries.bounds`
 
   :   Numeric vector of length two. Specifies the lower and upper bounds
-      of the timeseries. The default is `c(NULL, NULL)`, i.e. no bounds.
-      If one or both of these bounds are not `NULL`, we restrict the
-      sampled time series to be between these bounds. This is useful if
-      the underlying time series are scaled between 0 and 1, for
-      example.
+      of the timeseries, use `NA` for no bound (e.g. `c(0, NA)`). The
+      default is `NULL`, i.e. no bounds. If one or both of these bounds
+      are not `NA`, we restrict the sampled time series to be between
+      these bounds. This is useful if the underlying time series are
+      scaled between 0 and 1, for example.
 
   `vaeac.depth`
 
@@ -649,7 +649,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-07 09:36:07 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-07 09:40:14 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -664,7 +664,7 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/RtmpA1Gy9z/shapr_obj_6ad62f969759.rds
+#> • Computations (temporary) saved at: /tmp/Rtmp1NnJD8/shapr_obj_1cbf27df9cc.rds
 #> 
 #> ── Main computation started ──
 #> 
