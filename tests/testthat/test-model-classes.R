@@ -398,3 +398,83 @@ test_that("workflows model works with explain", {
   expect_equal(nrow(explanation$shapley_values_est), 2)
   expect_equal(ncol(explanation$shapley_values_est), 4)
 })
+
+test_that("lm, glm and gam with transformed terms work with explain", {
+  skip_if_not_installed("mgcv")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  models <- list(
+    lm = lm(Ozone ~ log(Solar.R) + I(Wind^2), data = data_train),
+    lm_raw_and_transformed = lm(Ozone ~ Solar.R + Wind + I(Wind^2), data = data_train),
+    glm = glm(Ozone ~ log(Solar.R) + poly(Wind, 2), data = data_train),
+    gam = mgcv::gam(Ozone ~ log(Solar.R) + s(Wind, k = 5), data = data_train)
+  )
+  for (model in models) {
+    # Before, the model classes were named by term (e.g. log(Solar.R)), which gave an error
+    explanation <- explain(
+      model, x_explain_reg, x_train_reg,
+      approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+    )
+    expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg)))
+  }
+
+  # A feature used only inside a transformation gets class NA, so the class from the data is used
+  specs <- get_model_specs(models$lm)
+  expect_equal(specs$labels, c("Solar.R", "Wind"))
+  expect_equal(specs$classes, c(Solar.R = NA_character_, Wind = NA_character_))
+})
+
+test_that("factor() terms in lm give one factor level entry per feature", {
+  data_train <- data.table::copy(data_reg)[1:30]
+  data_train[, Month := as.character(Month)]
+  model <- lm(Ozone ~ Wind + factor(Month), data = data_train)
+  specs <- get_model_specs(model)
+  expect_named(specs$factor_levels, c("Wind", "Month"))
+  expect_named(specs$classes, c("Wind", "Month"))
+})
+
+test_that("workflows without a recipe and with factor features work with explain", {
+  skip_if_not_installed("workflows")
+  skip_if_not_installed("parsnip")
+  skip_if_not_installed("recipes")
+
+  data_fac <- data.table::copy(data_reg)[1:32]
+  data_fac[, Month_o := factor(Month, ordered = TRUE)]
+  data_fac[, Day_f := factor(Day %% 3)]
+  data_fac[, Week_f := factor((Day %/% 10) %% 3)]
+  data_train <- data_fac[1:30]
+  lm_spec <- parsnip::linear_reg()
+  recipe_workflow <- function(formula) {
+    workflows::add_recipe(workflows::workflow(), recipes::recipe(formula, data = data_train))
+  }
+
+  cases <- list(
+    formula = list(
+      workflow = workflows::add_formula(workflows::workflow(), Ozone ~ Solar.R + Wind),
+      x_var = c("Solar.R", "Wind")
+    ),
+    variables = list(
+      workflow = workflows::add_variables(workflows::workflow(), outcomes = Ozone, predictors = c(Solar.R, Wind)),
+      x_var = c("Solar.R", "Wind")
+    ),
+    # Before, the class of an ordered factor was c("ordered", "factor"), which gave a list of classes
+    ordered_factor = list(
+      workflow = recipe_workflow(Ozone ~ Wind + Month_o),
+      x_var = c("Wind", "Month_o")
+    ),
+    # Before, factors with equal numbers of levels gave a matrix of factor levels
+    equal_level_factors = list(
+      workflow = recipe_workflow(Ozone ~ Day_f + Week_f),
+      x_var = c("Day_f", "Week_f")
+    )
+  )
+  for (case in cases) {
+    model <- parsnip::fit(workflows::add_model(case$workflow, lm_spec), data = data_train)
+    x_train <- data_train[, case$x_var, with = FALSE]
+    x_explain <- data_fac[31:32, case$x_var, with = FALSE]
+    explanation <- explain(
+      model, x_explain, x_train,
+      approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+    )
+    expect_equal(unname(explanation$pred_explain), predict(model, x_explain)$.pred)
+  }
+})
