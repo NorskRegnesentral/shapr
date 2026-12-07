@@ -25,6 +25,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The timing output now includes the `test_prediction` and `setup_approach` steps, as in R. The test prediction
   timestamp was previously lost, and setting up the approach was never recorded. ([#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- Lists, tuples and numpy arrays in `iterative_args`, `output_args`, `extra_computation_args` and approach
+  arguments (e.g. `gaussian_mu`, `gaussian_cov_mat`) are now converted to R vectors and matrices. They previously
+  gave an R error or a `NotImplementedError`. (branch: fix-pyshapr)
+- `causal_ordering` now accepts a list of lists as well as a dict, with feature names or 1-based feature indices,
+  and `confounding` accepts a single bool, as in R. `confounding` values such as `1`/`0` are converted to bools. Integer indices and lists previously gave an error.
+  (branch: fix-pyshapr)
+- Natively supported sklearn models fitted on a pandas DataFrame now get the columns in the order they were
+  fitted with, so `x_train` and `x_explain` may have the columns in another order. (branch: fix-pyshapr)
+- Classifiers with more than two classes now give an error asking for a `predict_model`. They previously gave
+  silently wrong predictions. (branch: fix-pyshapr)
+- `extra_computation_args["vS_batching_method"]` values other than `"forloop"` now give a warning, as pyshapr
+  always computes the batches one by one. (branch: fix-pyshapr)
+- `init_time` and `end_time` in the timing summary are now datetimes, not seconds since 1970.
+  (branch: fix-pyshapr)
+
+### Changed
+- `to_shap(idx=i)` with an int (including numpy integers) now returns a single explanation with 1D values and a
+  scalar base value, as `to_shap()[i]` does, so it can be passed directly to `shap.plots.waterfall()`. It
+  previously returned a one-row explanation, and numpy integers gave all rows or a `TypeError`.
+  (branch: fix-pyshapr)
 
 ## [0.6.1] - 2026-10-02
 
