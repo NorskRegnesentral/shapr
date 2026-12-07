@@ -1,3 +1,4 @@
+import warnings
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any
@@ -7,11 +8,11 @@ import pandas as pd
 import rpy2.rinterface as ri
 import rpy2.robjects as ro
 from rpy2.rinterface import NA, NULL
-from rpy2.robjects.vectors import BoolVector, FloatVector, ListVector, StrVector
+from rpy2.robjects.vectors import FloatVector, ListVector, StrVector
 
 from pyshapr._rutils import _check_shapr_feature_support, _importr
 from pyshapr.explanation import Shapr
-from pyshapr.utils import py2r, r2py, recurse_r_tree
+from pyshapr.utils import py2r, py2r_arg, r2py, recurse_r_tree
 
 data_table = _importr("data.table")
 shapr = _importr("shapr")
@@ -87,7 +88,7 @@ def _build_extra_computation_args(
         converted["global_loss_func"] = wrapped
         keepalive.append(raw)
 
-    return ListVector(converted), keepalive
+    return py2r_arg(converted), keepalive
 
 
 def explain(
@@ -105,8 +106,8 @@ def explain(
     predict_model: Callable | None = None,
     get_model_specs: Callable | None = None,
     asymmetric: bool = False,
-    causal_ordering: dict[str, list[str]] | None = None,
-    confounding: list[bool] | None = None,
+    causal_ordering: dict[str, list[str] | list[int]] | list[list[str] | list[int]] | None = None,
+    confounding: bool | list[bool] | None = None,
     extra_computation_args: dict[str, Any] | None = None,
     iterative_args: dict[str, Any] | None = None,
     output_args: dict[str, Any] | None = None,
@@ -169,16 +170,22 @@ def explain(
     asymmetric: bool, optional
       If `False` (default), `explain` computes regular symmetric Shapley values. If `True`, then `explain` computes asymmetric Shapley values
       based on the (partial) causal ordering given by `causal_ordering`.
-    causal_ordering: dict or None, optional
-      An unnamed list of vectors specifying the components of the partial causal ordering that the coalitions must respect.
-    confounding: bool or None, optional
-      A vector of logicals specifying whether confounding is assumed or not for each component in the `causal_ordering`.
+    causal_ordering: list or dict or None, optional
+      The components of the partial causal ordering that the coalitions must respect, as a list of lists (or a dict
+      of lists, whose keys are ignored). Each component holds feature names (or group names), or feature indices
+      counted from 1 as in R, e.g. `[["a"], ["b", "c"]]` or `[[1], [2, 3]]`.
+    confounding: bool or list[bool] or None, optional
+      Whether confounding is assumed for each component in `causal_ordering`, as a list of logicals, or a single
+      logical that applies to all components.
     extra_computation_args: dict or None, optional
       Specifies extra arguments related to the computation of the Shapley values. Any argument accepted by
       shapr's `get_extra_comp_args_default()` may be passed as a dict key, e.g. `"paired_shap_sampling"`,
       `"semi_deterministic_sampling"`, `"kernelSHAP_reweighting"`, `"compute_sd"`, `"n_boot_samps"`,
       `"vS_batching_method"`, `"max_batch_size"`, `"min_n_batches"` and `"max_batch_cube_size"`; see the R help
-      file for descriptions and default values. When `scope = "global"`, the key `"global_loss_func"` may be
+      file for descriptions and default values. Lists and numpy arrays are converted to R vectors and matrices.
+      pyshapr always computes the batches one by one in Python, as with `vS_batching_method = "forloop"` in R, so
+      use that value in R to reproduce results from Python with the same seed. Other values give a warning.
+      When `scope = "global"`, the key `"global_loss_func"` may be
       supplied with a Python callable taking two arguments (the true response and the model prediction, in that
       order) and returning a single numeric loss. If omitted, logistic (cross-entropy) loss is used for binary
       responses (values in 0/1) and mean squared error loss otherwise.
@@ -233,28 +240,28 @@ def explain(
         else ListVector({key: StrVector(value) for key, value in group.items()})
     )
 
-    # Fixes the conversion from dict to a named list of vectors in R
-    r_causal_ordering = (
+    r_causal_ordering = _causal_ordering_to_r(causal_ordering)
+
+    # A single logical applies to all components, as in R
+    r_confounding = (
         NULL
-        if causal_ordering is None
-        else ListVector({key: StrVector(value) for key, value in causal_ordering.items()})
+        if confounding is None
+        else ro.BoolVector([bool(v) for v in np.atleast_1d(np.asarray(confounding))])
     )
 
-    # Convert confounding list to R logical vector
-    r_confounding = NULL if confounding is None else BoolVector(confounding)
-
-    # Fixes method specific argument names by replacing first occurrence of "_" with "."
+    # Fixes method specific argument names by replacing first occurrence of "_" with "." and converts the values,
+    # e.g. lists and numpy arrays to R vectors and matrices, and dicts to named lists
     if len(kwargs) > 0:
-        kwargs = change_first_underscore_to_dot(kwargs)
-
-        # Convert from dict to a named list of vectors in R if `regression.vfold_cv_para` is provided by the user
-        if "regression.vfold_cv_para" in kwargs:
-            kwargs["regression.vfold_cv_para"] = ListVector(kwargs["regression.vfold_cv_para"])
+        kwargs = {
+            key: py2r_arg(value) for key, value in change_first_underscore_to_dot(kwargs).items()
+        }
 
     # Convert from None or dict to a named list in R
-    iterative_args = ro.ListVector({}) if iterative_args is None else ListVector(iterative_args)
+    iterative_args = ro.ListVector({}) if iterative_args is None else py2r_arg(iterative_args)
 
-    output_args = ro.ListVector({}) if output_args is None else ListVector(output_args)
+    output_args = ro.ListVector({}) if output_args is None else py2r_arg(output_args)
+
+    _warn_vS_batching_method(extra_computation_args)
 
     if extra_computation_args is None:
         extra_computation_args = ro.ListVector({})
@@ -431,6 +438,63 @@ def explain(
 
     # Return the new Shapr class instance with both Python dict and R object
     return Shapr(explanation_dict, r_object=routput)
+
+
+def _causal_ordering_to_r(causal_ordering: Any) -> Any:
+    """
+    Convert `causal_ordering` to an R list of feature names or (1-based) feature indices.
+
+    Parameters
+    ----------
+    causal_ordering : list or dict or None
+        A list of lists, or a dict of lists whose keys are ignored.
+
+    Returns
+    -------
+    Any
+        R `NULL` or an unnamed R list with one vector per component.
+    """
+    if causal_ordering is None:
+        return NULL
+    components = (
+        list(causal_ordering.values())
+        if isinstance(causal_ordering, dict)
+        else list(causal_ordering)
+    )
+    r_components = []
+    for component in components:
+        values = [component] if isinstance(component, (str, int, np.integer)) else list(component)
+        if all(isinstance(v, (int, np.integer)) and not isinstance(v, bool) for v in values):
+            r_components.append(ro.IntVector([int(v) for v in values]))
+        elif all(isinstance(v, str) for v in values):
+            r_components.append(StrVector(values))
+        else:
+            raise TypeError(
+                "Each component of `causal_ordering` must contain only feature names (str) or only feature "
+                f"indices (int), got {component!r}."
+            )
+    return ro.r.list(*r_components)
+
+
+def _warn_vS_batching_method(extra_computation_args: dict[str, Any] | None) -> None:
+    """
+    Warn that pyshapr ignores `vS_batching_method` values other than "forloop".
+
+    Parameters
+    ----------
+    extra_computation_args : dict or None
+        The user-supplied extra computation arguments.
+    """
+    method = (
+        None if extra_computation_args is None else extra_computation_args.get("vS_batching_method")
+    )
+    if method is not None and method != "forloop":
+        warnings.warn(
+            f'`vS_batching_method = "{method}"` is ignored: pyshapr always computes the batches one by one, as with '
+            '`vS_batching_method = "forloop"` in R.',
+            UserWarning,
+            stacklevel=3,
+        )
 
 
 def compute_vS(rinternal: Any, model: Any, predict_model: Callable) -> Any:
@@ -654,15 +718,45 @@ def prebuilt_get_model_specs(model: Any) -> Callable | None:
     return None
 
 
+def _order_like_model(model: Any, x: pd.DataFrame) -> pd.DataFrame:
+    """
+    Order the columns of `x` as the model was fitted, as sklearn requires the same column order.
+
+    Parameters
+    ----------
+    model : Any
+        A fitted sklearn-compatible model. Models fitted on a pandas DataFrame have `feature_names_in_`.
+    x : pd.DataFrame
+        The data to predict on.
+
+    Returns
+    -------
+    pd.DataFrame
+        `x` with the columns in the fitted order, or `x` unchanged if the model has no feature names or they
+        differ from the columns of `x`.
+    """
+    feature_names = getattr(model, "feature_names_in_", None)
+    if feature_names is not None and set(feature_names) == set(x.columns):
+        return x[list(feature_names)]
+    return x
+
+
 def prebuilt_predict_model(model: Any) -> Callable | None:
     # Look for sklearn
     try:
         from sklearn.base import is_classifier, is_regressor
 
         if is_classifier(model):
-            return lambda m, x: m.predict_proba(x)[:, 1]
+            n_classes = len(getattr(model, "classes_", []))
+            if n_classes > 2:
+                raise ValueError(
+                    f"The classifier has {n_classes} classes, but only binary classifiers are supported natively, "
+                    "where the probability of the second class is explained. Pass a `predict_model` that returns "
+                    "the probability of the class to explain."
+                )
+            return lambda m, x: m.predict_proba(_order_like_model(m, x))[:, 1]
         if is_regressor(model):
-            return lambda m, x: m.predict(x).flatten()
+            return lambda m, x: m.predict(_order_like_model(m, x)).flatten()
     except (ImportError, AttributeError):
         pass
 
