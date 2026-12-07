@@ -326,12 +326,9 @@ explain_forecast(
 
   `ctree.mincriterion`
 
-  :   Numeric scalar or vector. Either a scalar or vector of length
-      equal to the number of features in the model. The value is equal
-      to 1 - \\\alpha\\ where \\\alpha\\ is the nominal level of the
-      conditional independence tests. If it is a vector, this indicates
-      which value to use when conditioning on various numbers of
-      features. The default value is 0.95.
+  :   Numeric scalar. The value is equal to 1 - \\\alpha\\ where
+      \\\alpha\\ is the nominal level of the conditional independence
+      tests. The default value is 0.95.
 
   `ctree.minsplit`
 
@@ -652,7 +649,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-04 10:08:57 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-07 09:36:07 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -667,13 +664,13 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/RtmpwTr3Hj/shapr_obj_1c62416070ef.rds
+#> • Computations (temporary) saved at: /tmp/RtmpA1Gy9z/shapr_obj_6ad62f969759.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 4 of 4 coalitions. 
 #> ℹ Coalitions split into 2 batches (mean 2 per batch). 
-#> ✔ `shapr::explain_forecast()` finished in 1.5 second.
+#> ✔ `shapr::explain_forecast()` finished in 1 second.
 #>    explain_idx horizon  none Temp.1 Temp.2
 #>          <int>   <int> <num>  <num>  <num>
 #> 1:         152       1  77.9 -0.397 -1.391

@@ -198,12 +198,9 @@ setup_approach(
 
 - ctree.mincriterion:
 
-  Numeric scalar or vector. Either a scalar or vector of length equal to
-  the number of features in the model. The value is equal to 1 -
-  \\\alpha\\ where \\\alpha\\ is the nominal level of the conditional
-  independence tests. If it is a vector, this indicates which value to
-  use when conditioning on various numbers of features. The default
-  value is 0.95.
+  Numeric scalar. The value is equal to 1 - \\\alpha\\ where \\\alpha\\
+  is the nominal level of the conditional independence tests. The
+  default value is 0.95.
 
 - ctree.minsplit:
 
