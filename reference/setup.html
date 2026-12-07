@@ -136,7 +136,10 @@ Upper limit on the number of unique feature/group coalitions to use in the itera
 If <code>iterative = FALSE</code>, it represents the number of feature/group coalitions to use directly.
 The quantity refers to the number of unique feature coalitions if <code>group = NULL</code>,
 and group coalitions if <code>group != NULL</code>.
-<code>max_n_coalitions = NULL</code> corresponds to <code>2^n_features</code>.</p></dd>
+<code>max_n_coalitions = NULL</code> corresponds to <code>2^n_features</code>.
+With paired sampling (<code>extra_computation_args$paired_shap_sampling = TRUE</code>, the default), coalitions are sampled
+in pairs, so an odd <code>max_n_coalitions</code> is rounded down to an even number
+(or up to all <code>2^n_features</code> coalitions if only one is missing).</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>

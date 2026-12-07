@@ -118,7 +118,11 @@ explain_forecast(
   coalitions to use directly. The quantity refers to the number of
   unique feature coalitions if `group = NULL`, and group coalitions if
   `group != NULL`. `max_n_coalitions = NULL` corresponds to
-  `2^n_features`.
+  `2^n_features`. With paired sampling
+  (`extra_computation_args$paired_shap_sampling = TRUE`, the default),
+  coalitions are sampled in pairs, so an odd `max_n_coalitions` is
+  rounded down to an even number (or up to all `2^n_features` coalitions
+  if only one is missing).
 
 - iterative:
 
@@ -649,7 +653,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-07 09:40:14 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-07 12:17:07 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -664,13 +668,13 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/Rtmp1NnJD8/shapr_obj_1cbf27df9cc.rds
+#> • Computations (temporary) saved at: /tmp/Rtmpa15jd8/shapr_obj_1c672685cf1e.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 4 of 4 coalitions. 
 #> ℹ Coalitions split into 2 batches (mean 2 per batch). 
-#> ✔ `shapr::explain_forecast()` finished in 1 second.
+#> ✔ `shapr::explain_forecast()` finished in 1.1 second.
 #>    explain_idx horizon  none Temp.1 Temp.2
 #>          <int>   <int> <num>  <num>  <num>
 #> 1:         152       1  77.9 -0.397 -1.391
