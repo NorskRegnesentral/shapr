@@ -371,3 +371,47 @@ test_that("regression erroneous input: `regression.surrogate_n_comb`", {
     error = TRUE
   )
 })
+
+test_that("regression_surrogate uses the user provided `regression.surrogate_n_comb` in the cross-validation", {
+  # The cross-validation folds keep the regression.surrogate_n_comb + 1 augmented rows (+ 1 for the grand coalition)
+  # of each training observation together, so the value passed to regression.train_model must match the data
+  provided_n_comb <- 4
+  regression.train_model_org <- regression.train_model
+  train_model_args <- NULL
+  local_mocked_bindings(regression.train_model = function(x, ...) {
+    train_model_args <<- list(nrow_x = nrow(x), ...)
+    return(regression.train_model_org(x, ...))
+  })
+
+  explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    phi0 = p0,
+    seed = 1,
+    approach = "regression_surrogate",
+    regression.surrogate_n_comb = provided_n_comb,
+    iterative = FALSE
+  )
+
+  expect_equal(train_model_args$regression.surrogate_n_comb, provided_n_comb + 1)
+  expect_equal(train_model_args$nrow_x, nrow(x_train_numeric) * (provided_n_comb + 1))
+})
+
+test_that("regression_surrogate treats `regression.surrogate_n_comb = NULL` as the default", {
+  e.n_comb_null <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    phi0 = p0,
+    seed = 1,
+    approach = "regression_surrogate",
+    regression.surrogate_n_comb = NULL,
+    iterative = FALSE
+  )
+
+  # All 2^5 - 2 coalitions, excluding the empty and grand coalitions
+  expect_equal(e.n_comb_null$internal$parameters$regression.surrogate_n_comb, 2^5 - 2)
+})

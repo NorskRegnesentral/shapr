@@ -230,15 +230,15 @@
       
       -- Convergence info 
       i Not converged after 6 coalitions:
-      Current convergence measure: 0.29 [needs 0.02]
+      Current convergence measure: 0.19 [needs 0.02]
       Estimated remaining coalitions: 10
       (Conservatively) adding about 10% of that (2 coalitions) in the next iteration.
       
       Current estimated Shapley values (sd)
          explain_id    none           S1          S2           S3           S4
               <int>  <char>       <char>      <char>       <char>       <char>
-      1:          1 4.9 (0) -1.38 (0.46) 1.82 (0.96) -1.38 (0.46)  0.59 (0.57)
-      2:          2 4.9 (0) -1.45 (0.66) 2.80 (1.28) -1.45 (0.66) -1.88 (0.12)
+      1:          1 4.9 (0) -0.15 (0.17) 0.66 (0.24) -0.15 (0.17) -0.71 (0.16)
+      2:          2 4.9 (0) -0.76 (0.46) 1.62 (0.72) -0.76 (0.46) -2.08 (0.38)
       
       -- Iteration 2 -----------------------------------------------------------------
       i Using 8 of 16 coalitions, 2 new. 
@@ -246,15 +246,15 @@
       
       -- Convergence info 
       i Not converged after 8 coalitions:
-      Current convergence measure: 0.21 [needs 0.02]
+      Current convergence measure: 0.2 [needs 0.02]
       Estimated remaining coalitions: 8
       (Conservatively) adding about 20% of that (2 coalitions) in the next iteration.
       
       Current estimated Shapley values (sd)
-         explain_id    none           S1          S2          S3           S4
-              <int>  <char>       <char>      <char>      <char>       <char>
-      1:          1 4.9 (0) -3.60 (0.99) 1.82 (1.12) 0.84 (1.02)  0.59 (0.87)
-      2:          2 4.9 (0) -3.94 (1.23) 2.80 (1.48) 1.04 (1.20) -1.88 (0.48)
+         explain_id    none           S1          S2         S3           S4
+              <int>  <char>       <char>      <char>     <char>       <char>
+      1:          1 4.9 (0) -0.49 (0.26) 0.66 (0.27) 0.2 (0.19) -0.71 (0.13)
+      2:          2 4.9 (0) -1.51 (0.67) 1.62 (0.75) 0.0 (0.41) -2.08 (0.34)
       
       -- Iteration 3 -----------------------------------------------------------------
       i Using 10 of 16 coalitions, 2 new. 
@@ -262,15 +262,15 @@
       
       -- Convergence info 
       i Not converged after 10 coalitions:
-      Current convergence measure: 0.3 [needs 0.02]
+      Current convergence measure: 0.22 [needs 0.02]
       Estimated remaining coalitions: 6
       (Conservatively) adding about 30% of that (2 coalitions) in the next iteration.
       
       Current estimated Shapley values (sd)
-         explain_id    none           S1          S2          S3           S4
-              <int>  <char>       <char>      <char>      <char>       <char>
-      1:          1 4.9 (0) -2.20 (1.01) 1.12 (1.00) 0.15 (0.66)  0.59 (0.10)
-      2:          2 4.9 (0) -2.28 (1.20) 1.97 (1.21) 0.21 (0.79) -1.88 (0.03)
+         explain_id    none           S1          S2           S3           S4
+              <int>  <char>       <char>      <char>       <char>       <char>
+      1:          1 4.9 (0) -0.08 (0.27) 0.45 (0.27)  0.00 (0.19) -0.71 (0.04)
+      2:          2 4.9 (0) -0.56 (0.65) 1.15 (0.65) -0.48 (0.44) -2.08 (0.11)
       
       -- Iteration 4 -----------------------------------------------------------------
       i Using 12 of 16 coalitions, 2 new. 
@@ -281,14 +281,14 @@
       Maximum number of coalitions (12) reached!
       
       Final estimated Shapley values (sd)
-         explain_id    none           S1          S2          S3           S4
-              <int>  <char>       <char>      <char>      <char>       <char>
-      1:          1 4.9 (0) -1.59 (0.77) 0.81 (0.79) 0.29 (0.40)  0.14 (0.48)
-      2:          2 4.9 (0) -1.46 (0.93) 1.56 (0.97) 0.40 (0.46) -2.48 (0.59)
+         explain_id    none          S1         S2           S3           S4
+              <int>  <char>      <char>     <char>       <char>       <char>
+      1:          1 4.9 (0) 0.03 (0.21) 0.4 (0.21)  0.02 (0.11) -0.79 (0.11)
+      2:          2 4.9 (0) 0.12 (0.64) 0.8 (0.64) -0.32 (0.25) -2.58 (0.48)
       v `shapr::explain()` finished.
     Output
-         explain_id  none     S1     S2     S3      S4
-              <int> <num>  <num>  <num>  <num>   <num>
-      1:          1 4.895 -1.586 0.8147 0.2924  0.1376
-      2:          2 4.895 -1.462 1.5615 0.3995 -2.4758
+         explain_id  none      S1     S2      S3      S4
+              <int> <num>   <num>  <num>   <num>   <num>
+      1:          1 4.895 0.02782 0.3975  0.0238 -0.7908
+      2:          2 4.895 0.12056 0.8040 -0.3207 -2.5808
 

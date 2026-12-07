@@ -35,6 +35,11 @@ setup_approach.regression_surrogate <- function(internal,
   ))
   internal <- insert_defaults(internal, defaults)
 
+  # An explicit NULL means the default
+  if (is.null(internal$parameters$regression.surrogate_n_comb)) {
+    internal$parameters$regression.surrogate_n_comb <- regression.surrogate_n_comb
+  }
+
   # Check the parameters to the regression approach
   internal <- regression.check_parameters(internal)
 
@@ -53,7 +58,7 @@ setup_approach.regression_surrogate <- function(internal,
     regression.tune_values = internal$parameters$regression.tune_values,
     regression.vfold_cv_para = internal$parameters$regression.vfold_cv_para,
     regression.recipe_func = internal$parameters$regression.recipe_func,
-    regression.surrogate_n_comb = regression.surrogate_n_comb + 1 # Add 1 as augment_include_grand = TRUE above
+    regression.surrogate_n_comb = internal$parameters$regression.surrogate_n_comb + 1 # Add 1 for the grand coalition
   )
 
 

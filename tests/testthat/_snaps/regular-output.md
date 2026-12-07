@@ -608,10 +608,10 @@
       i Coalitions split into 10 batches (mean 1.6 per batch). 
       v `shapr::explain()` finished.
     Output
-         explain_id  none      S1     S2       S3      S4
-              <int> <num>   <num>  <num>    <num>   <num>
-      1:          1 4.895 -0.5261 0.7831 -0.21023 -0.3885
-      2:          2 4.895 -0.6310 1.6288 -0.04498 -2.9298
+         explain_id  none       S1     S2       S3      S4
+              <int> <num>    <num>  <num>    <num>   <num>
+      1:          1 4.895 -0.03835 0.4389  0.04721 -0.7895
+      2:          2 4.895  0.18520 0.9794 -0.46216 -2.6793
 
 # output_lm_numeric_comb1
 
