@@ -450,3 +450,15 @@ test_that("subclasses of supported models are supported", {
     expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg, type = "response")))
   }
 })
+
+test_that("multi-response lm models work with a custom predict_model", {
+  data_train <- cbind(Ozone = y_train_reg, Temp = data_reg[1:30, Temp], x_train_reg)
+  model <- lm(cbind(Ozone, Temp) ~ Solar.R + Wind, data = data_train)
+  predict_ozone <- function(x, newdata) predict(x, as.data.frame(newdata))[, "Ozone"]
+  # The lm methods must not be used for mlm models, as their response is not a single column
+  explanation <- explain(
+    model, x_explain_reg, x_train_reg,
+    approach = "independence", phi0 = phi0_reg, seed = 123, predict_model = predict_ozone, verbose = NULL
+  )
+  expect_equal(unname(explanation$pred_explain), unname(predict_ozone(model, x_explain_reg)))
+})

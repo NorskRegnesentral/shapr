@@ -12,8 +12,10 @@ get_feature_specs <- function(get_model_specs, model) {
 
   supported_models <- get_supported_models()
 
-  # Use the first supported class, so subclasses (e.g. bam from gam, negbin from glm) are supported
+  # Use the first supported class, so subclasses (e.g. bam from gam, negbin from glm) are supported.
+  # Multi-response lm models (mlm) are not, as the lm methods assume a single response.
   model_class0 <- intersect(class(model), supported_models[get_model_specs == TRUE, model_class])[1]
+  if (inherits(model, "mlm")) model_class0 <- NA_character_
 
   # get_model_specs
   if (!is.function(get_model_specs) &&
