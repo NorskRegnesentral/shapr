@@ -46,7 +46,8 @@ compute_estimates <- function(internal, vS_list) {
 
     internal$timing_list$compute_bootstrap <- Sys.time()
   } else {
-    dt_shapley_sd <- dt_shapley_est * 0
+    # abs() as dt_shapley_est * 0 gives -0 for negative estimates, which is printed as "-0" in Python
+    dt_shapley_sd <- abs(dt_shapley_est * 0)
   }
 
 
