@@ -24,10 +24,11 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
   if (!is.null(y) && !is.null(explain_idx)) {
     n_obs <- NROW(y)
     if (!is.numeric(explain_idx) || any(!is.finite(explain_idx)) || any(explain_idx != round(explain_idx)) ||
-      any(explain_idx > n_obs)) {
-      cli::cli_abort(
-        "{.arg explain_idx} must contain whole numbers no larger than the number of observations in {.arg y} ({n_obs})."
-      )
+      any(explain_idx < 1) || any(explain_idx > n_obs)) {
+      cli::cli_abort(paste(
+        "{.arg explain_idx} must contain positive whole numbers no larger than the number of observations in",
+        "{.arg y} ({n_obs})."
+      ))
     }
   }
   if (use_history) {

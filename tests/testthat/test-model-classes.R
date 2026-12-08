@@ -612,6 +612,8 @@ test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
   expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(149, 200)), "whole numbers no larger than")
   expect_error(predict_ar(matrix(70, 2, 2), c(149, 200)), "whole numbers no larger than")
   expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(145.5, 149)), "whole numbers no larger than")
+  # Zero or negative indices, also when all lags are given
+  expect_error(predict_ar(matrix(70, 2, 2), c(0, 149)), "positive whole numbers")
   # A table with lag columns but no rows gives no predictions; one without columns uses explain_idx
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 2), 10)), 0)
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 0), c(10, 20), n_lags = 0)), 2)
