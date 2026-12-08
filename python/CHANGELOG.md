@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With the updated R backend, restricted asymmetric Shapley and SAGE values use exact marginal-contribution
   weights and require all valid coalitions. Insufficient budgets error, iteration is disabled (warning if
   requested), and coalition-sampling SDs are zero, not an estimate of coalition-value uncertainty.
-  One-component orderings retain symmetric sampling and uncertainty options. (branch: fix/asymmetric-exact)
+  One-component orderings retain symmetric sampling and uncertainty options. ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
 - The timing output now includes the `test_prediction` and `setup_approach` steps, as in R. The test prediction
   timestamp was previously lost, and setting up the approach was never recorded. ([#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 
