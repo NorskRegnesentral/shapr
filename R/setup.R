@@ -1319,16 +1319,17 @@ check_and_set_sampling_info <- function(internal) {
 
   # Only do checks if we are doing semi-deterministic sampling
   if (semi_deterministic_sampling) {
+    # Checked first, as paired_shap_sampling defaults to FALSE for asymmetric Shapley values
+    if (asymmetric) {
+      cli::cli_abort("`semi_deterministic_sampling` is not supported for asymmetric Shapley values.")
+    }
+
     if (!paired_shap_sampling) {
       cli::cli_abort("`paired_shap_sampling` cannot be FALSE when `semi_deterministic_sampling` is TRUE.")
     }
 
     if (type != "regular") {
       cli::cli_abort("`semi_deterministic_sampling` is not supported for explain_forecast().")
-    }
-
-    if (asymmetric) {
-      cli::cli_abort("`semi_deterministic_sampling` is not supported for asymmetric Shapley values.")
     }
   }
 

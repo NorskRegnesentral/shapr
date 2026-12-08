@@ -160,6 +160,11 @@ test_that("single-component asymmetric requests use the symmetric path", {
     run(TRUE, max_n_coalitions = 16, extra_computation_args = semi)$shapley_values_est,
     run(FALSE, max_n_coalitions = 16, extra_computation_args = semi)$shapley_values_est
   )
+  # Before, the error said that paired_shap_sampling cannot be FALSE, which is its default for asymmetric values
+  expect_error(
+    run(TRUE, causal_ordering = list(1, 2:5), extra_computation_args = semi),
+    "not supported for asymmetric Shapley values"
+  )
   expect_error(run(TRUE, causal_ordering = list(integer(0), 1:5)), "empty components")
   group <- list(a = c("Temp", "Month"), b = c("Wind", "Solar.R"), c = "Day")
   expect_equal(run(TRUE, group = group)$shapley_values_est, run(FALSE, group = group)$shapley_values_est)
