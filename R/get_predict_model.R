@@ -21,8 +21,13 @@ get_predict_model <- function(predict_model, model) {
   # Get native predict_model if not passed and available
   if (is.null(predict_model)) {
     if (!is.na(model_class0)) {
-      # Check that the model is supported, also when get_model_specs is skipped (NA) or user-supplied
-      model_checker(model)
+      # Check that the model is supported, also when get_model_specs is skipped (NA) or user-supplied.
+      # Only classes with their own checker are checked, as e.g. a user-defined predict_model.my_model()
+      # has no checker and would otherwise get the error of model_checker.default()
+      has_checker <- vapply(class(model), function(cl) {
+        !is.null(utils::getS3method("model_checker", cl, optional = TRUE))
+      }, logical(1))
+      if (any(has_checker)) model_checker(model)
       predict_model <- get(paste0("predict_model.", model_class0))
       if (model_class0 != class(model)[1]) {
         attr(predict_model, "inherited_from") <- model_class0 # Used to explain errors in test_predict_model()

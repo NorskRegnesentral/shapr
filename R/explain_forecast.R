@@ -316,7 +316,8 @@ get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, e
       )
     }
     # The lags of y and xreg are named and grouped by their column names, so they must differ
-    shared_names <- intersect(colnames(xreg), colnames(y))
+    # for the y columns with lags
+    shared_names <- intersect(colnames(xreg), colnames(y)[explain_y_lags > 0])
     if (length(shared_names) > 0) {
       cli::cli_abort(c(
         "The column names of {.arg xreg} must differ from those of {.arg y}.",
@@ -417,7 +418,11 @@ lag_data <- function(x, lags) {
 reg_forecast_setup <- function(x, horizon, group) {
   fcast <- matrix(NA, nrow(x) - horizon + 1, 0)
   names <- character()
-  horizon_group <- lapply(seq_len(horizon), function(i) names(group)[!(names(group) %in% colnames(x))])
+  # The lag groups are read from the original list, as a regressor may be named like a new group
+  # (e.g. the group Wind.1 for the first horizon of Wind, and a regressor Wind.1)
+  lag_group <- group
+  group <- group[!(names(group) %in% colnames(x))]
+  horizon_group <- lapply(seq_len(horizon), function(i) names(group))
   for (i in seq_len(ncol(x))) {
     names_i <- paste0(colnames(x)[i], ".F", seq_len(horizon))
     names <- c(names, names_i)
@@ -427,10 +432,9 @@ reg_forecast_setup <- function(x, horizon, group) {
 
     # Append group names if the exogenous regressor also has lagged values.
     for (h in seq_len(horizon)) {
-      group[[paste0(colnames(x)[i], ".", h)]] <- c(group[[colnames(x)[i]]], names_i[seq_len(h)])
+      group[[paste0(colnames(x)[i], ".", h)]] <- c(lag_group[[colnames(x)[i]]], names_i[seq_len(h)])
       horizon_group[[h]] <- c(horizon_group[[h]], paste0(colnames(x)[i], ".", h))
     }
-    group[[colnames(x)[i]]] <- NULL
   }
   colnames(fcast) <- names
   return(list(fcast = fcast, group = group, horizon_group = horizon_group))

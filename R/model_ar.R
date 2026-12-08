@@ -16,6 +16,15 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
   ar_order <- x$order
   window_length <- max(ar_order, 1)
   use_history <- n_y_lags < window_length
+  if (!is.null(y) && !is.null(explain_idx)) {
+    n_obs <- NROW(y)
+    if (!is.numeric(explain_idx) || any(!is.finite(explain_idx)) || any(explain_idx != round(explain_idx)) ||
+      any(explain_idx > n_obs)) {
+      cli::cli_abort(
+        "{.arg explain_idx} must contain whole numbers no larger than the number of observations in {.arg y} ({n_obs})."
+      )
+    }
+  }
   if (use_history) {
     if (is.null(y) || is.null(explain_idx)) {
       cli::cli_abort(c(
@@ -33,14 +42,11 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
       ))
     }
     y <- as.matrix(y)[, 1]
-    if (any(explain_idx > length(y))) {
-      cli::cli_abort("{.arg explain_idx} must not be larger than the number of observations in {.arg y} ({length(y)}).")
-    }
   }
 
-  # Count the predictions from the rows of newdata, unless it has no rows, which happens when there are
+  # Count the predictions from the rows of newdata, unless it has no columns, which happens when there are
   # no y or xreg lags (shapr then passes a table without columns or rows)
-  n_pred <- if (nrow(newdata) > 0 || is.null(explain_idx)) nrow(newdata) else length(explain_idx)
+  n_pred <- if (ncol(newdata) > 0 || is.null(explain_idx)) nrow(newdata) else length(explain_idx)
   pred_matrix <- t(vapply(seq_len(n_pred), function(i) {
     y_hist <- if (n_y_lags > 0) rev(y_lags[i, ]) else numeric(0)
     if (use_history) {

@@ -588,15 +588,44 @@ test_that("ar models of order 0 give a clear error", {
   )
 })
 
-test_that("predict_model.ar() gives an error when explain_idx is beyond y", {
+test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
   model <- ar(data_arima$Temp[1:150], order.max = 2, aic = FALSE)
-  expect_error(
+  y <- data_arima[1:150, "Temp"]
+  predict_ar <- function(newdata, explain_idx, n_lags = ncol(newdata)) {
     predict_model(model,
-      newdata = matrix(c(70, 71), 2, 1), newreg = NULL, horizon = 1, explain_idx = c(149, 200),
-      y = data_arima[1:150, "Temp"], explain_lags = list(y = 1, xreg = 0)
-    ),
-    "must not be larger than the number of observations"
+      newdata = newdata, newreg = NULL, horizon = 1, explain_idx = explain_idx, y = y,
+      explain_lags = list(y = n_lags, xreg = 0)
+    )
+  }
+  # Beyond y, also when all lags are given, and fractional indices
+  expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(149, 200)), "whole numbers no larger than")
+  expect_error(predict_ar(matrix(70, 2, 2), c(149, 200)), "whole numbers no larger than")
+  expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(145.5, 149)), "whole numbers no larger than")
+  # A table with lag columns but no rows gives no predictions; one without columns uses explain_idx
+  expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 2), 10)), 0)
+  expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 0), c(10, 20), n_lags = 0)), 2)
+})
+
+test_that("regressors named like the horizon groups of other regressors keep their groups", {
+  x <- cbind(Wind = 1:5, Wind.1 = 6:10)
+  # Wind has a lag group, Wind.1 has no lags
+  setup <- reg_forecast_setup(x, horizon = 2, group = list(Temp = "Temp.1", Wind = "Wind.1"))
+  expect_named(setup$group, c("Temp", "Wind.1", "Wind.2", "Wind.1.1", "Wind.1.2"))
+  expect_equal(setup$group$Wind.1, c("Wind.1", "Wind.F1"))
+  expect_true(all(unlist(setup$horizon_group) %in% names(setup$group)))
+})
+
+test_that("user-defined predict_model methods work without a model checker", {
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  fit <- lm(Ozone ~ Solar.R + Wind, data = data_train)
+  model <- structure(list(fit = fit), class = "my_unchecked")
+  assign("predict_model.my_unchecked", function(x, newdata) predict(x$fit, newdata), envir = globalenv())
+  on.exit(rm("predict_model.my_unchecked", envir = globalenv()))
+  explanation <- explain(
+    model, x_explain_reg, x_train_reg,
+    approach = "independence", phi0 = phi0_reg, seed = 123, get_model_specs = NA, verbose = NULL
   )
+  expect_equal(unname(explanation$pred_explain), unname(predict(fit, x_explain_reg)))
 })
 
 test_that("explain_forecast() gives an error when xreg has a column named as y", {
@@ -611,6 +640,14 @@ test_that("explain_forecast() gives an error when xreg has a column named as y",
       seed = 1, verbose = NULL
     ),
     "must differ from those of"
+  )
+  # Without lags of y, the names cannot clash
+  expect_no_error(
+    explain_forecast(
+      model = model, y = data_arima[1:150, "Temp"], xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
+      explain_y_lags = 0, explain_xreg_lags = 2, horizon = 2, approach = "independence", phi0 = c(77, 77),
+      seed = 1, group_lags = FALSE, verbose = NULL
+    )
   )
 })
 
