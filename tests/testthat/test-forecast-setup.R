@@ -894,7 +894,7 @@ test_that("ar forecasts work without y lags", {
 })
 
 test_that("explain_forecast() gives an error when a regressor or group has a reserved output name", {
-  for (reserved_name in c("none", "horizon", "explain_idx")) {
+  for (reserved_name in c("none", "iter", "horizon", "explain_idx")) {
     xreg <- data_arima[, "Wind"]
     data.table::setnames(xreg, reserved_name)
     expect_error(
@@ -906,4 +906,22 @@ test_that("explain_forecast() gives an error when a regressor or group has a res
       "must not be named"
     )
   }
+})
+
+test_that("group_lags = FALSE gives the same Shapley values for each feature when the xreg columns are reordered", {
+  explain_xreg_order <- function(xreg_names) {
+    xreg <- data_arima[, ..xreg_names]
+    model <- arima(data_arima$Temp[1:150], c(1, 0, 0), xreg = as.matrix(xreg[1:150]))
+    explanation <- explain_forecast(
+      testing = TRUE, model = model, y = data_arima[1:150, "Temp"], xreg = xreg, train_idx = 2:148,
+      explain_idx = 149:150, explain_y_lags = 1, explain_xreg_lags = c(1, 1), horizon = 1,
+      approach = "independence", phi0 = 77, group_lags = FALSE, seed = 1
+    )
+    return(explanation$shapley_values_est)
+  }
+  # The data has all lags before the forecasts, while each regressor's lags and forecasts are listed together in its
+  # groups. The labels must follow the data order, so reordering the regressors must not change any feature's value.
+  shap_wind_first <- explain_xreg_order(c("Wind", "Solar.R"))
+  shap_solar_first <- explain_xreg_order(c("Solar.R", "Wind"))
+  expect_equal(shap_solar_first[, names(shap_wind_first), with = FALSE], shap_wind_first)
 })

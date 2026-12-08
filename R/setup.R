@@ -588,7 +588,8 @@ compare_feature_specs <- function(spec1, spec2, name1 = "model", name2 = "x_trai
 #' Check That No Feature or Group Uses a Reserved Output Name
 #'
 #' The Shapley value output has a `none` column, and `explain_id` (for [explain()]) or `explain_idx` and `horizon`
-#' (for [explain_forecast()]) columns, so a feature or group with one of these names would clash with them.
+#' (for [explain_forecast()]) columns. The tables of the iterations also have an `iter` column. A feature or group
+#' with one of these names would clash with them.
 #'
 #' @param shap_names Character vector. The names of the Shapley values.
 #'
@@ -598,7 +599,7 @@ compare_feature_specs <- function(spec1, spec2, name1 = "model", name2 = "x_trai
 #'
 #' @keywords internal
 check_reserved_shap_names <- function(shap_names, type) {
-  reserved_names <- if (type == "forecast") c("none", "explain_idx", "horizon") else c("none", "explain_id")
+  reserved_names <- c("none", "iter", if (type == "forecast") c("explain_idx", "horizon") else "explain_id")
   used_reserved_names <- intersect(shap_names, reserved_names)
   if (length(used_reserved_names) > 0) {
     cli::cli_abort(c(
@@ -618,9 +619,12 @@ get_extra_parameters <- function(internal, type) {
   verbose <- internal$parameters$verbose
 
   if (type == "forecast") {
+    # Keep the features of each horizon in the column order of the data, as the Shapley values are computed in that
+    # order. The groups list the lags and forecasts of each regressor together, while the data has all lags first.
+    feature_names <- names(internal$data$x_explain)
     internal$parameters$horizon_features <- lapply(
       internal$data$horizon_group,
-      function(x) as.character(unlist(internal$data$group[x]))
+      function(x) feature_names[feature_names %in% unlist(internal$data$group[x])]
     )
     if (internal$parameters$group_lags) {
       internal$parameters$shap_names <- internal$data$shap_names

@@ -18,6 +18,7 @@ and thus the type of explanation to generate.}
 }
 \description{
 The Shapley value output has a \code{none} column, and \code{explain_id} (for \code{\link[=explain]{explain()}}) or \code{explain_idx} and \code{horizon}
-(for \code{\link[=explain_forecast]{explain_forecast()}}) columns, so a feature or group with one of these names would clash with them.
+(for \code{\link[=explain_forecast]{explain_forecast()}}) columns. The tables of the iterations also have an \code{iter} column. A feature or group
+with one of these names would clash with them.
 }
 \keyword{internal}
