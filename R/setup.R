@@ -585,6 +585,33 @@ compare_feature_specs <- function(spec1, spec2, name1 = "model", name2 = "x_trai
   }
 }
 
+#' Check That No Feature or Group Uses a Reserved Output Name
+#'
+#' The Shapley value output has a `none` column, and `explain_id` (for [explain()]) or `explain_idx` and `horizon`
+#' (for [explain_forecast()]) columns, so a feature or group with one of these names would clash with them.
+#'
+#' @param shap_names Character vector. The names of the Shapley values.
+#'
+#' @inheritParams setup
+#'
+#' @return `NULL`, invisibly. Gives an error if a name is reserved.
+#'
+#' @keywords internal
+check_reserved_shap_names <- function(shap_names, type) {
+  reserved_names <- if (type == "forecast") c("none", "explain_idx", "horizon") else c("none", "explain_id")
+  used_reserved_names <- intersect(shap_names, reserved_names)
+  if (length(used_reserved_names) > 0) {
+    cli::cli_abort(c(
+      "Features and groups must not be named {.or {.val {reserved_names}}}.",
+      "i" = paste(
+        "These names are used for other columns of the Shapley value output.",
+        "Please rename {.val {used_reserved_names}}."
+      )
+    ))
+  }
+  return(invisible(NULL))
+}
+
 #' This includes both extra parameters and other objects
 #' @keywords internal
 get_extra_parameters <- function(internal, type) {
@@ -654,6 +681,7 @@ get_extra_parameters <- function(internal, type) {
     internal$parameters$shap_names <- internal$parameters$feature_names
   }
   internal$parameters$n_shapley_values <- length(internal$parameters$shap_names)
+  check_reserved_shap_names(internal$parameters$shap_names, type)
 
 
   # Get the number of unique approaches

@@ -892,3 +892,18 @@ test_that("ar forecasts work without y lags", {
   pred_full_history <- sapply(145:146, function(i) predict(model, data_arima$Temp[seq_len(i)], n.ahead = 1)$pred[1])
   expect_equal(unname(explanation$pred_explain), pred_full_history)
 })
+
+test_that("explain_forecast() gives an error when a regressor or group has a reserved output name", {
+  for (reserved_name in c("none", "horizon", "explain_idx")) {
+    xreg <- data_arima[, "Wind"]
+    data.table::setnames(xreg, reserved_name)
+    expect_error(
+      explain_forecast(
+        testing = TRUE, model = model_arima_temp, y = data_arima[1:150, "Temp"], xreg = xreg,
+        train_idx = 2:148, explain_idx = 149:150, explain_y_lags = 2, explain_xreg_lags = 2, horizon = 3,
+        approach = "independence", phi0 = p0_ar, seed = 1
+      ),
+      "must not be named"
+    )
+  }
+})
