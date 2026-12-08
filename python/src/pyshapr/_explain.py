@@ -143,14 +143,16 @@ def explain(
       The `"vaeac"` and `"regression_surrogate"` approaches do not support iterative estimation and always use direct
       (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `False`,
       with a warning if `iterative = True`.
-      Restricted asymmetric explanations also always use direct estimation, warning if `iterative = True`.
+      Asymmetric explanations with two or more causal-ordering components also use direct estimation,
+      warning if `iterative = True`.
       If `True`, the Shapley values are estimated iteratively in an iterative manner.
     max_n_coalitions: int or None, optional
       The upper limit on the number of unique feature/group coalitions to use in the iterative procedure
       (if `iterative = True`). If `iterative = False` it represents the number of feature/group coalitions to use directly.
       `max_n_coalitions = None` corresponds to `max_n_coalitions=2^n_features`.
-      Restricted asymmetric explanations require all valid coalitions. `None` uses that count, smaller limits
-      raise an error, and larger limits are capped. This also applies to `iterative_args["max_n_coalitions"]`.
+      Asymmetric explanations with two or more causal-ordering components require all valid coalitions.
+      `None` uses that count, smaller limits raise an error, and larger limits are capped.
+      This also applies to `iterative_args["max_n_coalitions"]`.
     group: dict or None, optional
       If `None` regular feature wise Shapley values are computed.
       If provided, group wise Shapley values are computed. `group` then contains lists of unique feature names with the
@@ -190,8 +192,9 @@ def explain(
       supplied with a Python callable taking two arguments (the true response and the model prediction, in that
       order) and returning a single numeric loss. If omitted, logistic (cross-entropy) loss is used for binary
       responses (values in 0/1) and mean squared error loss otherwise.
-      For restricted asymmetric explanations, `"compute_sd"` is forced to `False` (warning if `True` is requested),
-      paired/semi-deterministic sampling is not supported, and reweighting and bootstrap counts have no effect.
+      For asymmetric explanations with two or more causal-ordering components, `"compute_sd"` is forced to `False`
+      (warning if `True` is requested), paired/semi-deterministic sampling is not supported, and reweighting
+      and bootstrap counts have no effect.
     iterative_args: dict or None, optional
       Specifies the arguments for the iterative procedure. Any argument accepted by shapr's
       `get_iterative_args_default()` may be passed as a dict key, i.e. `"initial_n_coalitions"`,

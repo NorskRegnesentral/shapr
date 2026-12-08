@@ -40,7 +40,7 @@ test_that("exact asymmetric weights agree with permissible permutations", {
   )
 })
 
-test_that("restricted asymmetric setup rejects insufficient limits before enumeration", {
+test_that("multi-component asymmetric setup rejects insufficient limits before enumeration", {
   make_internal <- function(limit = NULL, nested = list(), ordering = list(1, 2:3, 4)) {
     list(parameters = list(
       asymmetric = TRUE, causal_ordering = ordering, max_n_coalitions = limit,
@@ -66,7 +66,7 @@ test_that("restricted asymmetric setup rejects insufficient limits before enumer
   )
 })
 
-test_that("restricted asymmetric calls are exact including groups and SAGE", {
+test_that("multi-component asymmetric calls are exact including groups and SAGE", {
   x <- as.data.frame(matrix(sin(seq_len(600)^2), ncol = 6))
   y <- with(x, V1 + V2 * V3 + V4 * V5)
   model <- lm(y ~ . + V2:V3 + V4:V5, data = x)
@@ -134,7 +134,7 @@ test_that("restricted asymmetric calls are exact including groups and SAGE", {
   expect_equal(log_sage$shapley_values_est$V1, losses[1] - losses[2])
 })
 
-test_that("unrestricted asymmetric requests use the symmetric path", {
+test_that("single-component asymmetric requests use the symmetric path", {
   run <- function(asymmetric, ...) {
     explain(
       model_lm_numeric,

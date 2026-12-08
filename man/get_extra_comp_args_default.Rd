@@ -27,7 +27,8 @@ If \code{TRUE} paired versions of all sampled coalitions are also included in th
 That is, if there are 5 features and e.g. coalitions (1,3,5) are sampled, then also coalition (2,4) is used for
 computing the Shapley values. This is done to reduce the variance of the Shapley value estimates.
 \code{TRUE} is the default and is recommended for highest accuracy.
-For restricted asymmetric explanations, \code{FALSE} is the default and the only legal value.}
+For asymmetric explanations with two or more causal-ordering components, \code{FALSE} is the default
+and the only legal value.}
 
 \item{semi_deterministic_sampling}{Logical.
 If \code{FALSE} (default), then we sample from all coalitions.
@@ -36,7 +37,7 @@ coalitions that are expected to be sampled based on the number of coalitions are
 that we sample among fewer coalitions. This is done to reduce the variance of the Shapley value estimates,
 and corresponds to the PySHAP* strategy in the paper
 \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
-Not supported for restricted asymmetric explanations.}
+Not supported for asymmetric explanations with two or more causal-ordering components.}
 
 \item{kernelSHAP_reweighting}{String.
 How to reweight the sampling frequency weights in the kernelSHAP solution after sampling.
@@ -50,17 +51,19 @@ probabilities.
 probability that they are sampled at least once.
 \code{'on_all_cond'} is preferred as it performs the best in simulation studies, see
 \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
-Has no effect on restricted asymmetric explanations, which use exact marginal-contribution weights.}
+Has no effect on asymmetric explanations with two or more causal-ordering components,
+which use exact marginal-contribution weights.}
 
 \item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
 whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
-For restricted asymmetric explanations it is always \code{FALSE}, with a warning if \code{TRUE} is requested.
+For asymmetric explanations with two or more causal-ordering components it is always \code{FALSE},
+with a warning if \code{TRUE} is requested.
 The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
 coalition values.}
 
 \item{n_boot_samps}{Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 coalitions used to estimate the standard deviations of the Shapley value estimates.
-Not used for restricted asymmetric explanations.}
+Not used for asymmetric explanations with two or more causal-ordering components.}
 
 \item{vS_batching_method}{String. The method used to perform batch computing of vS.
 \code{"future"} (default), utilizes \link[future.apply:future_apply]{future.apply::future_apply} (via the \link[future:future]{future::future} package),

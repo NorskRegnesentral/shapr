@@ -42,7 +42,8 @@
 #' The quantity refers to the number of unique feature coalitions if `group = NULL`,
 #' and group coalitions if `group != NULL`.
 #' `max_n_coalitions = NULL` corresponds to `2^n_features`.
-#' For restricted asymmetric explanations in [explain()], all `1 + sum(2^lengths(causal_ordering) - 1)` valid coalitions
+#' For asymmetric explanations with two or more causal-ordering components in [explain()],
+#' all `1 + sum(2^lengths(causal_ordering) - 1)` valid coalitions
 #' are required: `NULL` uses this count, smaller limits error, and larger limits are capped at this count.
 #' The same requirement applies to `iterative_args$max_n_coalitions` if supplied.
 #' With paired sampling (`extra_computation_args$paired_shap_sampling = TRUE`, the default), coalitions are sampled
@@ -113,7 +114,8 @@
 #' The `"vaeac"` and `"regression_surrogate"` approaches do not support iterative estimation and always use direct
 #' (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `FALSE`,
 #' with a warning if `iterative = TRUE`.
-#' Restricted asymmetric explanations in [explain()] also use direct estimation, warning if `iterative = TRUE`.
+#' Asymmetric explanations with two or more causal-ordering components in [explain()] also use direct estimation,
+#' warning if `iterative = TRUE`.
 #' If `TRUE`, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 #' First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 #' A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
@@ -136,7 +138,8 @@
 #' This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
 #' want to continue the iterative estimation. See the
 #' \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
-#' Continuing a restricted asymmetric explanation is not supported; recompute with `prev_shapr_object = NULL`.
+#' Continuing an asymmetric explanation with two or more causal-ordering components is not supported;
+#' recompute with `prev_shapr_object = NULL`.
 #' For supported continuation, saved computation and sample-storage settings are retained.
 #' The saving destination is taken from the current call's `output_args$saving_path`, or a new temporary file.
 #'

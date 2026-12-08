@@ -52,7 +52,8 @@ Shapley value framework works for all the Monte Carlo and regression-based appro
 Our generalization is of uttermost importance, as many real-world data sets
 are far from the Gaussian distribution, and, compared to `CauSHAPley`, our implementation
 can utilize batch computation and parallelization for both feature-wise and group-wise Shapley values.
-Iterative computation is available for symmetric, but not restricted asymmetric, explanations.
+Iterative computation is available for symmetric explanations, but not asymmetric explanations with multiple
+causal-ordering components.
 
 The main differences between the marginal, conditional, and causal Shapley value
 frameworks are that they sample/generate the Monte Carlo samples from the
@@ -106,7 +107,8 @@ Explicit `iterative = TRUE` or `extra_computation_args = list(compute_sd = TRUE)
 The returned coalition-sampling standard deviations are zero, but the estimated coalition values may still have Monte Carlo or other estimation error.
 The cost remains exponential in the component sizes, so large components can be expensive.
 With a single component, the ordering is unrestricted and `shapr` uses its ordinary symmetric procedure, retaining `confounding` and the sampling and uncertainty options.
-Previously saved restricted asymmetric explanations must be recomputed rather than continued using `prev_shapr_object`.
+Previously saved asymmetric explanations with multiple causal-ordering components must be recomputed rather than
+continued using `prev_shapr_object`.
 
 Finally, we remark that asymmetric conditional Shapley values are
 equivalent to asymmetric causal Shapley values (see below) when we only
@@ -1078,8 +1080,8 @@ plot_SV_several_approaches(explanations,
 
 We can use `max_n_coalitions` to specify/reduce the number of coalitions
 to use when computing symmetric marginal, conditional, and causal Shapley values.
-Restricted asymmetric explanations already have fewer valid coalitions due to the causal ordering,
-but all of those coalitions must be used.
+Asymmetric explanations with multiple causal-ordering components already use only coalitions that respect the
+causal ordering, and all of those valid coalitions must be used.
 
 In the example below, we demonstrate the sampling of coalitions for the
 symmetric causal Shapley values, using 64 instead of 128 coalitions.

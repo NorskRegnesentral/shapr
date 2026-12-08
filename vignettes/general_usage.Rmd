@@ -1312,7 +1312,8 @@ The process is repeated until the variances are below the threshold.
 Specifics related to the iterative process and convergence criterion are set through `iterative_args` argument.
 The `vaeac` and `regression_surrogate` approaches do not support iterative estimation and always use direct
 (non-iterative) estimation.
-Restricted asymmetric explanations also always use direct estimation with all valid coalitions; see the
+Asymmetric explanations with multiple causal-ordering components also use direct estimation with all valid
+coalitions; see the
 [asymmetric and causal Shapley values](asymmetric_causal.html) vignette.
 
 The convergence criterion we use is adopted from @covert2021improving, and slightly modified to work for multiple

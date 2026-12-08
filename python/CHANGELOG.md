@@ -23,8 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   warning if `iterative = True`. No functional change. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 
 ### Fixed
-- With the updated R backend, restricted asymmetric Shapley and SAGE values use exact marginal-contribution
-  weights and require all valid coalitions. Insufficient budgets error, iteration is disabled (warning if
+- With the updated R backend, asymmetric Shapley and SAGE values with multiple causal-ordering components use
+  exact marginal-contribution weights and require all valid coalitions. Insufficient budgets error, iteration is disabled (warning if
   requested), and coalition-sampling SDs are zero, not an estimate of coalition-value uncertainty.
   One-component orderings retain symmetric sampling and uncertainty options. ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
 - The timing output now includes the `test_prediction` and `setup_approach` steps, as in R. The test prediction

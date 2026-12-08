@@ -76,7 +76,7 @@
       -- Starting `shapr::explain()` -------------------------------------------------
     Condition
       Warning:
-      Restricted asymmetric explanations use all valid coalitions. Setting `iterative = FALSE`.
+      Asymmetric explanations with two or more causal-ordering components use all valid coalitions. Setting `iterative = FALSE`.
     Message
       
       -- Explanation overview --
@@ -779,7 +779,7 @@
       -- Starting `shapr::explain()` -------------------------------------------------
     Condition
       Warning:
-      Restricted asymmetric explanations use all valid coalitions. Setting `iterative = FALSE`.
+      Asymmetric explanations with two or more causal-ordering components use all valid coalitions. Setting `iterative = FALSE`.
     Message
       
       -- Explanation overview --

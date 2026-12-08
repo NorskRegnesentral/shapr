@@ -50,7 +50,8 @@ probabilities.
 probability that they are sampled at least once.
 \code{'on_all_cond'} is preferred as it performs the best in simulation studies, see
 \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
-Has no effect on restricted asymmetric explanations, which use exact marginal-contribution weights.}
+Has no effect on asymmetric explanations with two or more causal-ordering components,
+which use exact marginal-contribution weights.}
 
 \item{semi_deterministic_sampling}{Logical.
 If \code{FALSE} (default), then we sample from all coalitions.
@@ -59,7 +60,7 @@ coalitions that are expected to be sampled based on the number of coalitions are
 that we sample among fewer coalitions. This is done to reduce the variance of the Shapley value estimates,
 and corresponds to the PySHAP* strategy in the paper
 \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
-Not supported for restricted asymmetric explanations.}
+Not supported for asymmetric explanations with two or more causal-ordering components.}
 
 \item{dt_coal_samp_info}{data.table. The data.table contains information about which coalitions should be
 deterministically included and which can be sampled, in addition to the sampling probabilities of each available

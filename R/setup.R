@@ -95,7 +95,7 @@ setup <- function(x_train,
     if (isTRUE(prev_internal$parameters$asymmetric) &&
       length(prev_internal$parameters$causal_ordering) > 1) {
       cli::cli_abort(c(
-        "Continuing a restricted asymmetric explanation is not supported.",
+        "Continuing an asymmetric explanation with two or more causal-ordering components is not supported.",
         "i" = "Recompute with `prev_shapr_object = NULL` to use the exact asymmetric weights."
       ))
     }
@@ -950,7 +950,7 @@ check_and_set_asymmetric <- function(internal) {
   for (name in names(limits)) {
     if (!is.null(limits[[name]]) && limits[[name]] < n_valid) {
       cli::cli_abort(c(
-        "Restricted asymmetric explanations require all {n_valid} valid coalitions.",
+        "Asymmetric explanations with two or more causal-ordering components require all {n_valid} valid coalitions.",
         "i" = "Increase `{name}` to at least {n_valid}; coalition subsampling is not supported."
       ))
     }
@@ -961,7 +961,10 @@ check_and_set_asymmetric <- function(internal) {
   if (n_valid > 5000 || (isTRUE(causal_sampling) && n_valid > 1000)) {
     cli::cli_warn(c(
       "The asymmetric explanation requires all {n_valid} valid coalitions and may be expensive.",
-      "i" = "Coalition subsampling and iterative estimation are not supported for restricted asymmetric explanations."
+      "i" = paste(
+        "Coalition subsampling and iterative estimation are not supported for asymmetric explanations",
+        "with two or more causal-ordering components."
+      )
     ))
   }
 
@@ -1349,7 +1352,8 @@ check_and_set_sampling_info <- function(internal) {
 #' That is, if there are 5 features and e.g. coalitions (1,3,5) are sampled, then also coalition (2,4) is used for
 #' computing the Shapley values. This is done to reduce the variance of the Shapley value estimates.
 #' `TRUE` is the default and is recommended for highest accuracy.
-#' For restricted asymmetric explanations, `FALSE` is the default and the only legal value.
+#' For asymmetric explanations with two or more causal-ordering components, `FALSE` is the default
+#' and the only legal value.
 #' @param semi_deterministic_sampling Logical.
 #' If `FALSE` (default), then we sample from all coalitions.
 #' If `TRUE`, the sampling of coalitions is semi-deterministic, i.e. the sampling is done in a way that ensures that
@@ -1357,7 +1361,7 @@ check_and_set_sampling_info <- function(internal) {
 #' that we sample among fewer coalitions. This is done to reduce the variance of the Shapley value estimates,
 #' and corresponds to the PySHAP* strategy in the paper
 #' \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
-#' Not supported for restricted asymmetric explanations.
+#' Not supported for asymmetric explanations with two or more causal-ordering components.
 #' @param kernelSHAP_reweighting String.
 #' How to reweight the sampling frequency weights in the kernelSHAP solution after sampling.
 #' The aim of this is to reduce the randomness and thereby the variance of the Shapley value estimates.
@@ -1370,15 +1374,17 @@ check_and_set_sampling_info <- function(internal) {
 #' probability that they are sampled at least once.
 #' `'on_all_cond'` is preferred as it performs the best in simulation studies, see
 #' \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
-#' Has no effect on restricted asymmetric explanations, which use exact marginal-contribution weights.
+#' Has no effect on asymmetric explanations with two or more causal-ordering components,
+#' which use exact marginal-contribution weights.
 #' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
 #' whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
-#' For restricted asymmetric explanations it is always `FALSE`, with a warning if `TRUE` is requested.
+#' For asymmetric explanations with two or more causal-ordering components it is always `FALSE`,
+#' with a warning if `TRUE` is requested.
 #' The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
 #' coalition values.
 #' @param n_boot_samps Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 #' coalitions used to estimate the standard deviations of the Shapley value estimates.
-#' Not used for restricted asymmetric explanations.
+#' Not used for asymmetric explanations with two or more causal-ordering components.
 #' @param vS_batching_method String. The method used to perform batch computing of vS.
 #' `"future"` (default), utilizes [future.apply::future_apply] (via the [future::future] package),
 #' enabling parallelized computation and progress updates via [progressr::progressr].
@@ -1526,7 +1532,10 @@ check_and_set_iterative <- function(internal) {
   if (isTRUE(asymmetric)) {
     if (isTRUE(iterative)) {
       cli::cli_warn(
-        "Restricted asymmetric explanations use all valid coalitions. Setting `iterative = FALSE`."
+        paste(
+          "Asymmetric explanations with two or more causal-ordering components use all valid coalitions.",
+          "Setting `iterative = FALSE`."
+        )
       )
     }
     internal$parameters$iterative <- FALSE
