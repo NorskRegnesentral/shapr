@@ -1597,9 +1597,7 @@ check_computability <- function(internal) {
   exact <- internal$parameters$exact
   approach <- internal$parameters$approach
   vS_batching_method <- internal$parameters$extra_computation_args$vS_batching_method
-  causal_sampling <- internal$parameters$causal_sampling # NULL if regular/symmetric Shapley values
   asymmetric <- internal$parameters$asymmetric # NULL if regular/symmetric Shapley values
-  max_n_coalitions_causal <- internal$parameters$max_n_coalitions_causal # NULL if regular/symmetric Shapley values
 
   # Force user to use a natural number for n_coalitions if m > 13
   if (isTRUE(exact) && !asymmetric) {
@@ -1619,14 +1617,6 @@ check_computability <- function(internal) {
       msg2 <- "Consider reducing max_n_coalitions and enabling iterative estimation with iterative = TRUE."
       cli::cli_warn(c("!" = msg1, " " = msg2), immediate. = TRUE)
     }
-    if (isTRUE(causal_sampling) && !is.null(max_n_coalitions_causal) && max_n_coalitions_causal > 1000) {
-      msg1 <- paste0(
-        "Due to computation time, we recommend not computing causal Shapley values exactly ",
-        "with all valid causal coalitions when there are more than 1000 due to the long causal sampling time."
-      )
-      msg2 <- "Consider reducing max_n_coalitions and enabling iterative estimation with iterative = TRUE."
-      cli::cli_warn(c("!" = msg1, " " = msg2), immediate. = TRUE)
-    }
   } else if (!asymmetric) {
     if (isFALSE(is_groupwise) && n_features > 30) {
       msg <- paste0(
@@ -1639,13 +1629,6 @@ check_computability <- function(internal) {
       msg <- paste0(
         "Due to computation time, we strongly recommend enabling iterative estimation with iterative = TRUE ",
         "when n_groups > 30."
-      )
-      cli::cli_warn(c("!" = msg), immediate. = TRUE)
-    }
-    if (isTRUE(causal_sampling) && !is.null(max_n_coalitions_causal) && max_n_coalitions_causal > 1000) {
-      msg <- paste0(
-        "Due to computation time, we strongly recommend enabling iterative estimation with iterative = TRUE ",
-        "when the number of valid causal coalitions are more than 1000 due to the long causal sampling time."
       )
       cli::cli_warn(c("!" = msg), immediate. = TRUE)
     }
