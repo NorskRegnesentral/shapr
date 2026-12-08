@@ -152,9 +152,7 @@ This is useful if the computation is interrupted or you want higher accuracy tha
 want to continue the iterative estimation. See the
 \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
 Continuing an asymmetric explanation with two or more causal-ordering components is not supported;
-recompute with \code{prev_shapr_object = NULL}.
-For supported continuation, saved computation and sample-storage settings are retained.
-The saving destination is taken from the current call's \code{output_args$saving_path}, or a new temporary file.}
+recompute with \code{prev_shapr_object = NULL}.}
 
 \item{asymmetric}{Logical.
 Not applicable for (regular) non-causal explanations.

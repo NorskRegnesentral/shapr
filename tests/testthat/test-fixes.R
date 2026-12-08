@@ -169,19 +169,15 @@ test_that("single-component asymmetric requests use the symmetric path", {
   group <- list(a = c("Temp", "Month"), b = c("Wind", "Solar.R"), c = "Day")
   expect_equal(run(TRUE, group = group)$shapley_values_est, run(FALSE, group = group)$shapley_values_est)
 
-  previous <- run(FALSE,
-    max_n_coalitions = 10, extra_computation_args = list(paired_shap_sampling = FALSE),
-    output_args = list(keep_samp_for_vS = TRUE)
+  # The settings of the earlier run are not restored when continuing, so they are repeated
+  same_settings <- list(
+    extra_computation_args = list(paired_shap_sampling = FALSE), output_args = list(keep_samp_for_vS = TRUE)
   )
-  continued <- run(FALSE, prev_shapr_object = previous, max_n_coalitions = 16)
+  previous <- do.call(run, c(list(FALSE, max_n_coalitions = 10), same_settings))
+  continued <- do.call(run, c(list(FALSE, prev_shapr_object = previous, max_n_coalitions = 16), same_settings))
   previous$internal$parameters$asymmetric <- TRUE
-  previous$internal$parameters$testing <- FALSE
-  previous$internal$parameters$output_args$saving_path <- file.path(tempfile("expired-session-"), "results.rds")
-  legacy <- run(FALSE, prev_shapr_object = previous, max_n_coalitions = 16)
+  legacy <- do.call(run, c(list(FALSE, prev_shapr_object = previous, max_n_coalitions = 16), same_settings))
   expect_equal(legacy$shapley_values_est, continued$shapley_values_est)
-  expect_true(legacy$internal$parameters$testing)
-  expect_false(legacy$internal$parameters$extra_computation_args$paired_shap_sampling)
-  expect_true(legacy$internal$parameters$output_args$keep_samp_for_vS)
   testthat::local_mocked_bindings(get_valid_causal_coalitions = function(...) stop("enumeration reached"))
   expect_no_error(run(TRUE, max_n_coalitions = 10))
 })

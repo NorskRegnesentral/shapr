@@ -140,8 +140,6 @@
 #' \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
 #' Continuing an asymmetric explanation with two or more causal-ordering components is not supported;
 #' recompute with `prev_shapr_object = NULL`.
-#' For supported continuation, saved computation and sample-storage settings are retained.
-#' The saving destination is taken from the current call's `output_args$saving_path`, or a new temporary file.
 #'
 #' @param asymmetric Logical.
 #' Not applicable for (regular) non-causal explanations.

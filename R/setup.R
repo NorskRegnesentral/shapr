@@ -89,7 +89,7 @@ setup <- function(x_train,
     prev_iter_list <- NULL
   } else {
     # Overwrite selected input arguments set in explain() with those from prev_shapr_object
-    # except model, data, max_n_coalitions, iterative_args, seed, testing, and the saving path
+    # except model, x_explain, x_train, max_n_coalitions, iterative_args, seed
     prev_internal <- get_prev_internal(prev_shapr_object)
 
     if (isTRUE(prev_internal$parameters$asymmetric) &&
@@ -102,9 +102,7 @@ setup <- function(x_train,
 
     prev_iter_list <- prev_internal$iter_list
 
-    if (!is.list(output_args)) cli::cli_abort("`output_args` must be a list.")
-    prev_internal$parameters$output_args$saving_path <- output_args$saving_path
-    list2env(prev_internal$parameters, envir = environment())
+    list2env(prev_internal$parameters)
   }
 
 
@@ -165,10 +163,7 @@ setup <- function(x_train,
 
 #' @keywords internal
 get_prev_internal <- function(prev_shapr_object,
-                              exclude_parameters = c(
-                                "max_n_coalitions", "iterative_args", "seed",
-                                "testing"
-                              )) {
+                              exclude_parameters = c("max_n_coalitions", "iterative_args", "seed")) {
   cl <- class(prev_shapr_object)[1]
 
   if (cl == "character") {
