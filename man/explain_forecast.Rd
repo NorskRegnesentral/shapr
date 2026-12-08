@@ -87,6 +87,10 @@ If \code{iterative = FALSE}, it represents the number of feature/group coalition
 The quantity refers to the number of unique feature coalitions if \code{group = NULL},
 and group coalitions if \code{group != NULL}.
 \code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.
+For asymmetric explanations with two or more causal-ordering components in \code{\link[=explain]{explain()}},
+all \code{1 + sum(2^lengths(causal_ordering) - 1)} valid coalitions
+are required: \code{NULL} uses this count, smaller limits error, and larger limits are capped at this count.
+The same requirement applies to \code{iterative_args$max_n_coalitions} if supplied.
 With paired sampling (\code{extra_computation_args$paired_shap_sampling = TRUE}, the default), coalitions are sampled
 in pairs, so an odd \code{max_n_coalitions} is rounded down to an even number
 (or up to all \code{2^n_features} coalitions if only one is missing).}
@@ -96,6 +100,8 @@ If \code{NULL} (default), set to \code{TRUE} if there are more than 5 features/g
 The \code{"vaeac"} and \code{"regression_surrogate"} approaches do not support iterative estimation and always use direct
 (non-iterative) estimation: if \code{approach} contains either of them, \code{iterative} is set to \code{FALSE},
 with a warning if \code{iterative = TRUE}.
+Asymmetric explanations with two or more causal-ordering components in \code{\link[=explain]{explain()}} also use direct estimation,
+warning if \code{iterative = TRUE}.
 If \code{TRUE}, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.

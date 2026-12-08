@@ -51,8 +51,9 @@ and `independence` (not recommended)), while the extension of the asymmetric
 Shapley value framework works for all the Monte Carlo and regression-based approaches.
 Our generalization is of uttermost importance, as many real-world data sets
 are far from the Gaussian distribution, and, compared to `CauSHAPley`, our implementation
-can utilize all of `shapr`'s new features, such as batch computation, parallelization and
-iterative computation for both feature-wise and group-wise Shapley values.
+can utilize batch computation and parallelization for both feature-wise and group-wise Shapley values.
+Iterative computation is available for symmetric explanations, but not asymmetric explanations with multiple
+causal-ordering components.
 
 The main differences between the marginal, conditional, and causal Shapley value
 frameworks are that they sample/generate the Monte Carlo samples from the
@@ -90,9 +91,24 @@ is the number of features ($|\tau_i|$) in the largest component of the causal or
 
 Furthermore, asymmetric Shapley values support groups of features, but
 then the causal ordering must be given on the group level instead of on the
-feature level. The asymmetric Shapley value framework also supports
-sampling of coalitions where the sampling is done from the
-set of coalitions that respect the causal ordering.
+feature level.
+For ordered components $C_k$, let $E_k$ contain all earlier components and let $m_k = |C_k|$.
+For $i \in C_k$, the implementation uses
+$$
+\phi_i = \sum_{T \subseteq C_k \setminus \{i\}}
+\frac{v(E_k \cup T \cup \{i\}) - v(E_k \cup T)}
+{m_k {m_k-1 \choose |T|}}.
+$$
+This averages marginal contributions over all permissible orders without enumerating those orders.
+It requires all $1 + \sum_k (2^{m_k} - 1)$ valid coalitions.
+With two or more components, `shapr` therefore uses direct, non-iterative computation and does not support coalition subsampling.
+A smaller `max_n_coalitions` (including a limit in `iterative_args`) gives an error; a larger limit is capped at the valid count.
+Explicit `iterative = TRUE` or `extra_computation_args = list(compute_sd = TRUE)` requests give a warning and are disabled.
+The returned coalition-sampling standard deviations are zero, but the estimated coalition values may still have Monte Carlo or other estimation error.
+The cost remains exponential in the component sizes, so large components can be expensive.
+With a single component, the ordering is unrestricted and `shapr` uses its ordinary symmetric procedure, retaining `confounding` and the sampling and uncertainty options.
+Previously saved asymmetric explanations with multiple causal-ordering components must be recomputed rather than
+continued using `prev_shapr_object`.
 
 Finally, we remark that asymmetric conditional Shapley values are
 equivalent to asymmetric causal Shapley values (see below) when we only
@@ -504,20 +520,6 @@ explanation_asym_con[["gaussian"]] <- explain(
   asymmetric = TRUE,
   causal_ordering = causal_ordering,
   confounding = NULL # Default value
-)
-
-explanation_asym_con[["gaussian_non_iterative"]] <- explain(
-  model = model,
-  x_train = x_train,
-  x_explain = x_explain,
-  phi0 = phi0,
-  seed = 1,
-  n_MC_samples = 1000,
-  approach = "gaussian",
-  asymmetric = TRUE,
-  causal_ordering = causal_ordering,
-  confounding = NULL, # Default value
-  iterative = FALSE
 )
 
 explanation_asym_con[["ctree"]] <- explain(
@@ -1077,15 +1079,13 @@ plot_SV_several_approaches(explanations,
 ## Sampling of coalitions
 
 We can use `max_n_coalitions` to specify/reduce the number of coalitions
-to use when computing the Shapley value explanation framework. This applies
-to marginal, conditional, and causal Shapley values, both the symmetric and
-asymmetric versions. However, recall that the asymmetric versions already
-have fewer valid coalitions due to the causal ordering.
+to use when computing symmetric marginal, conditional, and causal Shapley values.
+Asymmetric explanations with multiple causal-ordering components already use only coalitions that respect the
+causal ordering, and all of those valid coalitions must be used.
 
 In the example below, we demonstrate the sampling of coalitions for the
-asymmetric and symmetric causal Shapley value explanation frameworks.
-We half the number of coalitions for both versions
-and see that the elapsed times are approximately halved, too.
+symmetric causal Shapley values, using 64 instead of 128 coalitions.
+The asymmetric causal explanation is included for comparison and uses all 20 valid coalitions.
 ```{r n_coalitions, cache = TRUE}
 explanation_n_coal <- list()
 
@@ -1102,34 +1102,18 @@ explanation_n_coal[["sym_cau_gaussian_64"]] <- explain(
   max_n_coalitions = 64 # Instead of 128
 )
 
-explanation_n_coal[["asym_cau_gaussian_10"]] <- explain(
-  model = model,
-  x_train = x_train,
-  x_explain = x_explain,
-  approach = "gaussian",
-  phi0 = phi0,
-  seed = 1,
-  asymmetric = TRUE,
-  causal_ordering = list(1, 2:3, 4:7),
-  confounding = c(FALSE, TRUE, FALSE),
-  verbose = c("basic", "convergence", "shapley"),
-  max_n_coalitions = 10, # Instead of 20
-  iterative = FALSE # Due to small number of coalitions
-)
-
 # Look at the times
 explanation_n_coal[["sym_cau_gaussian_all_128"]] <- explanation_sym_cau$gaussian
 explanation_n_coal[["asym_cau_gaussian_all_20"]] <- explanation_asym_cau$gaussian
-explanation_n_coal <- explanation_n_coal[c(1, 3, 2, 4)]
 print_time(explanation_n_coal)
 ```
 
 We can then plot the beeswarm plots and the Shapley values for the six selected explicands.
-We see that there are only minuscule differences between the Shapley values we obtain when we use
-all the coalitions and those we obtain when we use half of the valid coalitions.
+For the symmetric explanations, these compare all coalitions with a sampled subset.
+The asymmetric explanation uses a different attribution rule and is not a sampled approximation to the symmetric explanation.
 
 ```{r n_coalitions_plot_beeswarm, cache = TRUE, fig.height = 12, cache = TRUE}
-plot_beeswarms(explanation_n_coal, title = "Shapley values (gaussian) exact vs. approximation")
+plot_beeswarms(explanation_n_coal, title = "Symmetric sampling vs. asymmetric attribution")
 ```
 
 ```{r n_coalitions_plot_SV, cache = TRUE, fig.height = 8, cache = TRUE}

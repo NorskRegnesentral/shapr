@@ -42,6 +42,10 @@
 #' The quantity refers to the number of unique feature coalitions if `group = NULL`,
 #' and group coalitions if `group != NULL`.
 #' `max_n_coalitions = NULL` corresponds to `2^n_features`.
+#' For asymmetric explanations with two or more causal-ordering components in [explain()],
+#' all `1 + sum(2^lengths(causal_ordering) - 1)` valid coalitions
+#' are required: `NULL` uses this count, smaller limits error, and larger limits are capped at this count.
+#' The same requirement applies to `iterative_args$max_n_coalitions` if supplied.
 #' With paired sampling (`extra_computation_args$paired_shap_sampling = TRUE`, the default), coalitions are sampled
 #' in pairs, so an odd `max_n_coalitions` is rounded down to an even number
 #' (or up to all `2^n_features` coalitions if only one is missing).
@@ -110,6 +114,8 @@
 #' The `"vaeac"` and `"regression_surrogate"` approaches do not support iterative estimation and always use direct
 #' (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `FALSE`,
 #' with a warning if `iterative = TRUE`.
+#' Asymmetric explanations with two or more causal-ordering components in [explain()] also use direct estimation,
+#' warning if `iterative = TRUE`.
 #' If `TRUE`, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 #' First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 #' A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
@@ -132,6 +138,8 @@
 #' This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
 #' want to continue the iterative estimation. See the
 #' \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
+#' `prev_shapr_object` cannot be used for asymmetric explanations with two or more causal-ordering components,
+#' as they always use all valid coalitions; recompute with `prev_shapr_object = NULL`.
 #'
 #' @param asymmetric Logical.
 #' Not applicable for (regular) non-causal explanations.
@@ -145,6 +153,15 @@
 #' Shapley values as specified in
 #' \href{https://proceedings.neurips.cc/paper/2020/file/32e54441e6382a7fbacbbbaf3c450059-Paper.pdf}{
 #' Heskes et al. (2020)}.
+#' With two or more components, all valid coalitions are required and their marginal contributions are aggregated
+#' exactly within each component, with all earlier components present.
+#' Coalition subsampling and iterative estimation are not supported.
+#' Coalition-sampling standard deviations are returned as zero; this does not quantify uncertainty in the
+#' estimated coalition values (e.g., Monte Carlo integration error).
+#' With one component (including `causal_ordering = NULL`), the ordering is unrestricted and the symmetric
+#' procedure is used, including its sampling and uncertainty options.
+#' In that case the effective `asymmetric` flag in the returned parameters is `FALSE`;
+#' `causal_ordering` and `confounding` are retained.
 #'
 #' @param causal_ordering List.
 #' Not applicable for (regular) non-causal or asymmetric explanations.
