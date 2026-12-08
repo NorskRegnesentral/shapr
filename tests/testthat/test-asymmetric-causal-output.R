@@ -74,7 +74,7 @@ test_that("output_asym_cond_reg_iterative", {
       asymmetric = TRUE,
       causal_ordering = list(1:2, 3, 4:5),
       confounding = NULL,
-      iterative = TRUE
+      iterative = TRUE # Kept to test that it is set to FALSE with a warning for asymmetric Shapley values
     ),
     "output_asym_cond_reg_iterative"
   )
@@ -484,7 +484,7 @@ test_that("output_mixed_asym_cond_reg", {
       asymmetric = TRUE,
       causal_ordering = list(1:2, 3, 4:5),
       confounding = NULL,
-      iterative = TRUE
+      iterative = TRUE # Kept to test that it is set to FALSE with a warning for asymmetric Shapley values
     ),
     "output_mixed_asym_cond_reg"
   )
