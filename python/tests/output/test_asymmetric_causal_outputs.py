@@ -15,6 +15,7 @@ from pyshapr import explain
 def test_asymmetric_exact_policy(
     california_housing_data, trained_rf_regressor, causal_ordering_config
 ):
+    """Asymmetric explanations with several components require and use all valid coalitions, with zero SDs."""
     x_train, x_explain, y_train, _ = california_housing_data
     kwargs = {
         "model": trained_rf_regressor,
@@ -41,6 +42,7 @@ def test_asymmetric_exact_policy(
 def test_unrestricted_asymmetric_matches_symmetric(
     california_housing_data, trained_rf_regressor, extract_shapley_outputs
 ):
+    """Asymmetric explanations with a single component (no causal ordering) equal symmetric ones."""
     x_train, x_explain, y_train, _ = california_housing_data
     kwargs = {
         "model": trained_rf_regressor,
