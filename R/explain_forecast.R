@@ -23,6 +23,8 @@
 #' including the observations to be explained.
 #' As exogenous variables are used contemporaneously when producing a forecast,
 #' this item should contain nrow(y) + horizon rows.
+#' The column names of `y` and `xreg` must be distinct, and none may be another column name followed by `.` and a
+#' number (e.g. `Wind` and `Wind.1`), as shapr names the lags and forecasts internally from the column names.
 #'
 #' @param train_idx Numeric vector.
 #' The row indices in data and reg denoting points in time to use when estimating the conditional expectations in
@@ -264,8 +266,7 @@ explain_forecast <- function(model,
 #' - A numeric, n_endo denoting how many columns are endogenous in x_train and x_explain.
 #' - A list, group with groupings of each variable to explain per variable and not per variable and lag.
 #' @keywords internal
-get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, explain_xreg_lags, horizon,
-                              group_lags = TRUE) {
+get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, explain_xreg_lags, horizon) {
   # Check data object type
   stop_message <- NULL
   if (!is.vector(y) &&
@@ -316,35 +317,14 @@ get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, e
         )
       )
     }
-    # The lags of y and xreg are named and grouped by their column names, so they must differ for the y columns
-    # with lags. An xreg column without lags only clashes when the lags are grouped.
-    xreg_grouped <- explain_xreg_lags > 0 | isTRUE(group_lags)
-    shared_names <- intersect(colnames(xreg)[xreg_grouped], colnames(y)[explain_y_lags > 0])
-    if (length(shared_names) > 0) {
-      cli::cli_abort(c(
-        "The column names of {.arg xreg} must differ from those of {.arg y}.",
-        "i" = "Both have the column{?s} {.val {shared_names}}."
-      ))
-    }
-    # With grouped lags, each xreg column gets one group per horizon, named <column>.<horizon>,
-    # which must not replace the group of a y column with lags
-    horizon_group_names <- paste0(rep(colnames(xreg), each = horizon), ".", seq_len(horizon))
-    shared_group_names <- intersect(horizon_group_names, colnames(y)[explain_y_lags > 0])
-    if (isTRUE(group_lags) && length(shared_group_names) > 0) {
-      cli::cli_abort(c(
-        paste(
-          "With {.code group_lags = TRUE}, the column names of {.arg y} must not be",
-          "an {.arg xreg} column name followed by a horizon."
-        ),
-        "i" = "{.arg y} has the column{?s} {.val {shared_group_names}}."
-      ))
-    }
     if (nrow(xreg) < max(c(train_idx, explain_idx)) + horizon) {
       cli::cli_abort("`xreg` must have at least as many observations as the data + the forecast horizon.")
     }
   } else {
     xreg <- matrix(NA, max(nrow(y), max(c(train_idx, explain_idx)) + horizon), 0)
   }
+
+  check_forecast_column_names(c(colnames(y), colnames(xreg)))
 
   max_lag <- max(c(explain_y_lags, explain_xreg_lags))
 
@@ -433,11 +413,7 @@ lag_data <- function(x, lags) {
 reg_forecast_setup <- function(x, horizon, group) {
   fcast <- matrix(NA, nrow(x) - horizon + 1, 0)
   names <- character()
-  # The lag groups are read from the original list, as a regressor may be named like a new group
-  # (e.g. the group Wind.1 for the first horizon of Wind, and a regressor Wind.1)
-  lag_group <- group
-  group <- group[!(names(group) %in% colnames(x))]
-  horizon_group <- lapply(seq_len(horizon), function(i) names(group))
+  horizon_group <- lapply(seq_len(horizon), function(i) names(group)[!(names(group) %in% colnames(x))])
   for (i in seq_len(ncol(x))) {
     names_i <- paste0(colnames(x)[i], ".F", seq_len(horizon))
     names <- c(names, names_i)
@@ -447,12 +423,50 @@ reg_forecast_setup <- function(x, horizon, group) {
 
     # Append group names if the exogenous regressor also has lagged values.
     for (h in seq_len(horizon)) {
-      group[[paste0(colnames(x)[i], ".", h)]] <- c(lag_group[[colnames(x)[i]]], names_i[seq_len(h)])
+      group[[paste0(colnames(x)[i], ".", h)]] <- c(group[[colnames(x)[i]]], names_i[seq_len(h)])
       horizon_group[[h]] <- c(horizon_group[[h]], paste0(colnames(x)[i], ".", h))
     }
+    group[[colnames(x)[i]]] <- NULL
   }
   colnames(fcast) <- names
   return(list(fcast = fcast, group = group, horizon_group = horizon_group))
+}
+
+#' Check the Column Names of y and xreg in a Forecast
+#'
+#' The lags, forecasts and groups are named `<column>.<lag>`, `<column>.F<horizon>` and `<column>.<horizon>`.
+#' So the column names must be distinct, and no name may be another column name followed by `.` and a number
+#' (e.g. `Wind` and `Wind.1`), or the internal names are not unique.
+#'
+#' @param column_names Character vector. The column names of `y` and `xreg`.
+#'
+#' @return `NULL`, invisibly. Gives an error if the names may clash.
+#'
+#' @keywords internal
+check_forecast_column_names <- function(column_names) {
+  is_derived_name <- function(name, other) {
+    startsWith(name, paste0(other, ".")) && grepl("^F?[0-9]+$", substring(name, nchar(other) + 2))
+  }
+  clashing_names <- column_names[duplicated(column_names)]
+  for (name in column_names) {
+    for (other in setdiff(column_names, name)) {
+      if (is_derived_name(name, other)) clashing_names <- c(clashing_names, name)
+    }
+  }
+  clashing_names <- unique(clashing_names)
+  if (length(clashing_names) > 0) {
+    cli::cli_abort(c(
+      paste(
+        "The column names of {.arg y} and {.arg xreg} must be distinct, and none may be another column name",
+        "followed by `.` and a number (e.g. `Wind` and `Wind.1`)."
+      ),
+      "i" = paste(
+        "shapr names the lags, forecasts and groups internally from the column names, so they must be unique",
+        "to ensure correct calculations. Please rename the column{?s} {.val {clashing_names}}."
+      )
+    ))
+  }
+  return(invisible(NULL))
 }
 
 #' Set up user provided groups for explanation in a forecast model.

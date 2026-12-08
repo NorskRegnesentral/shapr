@@ -130,9 +130,7 @@ setup <- function(x_train,
 
   # Sets up and organizes data
   if (type == "forecast") {
-    internal$data <- get_data_forecast(
-      y, xreg, train_idx, explain_idx, explain_y_lags, explain_xreg_lags, horizon, group_lags
-    )
+    internal$data <- get_data_forecast(y, xreg, train_idx, explain_idx, explain_y_lags, explain_xreg_lags, horizon)
   } else {
     internal$data <- get_data(x_train, x_explain, y_explain)
   }

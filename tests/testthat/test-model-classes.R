@@ -617,31 +617,6 @@ test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
   expect_equal(nrow(predict_model(model, newdata = matrix(numeric(0), 0, 1), newreg = NULL, horizon = 1)), 0)
 })
 
-test_that("explain_forecast() gives an error when a y column is named like a horizon group", {
-  skip_if_not_installed("forecast")
-  y <- data_arima[1:150, "Temp"]
-  data.table::setnames(y, "Wind.1")
-  xreg <- data_arima[1:152, "Wind"]
-  model <- forecast::Arima(y$Wind.1, order = c(2, 0, 0), xreg = as.matrix(xreg[1:150]))
-  expect_error(
-    explain_forecast(
-      model = model, y = y, xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
-      explain_y_lags = 2, explain_xreg_lags = 1, horizon = 2, approach = "independence", phi0 = c(77, 77),
-      seed = 1, group_lags = TRUE, verbose = NULL
-    ),
-    "followed by a horizon"
-  )
-})
-
-test_that("regressors named like the horizon groups of other regressors keep their groups", {
-  x <- cbind(Wind = 1:5, Wind.1 = 6:10)
-  # Wind has a lag group, Wind.1 has no lags
-  setup <- reg_forecast_setup(x, horizon = 2, group = list(Temp = "Temp.1", Wind = "Wind.1"))
-  expect_named(setup$group, c("Temp", "Wind.1", "Wind.2", "Wind.1.1", "Wind.1.2"))
-  expect_equal(setup$group$Wind.1, c("Wind.1", "Wind.F1"))
-  expect_true(all(unlist(setup$horizon_group) %in% names(setup$group)))
-})
-
 test_that("user-defined predict_model methods for subclasses do not get the parent's specs", {
   data_train <- cbind(Ozone = y_train_reg, x_train_reg)
   names(data_train) <- c("Ozone", "a", "b")
@@ -693,7 +668,13 @@ test_that("user-defined predict_model methods work without a model checker", {
   expect_equal(unname(explanation$pred_explain), unname(predict(fit, x_explain_reg)))
 })
 
-test_that("explain_forecast() gives an error when xreg has a column named as y", {
+test_that("explain_forecast() gives an error when column names may clash with the internal names", {
+  expect_no_error(check_forecast_column_names(c("Temp", "Wind", "Solar.R", "Wind.speed")))
+  # Equal names, a lag or horizon group name (<column>.<number>), and a forecast name (<column>.F<number>)
+  clashing_names <- list(c("Temp", "Temp"), c("Temp", "Wind", "Wind.1"), c("Wind.1", "Wind"), c("Temp", "Temp.F2"))
+  for (column_names in clashing_names) {
+    expect_error(check_forecast_column_names(column_names), "must be distinct")
+  }
   skip_if_not_installed("forecast")
   xreg <- data_arima[1:152, "Wind"]
   data.table::setnames(xreg, "Temp")
@@ -704,25 +685,7 @@ test_that("explain_forecast() gives an error when xreg has a column named as y",
       explain_y_lags = 2, explain_xreg_lags = 1, horizon = 2, approach = "independence", phi0 = c(77, 77),
       seed = 1, verbose = NULL
     ),
-    "must differ from those of"
-  )
-  # Without lags of the xreg column and without grouping of the lags, the names do not clash either
-  xreg_wind <- data_arima[1:152, "Wind"]
-  model_wind <- forecast::Arima(data_arima$Temp[1:150], order = c(2, 0, 0), xreg = as.matrix(xreg_wind[1:150]))
-  expect_no_error(
-    explain_forecast(
-      model = model_wind, y = data_arima[1:150, "Temp"], xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
-      explain_y_lags = 2, explain_xreg_lags = 0, horizon = 2, approach = "independence", phi0 = c(77, 77),
-      seed = 1, group_lags = FALSE, verbose = NULL
-    )
-  )
-  # Without lags of y, the names cannot clash
-  expect_no_error(
-    explain_forecast(
-      model = model, y = data_arima[1:150, "Temp"], xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
-      explain_y_lags = 0, explain_xreg_lags = 2, horizon = 2, approach = "independence", phi0 = c(77, 77),
-      seed = 1, group_lags = FALSE, verbose = NULL
-    )
+    "Please rename the column"
   )
 })
 
