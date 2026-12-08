@@ -15,7 +15,11 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
   # predict.ar() needs a nonempty series, also for AR(0) models
   ar_order <- x$order
   window_length <- max(ar_order, 1)
-  use_history <- n_y_lags < window_length
+  # Count the predictions from the rows of newdata, unless it has no columns, which happens when there are
+  # no y or xreg lags (shapr then passes a table without columns or rows)
+  n_pred <- if (ncol(newdata) > 0 || is.null(explain_idx)) nrow(newdata) else length(explain_idx)
+  # The history is only needed when there is something to predict
+  use_history <- n_y_lags < window_length && n_pred > 0
   if (!is.null(y) && !is.null(explain_idx)) {
     n_obs <- NROW(y)
     if (!is.numeric(explain_idx) || any(!is.finite(explain_idx)) || any(explain_idx != round(explain_idx)) ||
@@ -44,9 +48,6 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
     y <- as.matrix(y)[, 1]
   }
 
-  # Count the predictions from the rows of newdata, unless it has no columns, which happens when there are
-  # no y or xreg lags (shapr then passes a table without columns or rows)
-  n_pred <- if (ncol(newdata) > 0 || is.null(explain_idx)) nrow(newdata) else length(explain_idx)
   pred_matrix <- t(vapply(seq_len(n_pred), function(i) {
     y_hist <- if (n_y_lags > 0) rev(y_lags[i, ]) else numeric(0)
     if (use_history) {

@@ -13,7 +13,7 @@ get_native_model_class(model, supported_classes)
 }
 \value{
 The class whose native method to use, or \code{NA} if the model is not natively supported.
-Multi-response \code{lm} models (\code{mlm}) are not supported, as the \code{lm} methods assume a single response,
+Multi-response \code{lm} models (\code{mlm}) do not use the \code{lm} methods, as they assume a single response,
 and \code{fc_model} only covers ARIMA models from the \code{forecast} package (not e.g. \code{forecast::ets()}).
 }
 \description{

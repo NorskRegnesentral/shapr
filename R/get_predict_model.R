@@ -22,9 +22,11 @@ get_predict_model <- function(predict_model, model) {
   if (is.null(predict_model)) {
     if (!is.na(model_class0)) {
       # Check that the model is supported, also when get_model_specs is skipped (NA) or user-supplied.
-      # Only classes with their own checker are checked, as e.g. a user-defined predict_model.my_model()
-      # has no checker and would otherwise get the error of model_checker.default()
-      has_checker <- vapply(class(model), function(cl) {
+      # Only the class that supplies predict_model and more specific classes are checked, and only if one of them
+      # has its own checker: a parent's checker does not apply when a subclass has its own predict_model, and e.g.
+      # a user-defined predict_model.my_model() has no checker and would otherwise get model_checker.default()
+      checked_classes <- class(model)[seq_len(match(model_class0, class(model)))]
+      has_checker <- vapply(checked_classes, function(cl) {
         !is.null(utils::getS3method("model_checker", cl, optional = TRUE))
       }, logical(1))
       if (any(has_checker)) model_checker(model)
@@ -105,13 +107,16 @@ test_predict_model <- function(x_test, predict_model, model, internal) {
 #' @param supported_classes Character vector. The classes with a native method.
 #'
 #' @return The class whose native method to use, or `NA` if the model is not natively supported.
-#' Multi-response `lm` models (`mlm`) are not supported, as the `lm` methods assume a single response,
+#' Multi-response `lm` models (`mlm`) do not use the `lm` methods, as they assume a single response,
 #' and `fc_model` only covers ARIMA models from the `forecast` package (not e.g. `forecast::ets()`).
 #'
 #' @keywords internal
 get_native_model_class <- function(model, supported_classes) {
-  model_class <- intersect(class(model), supported_classes)[1]
-  if (inherits(model, "mlm") || (identical(model_class, "fc_model") && !inherits(model, "Arima"))) {
+  model_classes <- class(model)
+  # The lm methods do not work for multi-response mlm models, but methods for mlm itself may be used
+  if (inherits(model, "mlm")) model_classes <- setdiff(model_classes, "lm")
+  model_class <- intersect(model_classes, supported_classes)[1]
+  if (identical(model_class, "fc_model") && !inherits(model, "Arima")) {
     model_class <- NA_character_
   }
   return(model_class)

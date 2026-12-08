@@ -541,6 +541,15 @@ test_that("multi-response lm models work with a custom predict_model", {
     approach = "independence", phi0 = phi0_reg, seed = 123, predict_model = predict_ozone, verbose = NULL
   )
   expect_equal(unname(explanation$pred_explain), unname(predict_ozone(model, x_explain_reg)))
+  # A user-defined predict_model.mlm() is used, instead of rejecting mlm models
+  assign("predict_model.mlm", predict_ozone, envir = globalenv())
+  on.exit(rm("predict_model.mlm", envir = globalenv()))
+  expect_identical(get_native_model_class(model, c("mlm", "lm")), "mlm")
+  explanation_mlm <- explain(
+    model, x_explain_reg, x_train_reg,
+    approach = "independence", phi0 = phi0_reg, seed = 123, get_model_specs = NA, verbose = NULL
+  )
+  expect_equal(unname(explanation_mlm$pred_explain), unname(predict_ozone(model, x_explain_reg)))
 })
 
 test_that("models inheriting from lm work with a custom predict_model", {
@@ -604,6 +613,24 @@ test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
   # A table with lag columns but no rows gives no predictions; one without columns uses explain_idx
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 2), 10)), 0)
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 0), c(10, 20), n_lags = 0)), 2)
+  # An empty batch with fewer lags than the AR order needs no history
+  expect_equal(nrow(predict_model(model, newdata = matrix(numeric(0), 0, 1), newreg = NULL, horizon = 1)), 0)
+})
+
+test_that("explain_forecast() gives an error when a y column is named like a horizon group", {
+  skip_if_not_installed("forecast")
+  y <- data_arima[1:150, "Temp"]
+  data.table::setnames(y, "Wind.1")
+  xreg <- data_arima[1:152, "Wind"]
+  model <- forecast::Arima(y$Wind.1, order = c(2, 0, 0), xreg = as.matrix(xreg[1:150]))
+  expect_error(
+    explain_forecast(
+      model = model, y = y, xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
+      explain_y_lags = 2, explain_xreg_lags = 1, horizon = 2, approach = "independence", phi0 = c(77, 77),
+      seed = 1, group_lags = TRUE, verbose = NULL
+    ),
+    "followed by a horizon"
+  )
 })
 
 test_that("regressors named like the horizon groups of other regressors keep their groups", {
@@ -633,6 +660,24 @@ test_that("user-defined predict_model methods for subclasses do not get the pare
   )
   expected <- predict(fit, setNames(as.data.frame(x_explain_reg), c("a", "b")))
   expect_equal(unname(explanation$pred_explain), unname(expected))
+})
+
+test_that("a parent's model checker does not apply when a subclass has its own predict_model", {
+  skip_if_not_installed("ranger")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  data_train$Ozone_cat <- factor(cut(data_train$Ozone, 3, labels = FALSE))
+  model <- ranger::ranger(Ozone_cat ~ Solar.R + Wind, data = data_train, probability = TRUE, num.trees = 10)
+  class(model) <- c("my_ranger_prob", class(model))
+  # Explains the probability of the first class of a three-class forest, which model_checker.ranger() rejects
+  assign("predict_model.my_ranger_prob", function(x, newdata) {
+    predict(x, as.data.frame(newdata))$predictions[, 1]
+  }, envir = globalenv())
+  on.exit(rm("predict_model.my_ranger_prob", envir = globalenv()))
+  explanation <- explain(
+    model, x_explain_reg, x_train_reg,
+    approach = "independence", phi0 = 0.5, seed = 123, get_model_specs = NA, verbose = NULL
+  )
+  expect_length(explanation$pred_explain, 2)
 })
 
 test_that("user-defined predict_model methods work without a model checker", {

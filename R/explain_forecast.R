@@ -326,6 +326,19 @@ get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, e
         "i" = "Both have the column{?s} {.val {shared_names}}."
       ))
     }
+    # With grouped lags, each xreg column gets one group per horizon, named <column>.<horizon>,
+    # which must not replace the group of a y column with lags
+    horizon_group_names <- paste0(rep(colnames(xreg), each = horizon), ".", seq_len(horizon))
+    shared_group_names <- intersect(horizon_group_names, colnames(y)[explain_y_lags > 0])
+    if (isTRUE(group_lags) && length(shared_group_names) > 0) {
+      cli::cli_abort(c(
+        paste(
+          "With {.code group_lags = TRUE}, the column names of {.arg y} must not be",
+          "an {.arg xreg} column name followed by a horizon."
+        ),
+        "i" = "{.arg y} has the column{?s} {.val {shared_group_names}}."
+      ))
+    }
     if (nrow(xreg) < max(c(train_idx, explain_idx)) + horizon) {
       cli::cli_abort("`xreg` must have at least as many observations as the data + the forecast horizon.")
     }
