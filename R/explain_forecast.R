@@ -315,6 +315,14 @@ get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, e
         )
       )
     }
+    # The lags of y and xreg are named and grouped by their column names, so they must differ
+    shared_names <- intersect(colnames(xreg), colnames(y))
+    if (length(shared_names) > 0) {
+      cli::cli_abort(c(
+        "The column names of {.arg xreg} must differ from those of {.arg y}.",
+        "i" = "Both have the column{?s} {.val {shared_names}}."
+      ))
+    }
     if (nrow(xreg) < max(c(train_idx, explain_idx)) + horizon) {
       cli::cli_abort("`xreg` must have at least as many observations as the data + the forecast horizon.")
     }

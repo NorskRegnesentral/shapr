@@ -33,6 +33,9 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
       ))
     }
     y <- as.matrix(y)[, 1]
+    if (any(explain_idx > length(y))) {
+      cli::cli_abort("{.arg explain_idx} must not be larger than the number of observations in {.arg y} ({length(y)}).")
+    }
   }
 
   # Count the predictions from the rows of newdata, unless it has no rows, which happens when there are
@@ -75,5 +78,11 @@ get_model_specs.ar <- function(x) {
 #' @rdname model_checker
 #' @export
 model_checker.ar <- function(x) {
-  NULL
+  if (x$order == 0) {
+    cli::cli_abort(c(
+      "The {.cls ar} model has order 0, so its forecasts do not depend on the lags of {.arg y}.",
+      "i" = "There is nothing to explain."
+    ))
+  }
+  return(NULL)
 }

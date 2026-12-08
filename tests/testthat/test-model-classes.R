@@ -574,6 +574,46 @@ test_that("forecast models other than ARIMA are not treated as natively supporte
   )
 })
 
+test_that("ar models of order 0 give a clear error", {
+  set.seed(1)
+  y <- data.table::data.table(y = rnorm(120))
+  model <- ar(y$y, order.max = 3) # AIC picks order 0 for white noise
+  skip_if_not(model$order == 0)
+  expect_error(
+    explain_forecast(
+      model = model, y = y, train_idx = 3:110, explain_idx = 111:112, explain_y_lags = 2, horizon = 2,
+      approach = "independence", phi0 = c(0, 0), seed = 1, verbose = NULL
+    ),
+    "order 0"
+  )
+})
+
+test_that("predict_model.ar() gives an error when explain_idx is beyond y", {
+  model <- ar(data_arima$Temp[1:150], order.max = 2, aic = FALSE)
+  expect_error(
+    predict_model(model,
+      newdata = matrix(c(70, 71), 2, 1), newreg = NULL, horizon = 1, explain_idx = c(149, 200),
+      y = data_arima[1:150, "Temp"], explain_lags = list(y = 1, xreg = 0)
+    ),
+    "must not be larger than the number of observations"
+  )
+})
+
+test_that("explain_forecast() gives an error when xreg has a column named as y", {
+  skip_if_not_installed("forecast")
+  xreg <- data_arima[1:152, "Wind"]
+  data.table::setnames(xreg, "Temp")
+  model <- forecast::Arima(data_arima$Temp[1:150], order = c(2, 0, 0), xreg = as.matrix(xreg[1:150]))
+  expect_error(
+    explain_forecast(
+      model = model, y = data_arima[1:150, "Temp"], xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
+      explain_y_lags = 2, explain_xreg_lags = 1, horizon = 2, approach = "independence", phi0 = c(77, 77),
+      seed = 1, verbose = NULL
+    ),
+    "must differ from those of"
+  )
+})
+
 test_that("the model checker of a parent class still applies to subclasses", {
   skip_if_not_installed("ranger")
   data_train <- cbind(Ozone = y_train_reg, x_train_reg)
