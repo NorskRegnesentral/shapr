@@ -200,8 +200,8 @@ then the function will use the previous object to continue the computation.
 This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
 want to continue the iterative estimation. See the
 \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
-Continuing an asymmetric explanation with two or more causal-ordering components is not supported;
-recompute with \code{prev_shapr_object = NULL}.}
+\code{prev_shapr_object} cannot be used for asymmetric explanations with two or more causal-ordering components,
+as they always use all valid coalitions; recompute with \code{prev_shapr_object = NULL}.}
 
 \item{asymmetric}{Logical.
 Not applicable for (regular) non-causal explanations.

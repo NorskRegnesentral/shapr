@@ -95,8 +95,11 @@ setup <- function(x_train,
     if (isTRUE(prev_internal$parameters$asymmetric) &&
       length(prev_internal$parameters$causal_ordering) > 1) {
       cli::cli_abort(c(
-        "Continuing an asymmetric explanation with two or more causal-ordering components is not supported.",
-        "i" = "Recompute with `prev_shapr_object = NULL` to use the exact asymmetric weights."
+        paste(
+          "`prev_shapr_object` cannot be used for asymmetric explanations with two or more causal-ordering",
+          "components, as they always use all valid coalitions."
+        ),
+        "i" = "Recompute with `prev_shapr_object = NULL`."
       ))
     }
 

@@ -175,6 +175,12 @@ test_that("single-component asymmetric requests use the symmetric path", {
   )
   previous <- do.call(run, c(list(FALSE, max_n_coalitions = 10), same_settings))
   continued <- do.call(run, c(list(FALSE, prev_shapr_object = previous, max_n_coalitions = 16), same_settings))
+  # Asymmetric explanations with two or more components use all valid coalitions, so there is nothing to continue
+  asymmetric_ex <- run(TRUE, causal_ordering = list(1, 2:5))
+  expect_error(
+    run(TRUE, causal_ordering = list(1, 2:5), prev_shapr_object = asymmetric_ex),
+    "cannot be used for asymmetric explanations"
+  )
   previous$internal$parameters$asymmetric <- TRUE
   legacy <- do.call(run, c(list(FALSE, prev_shapr_object = previous, max_n_coalitions = 16), same_settings))
   expect_equal(legacy$shapley_values_est, continued$shapley_values_est)
