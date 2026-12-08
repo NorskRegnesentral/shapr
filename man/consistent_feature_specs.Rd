@@ -10,8 +10,8 @@ consistent_feature_specs(feature_specs)
 \item{feature_specs}{The output of a \code{get_model_specs} function.}
 }
 \value{
-\code{TRUE} if \code{feature_specs} is a list with \code{labels}, \code{classes} and \code{factor_levels}, where \code{classes} and
-\code{factor_levels} are named by the labels.
+\code{TRUE} if \code{feature_specs} is a list with \code{labels}, \code{classes} and \code{factor_levels} that passes
+\code{check_feature_specs()}, where \code{classes} and \code{factor_levels} are named by the labels.
 }
 \description{
 Check That Feature Specifications Are Consistent

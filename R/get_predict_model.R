@@ -30,7 +30,7 @@ get_predict_model <- function(predict_model, model) {
         !is.null(utils::getS3method("model_checker", cl, optional = TRUE))
       }, logical(1))
       if (any(has_checker)) model_checker(model)
-      predict_model <- get(paste0("predict_model.", model_class0))
+      predict_model <- utils::getS3method("predict_model", model_class0)
       if (model_class0 != class(model)[1]) {
         attr(predict_model, "inherited_from") <- model_class0 # Used to explain errors in test_predict_model()
       }
@@ -115,10 +115,9 @@ get_native_model_class <- function(model, supported_classes) {
   model_classes <- class(model)
   # The lm methods do not work for multi-response mlm models, but methods for mlm itself may be used
   if (inherits(model, "mlm")) model_classes <- setdiff(model_classes, "lm")
+  # The fc_model methods only work for ARIMA models, but a later class may have its own methods
+  if (!inherits(model, "Arima")) model_classes <- setdiff(model_classes, "fc_model")
   model_class <- intersect(model_classes, supported_classes)[1]
-  if (identical(model_class, "fc_model") && !inherits(model, "Arima")) {
-    model_class <- NA_character_
-  }
   return(model_class)
 }
 

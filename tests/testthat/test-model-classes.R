@@ -573,6 +573,8 @@ test_that("forecast models other than ARIMA are not treated as natively supporte
   skip_if_not(inherits(model, "fc_model"))
   # Before, ets models (class c("fc_model", "ets")) were sent to the Arima methods
   expect_true(is.na(get_native_model_class(model, c("fc_model", "Arima"))))
+  # A later class with its own methods is still used
+  expect_equal(get_native_model_class(model, c("fc_model", "Arima", "ets")), "ets")
   expect_error(
     explain_forecast(
       model = model, y = data_arima[1:150, "Temp"], train_idx = 3:148, explain_idx = 149:150,
@@ -613,6 +615,8 @@ test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
   # A table with lag columns but no rows gives no predictions; one without columns uses explain_idx
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 2), 10)), 0)
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 0), c(10, 20), n_lags = 0)), 2)
+  # A table without columns but with rows needs one index per row
+  expect_error(predict_ar(matrix(numeric(0), 2, 0), integer(0), n_lags = 0), "one value per row")
   # An empty batch with fewer lags than the AR order needs no history
   expect_equal(nrow(predict_model(model, newdata = matrix(numeric(0), 0, 1), newreg = NULL, horizon = 1)), 0)
 })
@@ -716,6 +720,8 @@ test_that("subclasses fall back to no feature checks when the parent class's spe
   attr(model$terms, "dataClasses") <- NULL
   class(model) <- c("my_lm", class(model))
   expect_null(get_feature_specs(NULL, model))
+  # Specs that setup would reject, e.g. factor_levels that is not a list, also make the checks fall back
+  expect_false(consistent_feature_specs(list(labels = "x", classes = c(x = "numeric"), factor_levels = c(x = "a"))))
   explanation <- explain(
     model, x_explain_reg, x_train_reg,
     approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL

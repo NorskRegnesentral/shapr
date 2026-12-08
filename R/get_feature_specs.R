@@ -37,7 +37,7 @@ get_feature_specs <- function(get_model_specs, model, predict_model = NULL) {
   inherited_specs <- FALSE
   if (is.null(get_model_specs)) {
     if (!is.na(model_class0)) {
-      get_model_specs <- get(paste0("get_model_specs.", model_class0))
+      get_model_specs <- utils::getS3method("get_model_specs", model_class0)
       inherited_specs <- model_class0 != class(model)[1]
     } else {
       # The checks are disabled in the check_data function
@@ -96,16 +96,15 @@ get_feature_specs <- function(get_model_specs, model, predict_model = NULL) {
 #'
 #' @param feature_specs The output of a `get_model_specs` function.
 #'
-#' @return `TRUE` if `feature_specs` is a list with `labels`, `classes` and `factor_levels`, where `classes` and
-#' `factor_levels` are named by the labels.
+#' @return `TRUE` if `feature_specs` is a list with `labels`, `classes` and `factor_levels` that passes
+#' `check_feature_specs()`, where `classes` and `factor_levels` are named by the labels.
 #'
 #' @keywords internal
 consistent_feature_specs <- function(feature_specs) {
   is.list(feature_specs) && !inherits(feature_specs, "error") &&
     identical(names(feature_specs), c("labels", "classes", "factor_levels")) &&
-    is.character(feature_specs$labels) &&
+    # The same requirements as in setup, which would otherwise abort instead of falling back to the data
+    !inherits(tryCatch(check_feature_specs(feature_specs), error = function(e) e), "error") &&
     setequal(names(feature_specs$classes), feature_specs$labels) &&
-    setequal(names(feature_specs$factor_levels), feature_specs$labels) &&
-    length(feature_specs$classes) == length(feature_specs$labels) &&
-    length(feature_specs$factor_levels) == length(feature_specs$labels)
+    setequal(names(feature_specs$factor_levels), feature_specs$labels)
 }

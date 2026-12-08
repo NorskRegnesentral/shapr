@@ -15,9 +15,10 @@ predict_model.ar <- function(x, newdata, newreg, horizon, explain_idx = NULL, y 
   # predict.ar() needs a nonempty series, also for AR(0) models
   ar_order <- x$order
   window_length <- max(ar_order, 1)
-  # Count the predictions from the rows of newdata, unless it has no columns, which happens when there are
-  # no y or xreg lags (shapr then passes a table without columns or rows)
-  n_pred <- if (ncol(newdata) > 0 || is.null(explain_idx)) nrow(newdata) else length(explain_idx)
+  # Count the predictions from the rows of newdata, except for the table without columns or rows that shapr passes
+  # when there are no y or xreg lags
+  is_empty_placeholder <- ncol(newdata) == 0 && nrow(newdata) == 0 && !is.null(explain_idx)
+  n_pred <- if (is_empty_placeholder) length(explain_idx) else nrow(newdata)
   # The history is only needed when there is something to predict
   use_history <- n_y_lags < window_length && n_pred > 0
   if (!is.null(y) && !is.null(explain_idx)) {
