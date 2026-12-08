@@ -63,6 +63,7 @@ If \code{NULL} (default), set to \code{TRUE} if there are more than 5 features/g
 The \code{"vaeac"} and \code{"regression_surrogate"} approaches do not support iterative estimation and always use direct
 (non-iterative) estimation: if \code{approach} contains either of them, \code{iterative} is set to \code{FALSE},
 with a warning if \code{iterative = TRUE}.
+Restricted asymmetric explanations in \code{\link[=explain]{explain()}} also use direct estimation, warning if \code{iterative = TRUE}.
 If \code{TRUE}, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
@@ -76,6 +77,9 @@ If \code{iterative = FALSE}, it represents the number of feature/group coalition
 The quantity refers to the number of unique feature coalitions if \code{group = NULL},
 and group coalitions if \code{group != NULL}.
 \code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.
+For restricted asymmetric explanations in \code{\link[=explain]{explain()}}, all \code{1 + sum(2^lengths(causal_ordering) - 1)} valid coalitions
+are required: \code{NULL} uses this count, smaller limits error, and larger limits are capped at this count.
+The same requirement applies to \code{iterative_args$max_n_coalitions} if supplied.
 With paired sampling (\code{extra_computation_args$paired_shap_sampling = TRUE}, the default), coalitions are sampled
 in pairs, so an odd \code{max_n_coalitions} is rounded down to an even number
 (or up to all \code{2^n_features} coalitions if only one is missing).}
@@ -144,7 +148,10 @@ If an object of class \code{shapr} is provided, or a string with a path to where
 then the function will use the previous object to continue the computation.
 This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
 want to continue the iterative estimation. See the
-\href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.}
+\href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
+Continuing a restricted asymmetric explanation is not supported; recompute with \code{prev_shapr_object = NULL}.
+For supported continuation, saved computation and sample-storage settings are retained.
+The saving destination is taken from the current call's \code{output_args$saving_path}, or a new temporary file.}
 
 \item{asymmetric}{Logical.
 Not applicable for (regular) non-causal explanations.
@@ -157,7 +164,16 @@ respect the causal ordering. If \code{asymmetric} is \code{TRUE} and
 Frye et al. (2020)}. If \code{confounding} is provided, i.e., not \code{NULL}, then \code{explain} computes asymmetric causal
 Shapley values as specified in
 \href{https://proceedings.neurips.cc/paper/2020/file/32e54441e6382a7fbacbbbaf3c450059-Paper.pdf}{
-Heskes et al. (2020)}.}
+Heskes et al. (2020)}.
+With two or more components, all valid coalitions are required and their marginal contributions are aggregated
+exactly within each component, with all earlier components present.
+Coalition subsampling and iterative estimation are not supported.
+Coalition-sampling standard deviations are returned as zero; this does not quantify uncertainty in the
+estimated coalition values (e.g., Monte Carlo integration error).
+With one component (including \code{causal_ordering = NULL}), the ordering is unrestricted and the symmetric
+procedure is used, including its sampling and uncertainty options.
+In that case the effective \code{asymmetric} flag in the returned parameters is \code{FALSE};
+\code{causal_ordering} and \code{confounding} are retained.}
 
 \item{causal_ordering}{List.
 Not applicable for (regular) non-causal or asymmetric explanations.

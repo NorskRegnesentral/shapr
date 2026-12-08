@@ -89,12 +89,22 @@ setup <- function(x_train,
     prev_iter_list <- NULL
   } else {
     # Overwrite selected input arguments set in explain() with those from prev_shapr_object
-    # except model, x_explain, x_train, max_n_coalitions, iterative_args, seed
+    # except model, data, max_n_coalitions, iterative_args, seed, testing, and the saving path
     prev_internal <- get_prev_internal(prev_shapr_object)
+
+    if (isTRUE(prev_internal$parameters$asymmetric) &&
+      length(prev_internal$parameters$causal_ordering) > 1) {
+      cli::cli_abort(c(
+        "Continuing a restricted asymmetric explanation is not supported.",
+        "i" = "Recompute with `prev_shapr_object = NULL` to use the exact asymmetric weights."
+      ))
+    }
 
     prev_iter_list <- prev_internal$iter_list
 
-    list2env(prev_internal$parameters)
+    if (!is.list(output_args)) cli::cli_abort("`output_args` must be a list.")
+    prev_internal$parameters$output_args$saving_path <- output_args$saving_path
+    list2env(prev_internal$parameters, envir = environment())
   }
 
 
@@ -155,7 +165,10 @@ setup <- function(x_train,
 
 #' @keywords internal
 get_prev_internal <- function(prev_shapr_object,
-                              exclude_parameters = c("max_n_coalitions", "iterative_args", "seed")) {
+                              exclude_parameters = c(
+                                "max_n_coalitions", "iterative_args", "seed",
+                                "testing"
+                              )) {
   cl <- class(prev_shapr_object)[1]
 
   if (cl == "character") {
@@ -738,6 +751,7 @@ check_and_set_parameters <- function(internal, type) {
   # Check the arguments related to asymmetric and causal Shapley
   # Check the causal_ordering, which must happen before checking the causal sampling
   if (type == "regular") internal <- check_and_set_causal_ordering(internal)
+  asymmetric <- internal$parameters$asymmetric
   if (!is.null(confounding)) internal <- check_and_set_confounding(internal)
 
   # Check the causal sampling
@@ -791,12 +805,18 @@ check_and_set_causal_ordering <- function(internal) {
   group <- internal$parameters$group
   feature_names <- internal$parameters$feature_names
   group_names <- internal$parameters$group_names
+  asymmetric <- internal$parameters$asymmetric
+  verbose <- internal$parameters$verbose
 
   # Get the labels of the features or groups, and the number of them
   labels_now <- if (is_groupwise) group_names else feature_names
 
   # If `causal_ordering` is NULL, then convert it to a list with a single component containing all features/groups
   if (is.null(causal_ordering)) causal_ordering <- list(seq(n_shapley_values))
+
+  if (isTRUE(asymmetric) && any(lengths(causal_ordering) == 0)) {
+    cli::cli_abort("`causal_ordering` must not contain empty components for asymmetric explanations.")
+  }
 
   # Ensure that causal_ordering represents the causal ordering using the feature/group index representation
   if (is.character(unlist(causal_ordering))) {
@@ -835,6 +855,15 @@ check_and_set_causal_ordering <- function(internal) {
   internal$parameters$causal_ordering_names <- causal_ordering_names
   internal$parameters$causal_ordering_names_string <-
     paste0("{{", paste(sapply(causal_ordering_names, paste, collapse = ", "), collapse = "}}, {{"), "}}")
+
+  if (isTRUE(asymmetric) && length(causal_ordering) == 1) {
+    internal$parameters$asymmetric <- FALSE
+    if ("basic" %in% verbose) {
+      cli::cli_inform(
+        "A single causal component does not restrict the feature order. Using symmetric Shapley weights."
+      )
+    }
+  }
 
   return(internal)
 }
@@ -903,29 +932,48 @@ check_and_set_causal_sampling <- function(internal) {
 #' @keywords internal
 #' @author Lars Henry Berge Olsen
 check_and_set_asymmetric <- function(internal) {
-  asymmetric <- internal$parameters$asymmetric
   causal_ordering <- internal$parameters$causal_ordering
   max_n_coalitions <- internal$parameters$max_n_coalitions
+  iterative_args <- internal$parameters$iterative_args
+  causal_sampling <- internal$parameters$causal_sampling
 
-  if (asymmetric) {
-    # Get the number of coalitions that respects the (partial) causal ordering
-    internal$parameters$max_n_coalitions_causal <- get_max_n_coalitions_causal(causal_ordering = causal_ordering)
+  n_valid <- get_max_n_coalitions_causal(causal_ordering)
+  limits <- list(max_n_coalitions = max_n_coalitions)
+  if ("max_n_coalitions" %in% names(iterative_args)) {
+    limit <- iterative_args$max_n_coalitions
+    if (!(is.numeric(limit) && length(limit) == 1 && is.finite(limit) &&
+      limit > 0 && is.wholenumber(limit))) {
+      cli::cli_abort("`iterative_args$max_n_coalitions` must be a single positive finite integer.")
+    }
+    limits[["iterative_args$max_n_coalitions"]] <- limit
+  }
+  for (name in names(limits)) {
+    if (!is.null(limits[[name]]) && limits[[name]] < n_valid) {
+      cli::cli_abort(c(
+        "Restricted asymmetric explanations require all {n_valid} valid coalitions.",
+        "i" = "Increase `{name}` to at least {n_valid}; coalition subsampling is not supported."
+      ))
+    }
+  }
+  if (!is.finite(n_valid) || n_valid > .Machine$integer.max) {
+    cli::cli_abort("The number of valid asymmetric coalitions exceeds the supported integer indexing limit.")
+  }
+  if (n_valid > 5000 || (isTRUE(causal_sampling) && n_valid > 1000)) {
+    cli::cli_warn(c(
+      "The asymmetric explanation requires all {n_valid} valid coalitions and may be expensive.",
+      "i" = "Coalition subsampling and iterative estimation are not supported for restricted asymmetric explanations."
+    ))
+  }
 
-    # Get the coalitions that respects the (partial) causal ordering
-    internal$objects$dt_valid_causal_coalitions <- exact_coalition_table(
-      m = internal$parameters$n_shapley_values,
-      dt_valid_causal_coalitions =
-        data.table(coalitions = get_valid_causal_coalitions(causal_ordering = causal_ordering))
-    )
+  internal$parameters$max_n_coalitions_causal <- n_valid
+  internal$parameters$max_n_coalitions <- n_valid
+  internal$parameters$iterative_args$max_n_coalitions <- n_valid
 
-    # Normalize the weights. Note that weight of a coalition size is even spread out among the valid coalitions
-    # of each size. I.e., if there is only one valid coalition of size |S|, then it gets the weight of the
-    # choose(M, |S|) coalitions of said size.
-    internal$objects$dt_valid_causal_coalitions[-c(1, .N), shapley_weight_norm := shapley_weight / sum(shapley_weight)]
-
-    # Convert the coalitions to strings. Needed when sampling the coalitions in `sample_coalition_table()`.
-    internal$objects$dt_valid_causal_coalitions[, coalitions_str := sapply(coalitions, paste, collapse = " ")]
-  } else {}
+  internal$objects$dt_valid_causal_coalitions <- exact_coalition_table(
+    m = internal$parameters$n_shapley_values,
+    dt_valid_causal_coalitions = data.table(coalitions = get_valid_causal_coalitions(causal_ordering))
+  )
+  internal$objects$dt_valid_causal_coalitions[-c(1, .N), shapley_weight_norm := shapley_weight / sum(shapley_weight)]
 
   return(internal)
 }
@@ -952,46 +1000,7 @@ adjust_max_n_coalitions <- function(internal) {
 
   # Adjust max_n_coalitions
   if (isTRUE(asymmetric)) {
-    # Asymmetric Shapley values
-
-    # Set max_n_coalitions to upper bound
-    if (is.null(max_n_coalitions) || max_n_coalitions > max_n_coalitions_causal) {
-      max_n_coalitions <- max_n_coalitions_causal
-      if ("basic" %in% verbose) {
-        msg <- paste0(
-          "`max_n_coalitions` is `NULL` or larger than the number of coalitions respecting the causal ",
-          "ordering (", max_n_coalitions_causal, "), and is therefore set to ", max_n_coalitions_causal, "."
-        )
-        cli::cli_bullets(c("i" = msg))
-      }
-    }
-
-    # Set max_n_coalitions to lower bound
-    if (isFALSE(is.null(max_n_coalitions)) &&
-      max_n_coalitions < min(10, n_shapley_values + 1, max_n_coalitions_causal)) {
-      if (max_n_coalitions_causal <= 10) {
-        max_n_coalitions <- max_n_coalitions_causal
-        if ("basic" %in% verbose) {
-          msg1 <- paste0(
-            "`max_n_coalitions_causal` is smaller than or equal to 10, meaning there are ",
-            "so few unique causal coalitions that we should use all to get reliable results."
-          )
-          msg2 <- paste0("`max_n_coalitions` is therefore set to ", max_n_coalitions_causal, ".")
-          cli::cli_bullets(c("i" = msg1, " " = msg2))
-        }
-      } else {
-        max_n_coalitions <- min(10, n_shapley_values + 1, max_n_coalitions_causal)
-        if ("basic" %in% verbose) {
-          msg1 <- paste0(
-            "`max_n_coalitions` is smaller than `max(10, n_shapley_values + 1 = ",
-            n_shapley_values + 1,
-            ", max_n_coalitions_causal = ", max_n_coalitions_causal, ")`, which will result in unreliable results."
-          )
-          msg2 <- paste0("It is therefore set to ", min(10, n_shapley_values + 1, max_n_coalitions_causal), ".")
-          cli::cli_bullets(c("i" = msg1, " " = msg2))
-        }
-      }
-    }
+    max_n_coalitions <- max_n_coalitions_causal
   } else {
     # Symmetric/regular Shapley values
 
@@ -1247,6 +1256,7 @@ mse_loss <- function(y, pred) {
 #' @keywords internal
 set_extra_comp_params <- function(internal) {
   extra_computation_args <- internal$parameters$extra_computation_args
+  asymmetric <- internal$parameters$asymmetric
 
   # Get defaults
   extra_computation_args <- utils::modifyList(get_extra_comp_args_default(internal),
@@ -1258,6 +1268,16 @@ set_extra_comp_params <- function(internal) {
   check_extra_computation_args(extra_computation_args)
 
   extra_computation_args <- trans_null_extra_est_args(extra_computation_args)
+
+  if (isTRUE(asymmetric)) {
+    if (isTRUE(extra_computation_args$compute_sd)) {
+      cli::cli_warn(c(
+        "Coalition-sampling standard deviations are zero when all valid asymmetric coalitions are used.",
+        "i" = "Setting `compute_sd = FALSE`. This does not quantify uncertainty in the estimated coalition values."
+      ))
+    }
+    extra_computation_args$compute_sd <- FALSE
+  }
 
   # The iterative procedure decides convergence from the standard deviations
   if (isTRUE(internal$parameters$iterative) && isFALSE(extra_computation_args$compute_sd)) {
@@ -1329,7 +1349,7 @@ check_and_set_sampling_info <- function(internal) {
 #' That is, if there are 5 features and e.g. coalitions (1,3,5) are sampled, then also coalition (2,4) is used for
 #' computing the Shapley values. This is done to reduce the variance of the Shapley value estimates.
 #' `TRUE` is the default and is recommended for highest accuracy.
-#' For asymmetric, `FALSE` is the default and the only legal value.
+#' For restricted asymmetric explanations, `FALSE` is the default and the only legal value.
 #' @param semi_deterministic_sampling Logical.
 #' If `FALSE` (default), then we sample from all coalitions.
 #' If `TRUE`, the sampling of coalitions is semi-deterministic, i.e. the sampling is done in a way that ensures that
@@ -1337,6 +1357,7 @@ check_and_set_sampling_info <- function(internal) {
 #' that we sample among fewer coalitions. This is done to reduce the variance of the Shapley value estimates,
 #' and corresponds to the PySHAP* strategy in the paper
 #' \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
+#' Not supported for restricted asymmetric explanations.
 #' @param kernelSHAP_reweighting String.
 #' How to reweight the sampling frequency weights in the kernelSHAP solution after sampling.
 #' The aim of this is to reduce the randomness and thereby the variance of the Shapley value estimates.
@@ -1349,10 +1370,15 @@ check_and_set_sampling_info <- function(internal) {
 #' probability that they are sampled at least once.
 #' `'on_all_cond'` is preferred as it performs the best in simulation studies, see
 #' \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
+#' Has no effect on restricted asymmetric explanations, which use exact marginal-contribution weights.
 #' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
 #' whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
+#' For restricted asymmetric explanations it is always `FALSE`, with a warning if `TRUE` is requested.
+#' The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
+#' coalition values.
 #' @param n_boot_samps Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 #' coalitions used to estimate the standard deviations of the Shapley value estimates.
+#' Not used for restricted asymmetric explanations.
 #' @param vS_batching_method String. The method used to perform batch computing of vS.
 #' `"future"` (default), utilizes [future.apply::future_apply] (via the [future::future] package),
 #' enabling parallelized computation and progress updates via [progressr::progressr].
@@ -1494,9 +1520,17 @@ trans_null_extra_est_args <- function(extra_computation_args) {
 check_and_set_iterative <- function(internal) {
   iterative <- internal$parameters$iterative
   approach <- internal$parameters$approach
+  asymmetric <- internal$parameters$asymmetric
 
   # Always iterative = FALSE for vaeac and regression_surrogate
-  if (any(approach %in% c("vaeac", "regression_surrogate"))) {
+  if (isTRUE(asymmetric)) {
+    if (isTRUE(iterative)) {
+      cli::cli_warn(
+        "Restricted asymmetric explanations use all valid coalitions. Setting `iterative = FALSE`."
+      )
+    }
+    internal$parameters$iterative <- FALSE
+  } else if (any(approach %in% c("vaeac", "regression_surrogate"))) {
     unsupported <- unique(approach[approach %in% c("vaeac", "regression_surrogate")])
 
     if (isTRUE(iterative)) {
@@ -1557,21 +1591,8 @@ check_computability <- function(internal) {
   asymmetric <- internal$parameters$asymmetric # NULL if regular/symmetric Shapley values
   max_n_coalitions_causal <- internal$parameters$max_n_coalitions_causal # NULL if regular/symmetric Shapley values
 
-  if (asymmetric) {
-    if (isTRUE(exact)) {
-      if (max_n_coalitions_causal > 5000 && max_n_coalitions > 5000) {
-        msg1 <- paste0(
-          "Due to computation time, we recommend not computing asymmetric Shapley values exactly ",
-          "with all valid causal coalitions (", max_n_coalitions_causal, ") when larger than 5000."
-        )
-        msg2 <- "Consider reducing max_n_coalitions and enabling iterative estimation with iterative = TRUE."
-        cli::cli_warn(c("!" = msg1, " " = msg2), immediate. = TRUE)
-      }
-    }
-  }
-
   # Force user to use a natural number for n_coalitions if m > 13
-  if (isTRUE(exact)) {
+  if (isTRUE(exact) && !asymmetric) {
     if (isFALSE(is_groupwise) && n_features > 13) {
       msg1 <- paste0(
         "Due to computation time, we recommend not computing Shapley values exactly ",
@@ -1596,7 +1617,7 @@ check_computability <- function(internal) {
       msg2 <- "Consider reducing max_n_coalitions and enabling iterative estimation with iterative = TRUE."
       cli::cli_warn(c("!" = msg1, " " = msg2), immediate. = TRUE)
     }
-  } else {
+  } else if (!asymmetric) {
     if (isFALSE(is_groupwise) && n_features > 30) {
       msg <- paste0(
         "Due to computation time, we strongly recommend enabling iterative estimation with iterative = TRUE ",

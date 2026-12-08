@@ -196,7 +196,7 @@ test_that("output_asym_caus_conf_mix", {
 })
 
 test_that("output_asym_caus_conf_mix_n_coal", {
-  expect_snapshot_rds(
+  expect_error(
     explain(
       testing = TRUE,
       model = model_lm_numeric,
@@ -211,7 +211,7 @@ test_that("output_asym_caus_conf_mix_n_coal", {
       n_MC_samples = 5, # Just for speed
       max_n_coalitions = 6
     ),
-    "output_asym_caus_conf_mix_n_coal"
+    "require all 8 valid coalitions"
   )
 })
 

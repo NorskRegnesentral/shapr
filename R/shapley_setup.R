@@ -54,10 +54,11 @@ shapley_setup <- function(internal) {
   coalition_map <- X[, .(id_coalition, coalitions_str)]
 
   # Get weighted matrix ----------------
-  W <- weight_matrix(
-    X = X,
-    normalize_W_weights = TRUE
-  )
+  W <- if (!is.null(dt_valid_causal_coalitions)) {
+    weight_matrix_asymmetric(X, causal_ordering)
+  } else {
+    weight_matrix(X = X, normalize_W_weights = TRUE)
+  }
 
   ## Get feature matrix ---------
   S <- coalition_matrix_cpp(
@@ -548,6 +549,50 @@ coal_feature_mapper <- function(x, coal_feature_list) {
   } else {
     integer(0)
   }
+}
+
+#' Calculate the Weight Matrix for Exact Asymmetric Shapley Values
+#'
+#' @description For feature `i` in component `C_k`, let `E_k` contain all earlier components and
+#' let `m_k` be the size of `C_k`. The asymmetric Shapley value is
+#' \deqn{\phi_i = \sum_{T \subseteq C_k \setminus \{i\}}
+#' \frac{1}{m_k {m_k-1 \choose |T|}} [v(E_k \cup T \cup \{i\}) - v(E_k \cup T)].}
+#' This averages marginal contributions over all permissible feature orders without enumerating those orders.
+#'
+#' @param X Coalition table containing all coalitions respecting `causal_ordering`.
+#' @param causal_ordering List of integer vectors specifying the ordered feature/group components.
+#' @return Numeric matrix with one column per coalition and one row per feature/group plus the baseline row.
+#' @keywords internal
+#' @author Lars Henry Berge Olsen
+weight_matrix_asymmetric <- function(X, causal_ordering) {
+  coalitions <- X[["coalitions"]]
+  m <- length(unlist(causal_ordering))
+  coalition_key <- function(x) paste(sort(x), collapse = " ")
+  keys <- vapply(coalitions, coalition_key, character(1))
+  W <- matrix(0, m + 1, length(coalitions))
+  W[1, which(lengths(coalitions) == 0)] <- 1
+
+  earlier <- integer(0)
+  for (component in causal_ordering) {
+    m_k <- length(component)
+    weights <- 1 / (m_k * choose(m_k - 1, seq(0, m_k - 1)))
+    for (i in component) {
+      others <- component[component != i]
+      for (t_size in seq(0, m_k - 1)) {
+        # Index-based combn avoids its special interpretation of a single numeric feature index.
+        subsets <- lapply(asplit(utils::combn(length(others), t_size), 2), function(idx) others[idx])
+        with_i <- match(vapply(subsets, function(s) coalition_key(c(earlier, s, i)), character(1)), keys)
+        without_i <- match(vapply(subsets, function(s) coalition_key(c(earlier, s)), character(1)), keys)
+        if (anyNA(c(with_i, without_i))) {
+          cli::cli_abort("Not all coalitions respecting the causal ordering are present in `X`.")
+        }
+        W[i + 1, with_i] <- W[i + 1, with_i] + weights[t_size + 1]
+        W[i + 1, without_i] <- W[i + 1, without_i] - weights[t_size + 1]
+      }
+    }
+    earlier <- c(earlier, component)
+  }
+  return(W)
 }
 
 #' Calculate Weighted Matrix

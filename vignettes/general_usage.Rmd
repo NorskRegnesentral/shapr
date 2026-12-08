@@ -1312,6 +1312,8 @@ The process is repeated until the variances are below the threshold.
 Specifics related to the iterative process and convergence criterion are set through `iterative_args` argument.
 The `vaeac` and `regression_surrogate` approaches do not support iterative estimation and always use direct
 (non-iterative) estimation.
+Restricted asymmetric explanations also always use direct estimation with all valid coalitions; see the
+[asymmetric and causal Shapley values](asymmetric_causal.html) vignette.
 
 The convergence criterion we use is adopted from @covert2021improving, and slightly modified to work for multiple
 observations
@@ -1578,7 +1580,8 @@ provides exactly this, by applying the Shapley value framework to a model *loss*
 Concretely, the value of a coalition \( S \) becomes \( v(S) = -\mathbb{E}[L(y, f(x_S))] \), the (negative) expected
 loss of the model when only the features in \( S \) are known. The conditional expectations \( f(x_S) = E[f(x)\mid x_S] \)
 are estimated with the same `approach` machinery as for ordinary Shapley values, so all approaches, groups and
-iterative estimation are available for SAGE too. The resulting SAGE values are a single set of feature importances
+iterative estimation are available for SAGE too, subject to the same restrictions for asymmetric explanations.
+The resulting SAGE values are a single set of feature importances
 that sum to the difference between the loss of the full model and the loss of the baseline prediction `phi0`.
 
 To compute SAGE values, set `scope = "global"` and provide the response vector `y_explain` corresponding to the rows of
