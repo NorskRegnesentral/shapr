@@ -965,7 +965,7 @@ check_and_set_asymmetric <- function(internal) {
         "Coalition subsampling and iterative estimation are not supported for asymmetric explanations",
         "with two or more causal-ordering components."
       )
-    ))
+    ), immediate. = TRUE)
   }
 
   internal$parameters$max_n_coalitions_causal <- n_valid
