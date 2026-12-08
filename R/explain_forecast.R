@@ -264,7 +264,8 @@ explain_forecast <- function(model,
 #' - A numeric, n_endo denoting how many columns are endogenous in x_train and x_explain.
 #' - A list, group with groupings of each variable to explain per variable and not per variable and lag.
 #' @keywords internal
-get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, explain_xreg_lags, horizon) {
+get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, explain_xreg_lags, horizon,
+                              group_lags = TRUE) {
   # Check data object type
   stop_message <- NULL
   if (!is.vector(y) &&
@@ -315,9 +316,10 @@ get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, e
         )
       )
     }
-    # The lags of y and xreg are named and grouped by their column names, so they must differ
-    # for the y columns with lags
-    shared_names <- intersect(colnames(xreg), colnames(y)[explain_y_lags > 0])
+    # The lags of y and xreg are named and grouped by their column names, so they must differ for the y columns
+    # with lags. An xreg column without lags only clashes when the lags are grouped.
+    xreg_grouped <- explain_xreg_lags > 0 | isTRUE(group_lags)
+    shared_names <- intersect(colnames(xreg)[xreg_grouped], colnames(y)[explain_y_lags > 0])
     if (length(shared_names) > 0) {
       cli::cli_abort(c(
         "The column names of {.arg xreg} must differ from those of {.arg y}.",

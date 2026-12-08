@@ -615,6 +615,26 @@ test_that("regressors named like the horizon groups of other regressors keep the
   expect_true(all(unlist(setup$horizon_group) %in% names(setup$group)))
 })
 
+test_that("user-defined predict_model methods for subclasses do not get the parent's specs", {
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  names(data_train) <- c("Ozone", "a", "b")
+  fit <- lm(Ozone ~ a + b, data = data_train)
+  model <- fit
+  class(model) <- c("my_lm_sub", class(fit))
+  # The predict method renames the features, so the lm specs (a, b) do not fit x_train
+  assign("predict_model.my_lm_sub", function(x, newdata) {
+    predict(fit, setNames(as.data.frame(newdata), c("a", "b")))
+  }, envir = globalenv())
+  on.exit(rm("predict_model.my_lm_sub", envir = globalenv()))
+  expect_null(get_feature_specs(NULL, model))
+  explanation <- explain(
+    model, x_explain_reg, x_train_reg,
+    approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+  )
+  expected <- predict(fit, setNames(as.data.frame(x_explain_reg), c("a", "b")))
+  expect_equal(unname(explanation$pred_explain), unname(expected))
+})
+
 test_that("user-defined predict_model methods work without a model checker", {
   data_train <- cbind(Ozone = y_train_reg, x_train_reg)
   fit <- lm(Ozone ~ Solar.R + Wind, data = data_train)
@@ -640,6 +660,16 @@ test_that("explain_forecast() gives an error when xreg has a column named as y",
       seed = 1, verbose = NULL
     ),
     "must differ from those of"
+  )
+  # Without lags of the xreg column and without grouping of the lags, the names do not clash either
+  xreg_wind <- data_arima[1:152, "Wind"]
+  model_wind <- forecast::Arima(data_arima$Temp[1:150], order = c(2, 0, 0), xreg = as.matrix(xreg_wind[1:150]))
+  expect_no_error(
+    explain_forecast(
+      model = model_wind, y = data_arima[1:150, "Temp"], xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
+      explain_y_lags = 2, explain_xreg_lags = 0, horizon = 2, approach = "independence", phi0 = c(77, 77),
+      seed = 1, group_lags = FALSE, verbose = NULL
+    )
   )
   # Without lags of y, the names cannot clash
   expect_no_error(

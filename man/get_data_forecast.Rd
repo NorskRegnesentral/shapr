@@ -11,7 +11,8 @@ get_data_forecast(
   explain_idx,
   explain_y_lags,
   explain_xreg_lags,
-  horizon
+  horizon,
+  group_lags = TRUE
 )
 }
 \arguments{
@@ -43,6 +44,10 @@ If \code{xreg != NULL}, denotes the number of lags that should be used for each 
 
 \item{horizon}{Numeric.
 The forecast horizon to explain. Passed to the \code{predict_model} function.}
+
+\item{group_lags}{Logical.
+If \code{TRUE} all lags of each variable are grouped together and explained as a group.
+If \code{FALSE} all lags of each variable are explained individually.}
 }
 \value{
 A list containing

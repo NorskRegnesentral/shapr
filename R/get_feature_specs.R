@@ -16,6 +16,13 @@ get_feature_specs <- function(get_model_specs, model, predict_model = NULL) {
   # With a custom predict_model, only use the specs of the model's own class, as the specs of a parent class
   # may not fit the model (e.g. rms::ols inherits from lm). The checks are then disabled, as before.
   if (!is.null(predict_model) && !identical(model_class0, class(model)[1])) model_class0 <- NA_character_
+  # Likewise when the native predict_model comes from a subclass of the class with the specs, e.g. a user-defined
+  # predict_model.foo() for a model of class c("foo", "lm"), as it may expect other features than the lm specs
+  predict_class0 <- get_native_model_class(model, supported_models[predict_model == TRUE, model_class])
+  if (is.null(predict_model) && !is.na(model_class0) && !is.na(predict_class0) &&
+    match(predict_class0, class(model)) < match(model_class0, class(model))) {
+    model_class0 <- NA_character_
+  }
 
   # get_model_specs
   if (!is.function(get_model_specs) &&
