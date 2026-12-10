@@ -2,21 +2,19 @@
 % Please edit documentation in R/get_predict_model.R
 \name{get_native_model_class}
 \alias{get_native_model_class}
-\title{Get the Natively Supported Class of a Model}
+\title{Get the Class Whose Native Methods Are Used for a Model}
 \usage{
-get_native_model_class(model, supported_classes)
+get_native_model_class(model)
 }
 \arguments{
 \item{model}{A model object.}
-
-\item{supported_classes}{Character vector. The classes with a native method.}
 }
 \value{
-The class whose native method to use, or \code{NA} if the model is not natively supported.
-Multi-response \code{lm} models (\code{mlm}) do not use the \code{lm} methods, as they assume a single response,
-and \code{fc_model} only covers ARIMA models from the \code{forecast} package (not e.g. \code{forecast::ets()}).
+Character. The class whose native methods to use.
 }
 \description{
-Uses the first supported class, so subclasses (e.g. \code{bam} from \code{gam}, \code{negbin} from \code{glm}) are supported.
+Usually the first class of the model. Some subclasses use the native methods of their parent class:
+\code{bam} from \code{mgcv::bam()} those of \code{gam}, \code{negbin} from \code{MASS::glm.nb()} those of \code{glm}, and \code{forecast_ARIMA}
+from \code{forecast::Arima()} (\code{forecast} < 9) those of \code{Arima}.
 }
 \keyword{internal}

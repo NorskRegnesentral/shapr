@@ -531,60 +531,6 @@ test_that("subclasses of supported models are supported", {
   }
 })
 
-test_that("multi-response lm models work with a custom predict_model", {
-  data_train <- cbind(Ozone = y_train_reg, Temp = data_reg[1:30, Temp], x_train_reg)
-  model <- lm(cbind(Ozone, Temp) ~ Solar.R + Wind, data = data_train)
-  predict_ozone <- function(x, newdata) predict(x, as.data.frame(newdata))[, "Ozone"]
-  # The lm methods must not be used for mlm models, as their response is not a single column
-  explanation <- explain(
-    model, x_explain_reg, x_train_reg,
-    approach = "independence", phi0 = phi0_reg, seed = 123, predict_model = predict_ozone, verbose = NULL
-  )
-  expect_equal(unname(explanation$pred_explain), unname(predict_ozone(model, x_explain_reg)))
-  # A user-defined predict_model.mlm() is used, instead of rejecting mlm models
-  assign("predict_model.mlm", predict_ozone, envir = globalenv())
-  on.exit(rm("predict_model.mlm", envir = globalenv()))
-  expect_identical(get_native_model_class(model, c("mlm", "lm")), "mlm")
-  explanation_mlm <- explain(
-    model, x_explain_reg, x_train_reg,
-    approach = "independence", phi0 = phi0_reg, seed = 123, get_model_specs = NA, verbose = NULL
-  )
-  expect_equal(unname(explanation_mlm$pred_explain), unname(predict_ozone(model, x_explain_reg)))
-})
-
-test_that("models inheriting from lm work with a custom predict_model", {
-  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  fit <- lm(Ozone ~ Solar.R + Wind, data = data_train)
-  # Like e.g. rms::ols, which inherits from lm but is not a regular lm object
-  model <- structure(list(coefficients = coef(fit)), class = c("my_model", "lm"))
-  predict_my_model <- function(x, newdata) {
-    as.vector(cbind(1, as.matrix(newdata)) %*% x$coefficients)
-  }
-  explanation <- explain(
-    model, x_explain_reg, x_train_reg,
-    approach = "independence", phi0 = phi0_reg, seed = 123, predict_model = predict_my_model, verbose = NULL
-  )
-  expect_equal(unname(explanation$pred_explain), unname(predict(fit, x_explain_reg)))
-})
-
-test_that("forecast models other than ARIMA are not treated as natively supported", {
-  skip_if_not_installed("forecast")
-  model <- forecast::ets(data_arima$Temp[1:150])
-  skip_if_not(inherits(model, "fc_model"))
-  # Before, ets models (class c("fc_model", "ets")) were sent to the Arima methods
-  expect_true(is.na(get_native_model_class(model, c("fc_model", "Arima"))))
-  # A later class with its own methods is still used
-  expect_equal(get_native_model_class(model, c("fc_model", "Arima", "ets")), "ets")
-  expect_error(
-    explain_forecast(
-      model = model, y = data_arima[1:150, "Temp"], train_idx = 3:148, explain_idx = 149:150,
-      explain_y_lags = 2, horizon = 1, approach = "independence", phi0 = 77, seed = 1, group_lags = FALSE,
-      verbose = NULL
-    ),
-    "not natively supported"
-  )
-})
-
 test_that("ar models of order 0 give a clear error", {
   set.seed(1)
   y <- data.table::data.table(y = rnorm(120))
@@ -623,57 +569,6 @@ test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
   expect_equal(nrow(predict_model(model, newdata = matrix(numeric(0), 0, 1), newreg = NULL, horizon = 1)), 0)
 })
 
-test_that("user-defined predict_model methods for subclasses do not get the parent's specs", {
-  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  names(data_train) <- c("Ozone", "a", "b")
-  fit <- lm(Ozone ~ a + b, data = data_train)
-  model <- fit
-  class(model) <- c("my_lm_sub", class(fit))
-  # The predict method renames the features, so the lm specs (a, b) do not fit x_train
-  assign("predict_model.my_lm_sub", function(x, newdata) {
-    predict(fit, setNames(as.data.frame(newdata), c("a", "b")))
-  }, envir = globalenv())
-  on.exit(rm("predict_model.my_lm_sub", envir = globalenv()))
-  expect_null(get_feature_specs(NULL, model))
-  explanation <- explain(
-    model, x_explain_reg, x_train_reg,
-    approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
-  )
-  expected <- predict(fit, setNames(as.data.frame(x_explain_reg), c("a", "b")))
-  expect_equal(unname(explanation$pred_explain), unname(expected))
-})
-
-test_that("a parent's model checker does not apply when a subclass has its own predict_model", {
-  skip_if_not_installed("ranger")
-  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  data_train$Ozone_cat <- factor(cut(data_train$Ozone, 3, labels = FALSE))
-  model <- ranger::ranger(Ozone_cat ~ Solar.R + Wind, data = data_train, probability = TRUE, num.trees = 10)
-  class(model) <- c("my_ranger_prob", class(model))
-  # Explains the probability of the first class of a three-class forest, which model_checker.ranger() rejects
-  assign("predict_model.my_ranger_prob", function(x, newdata) {
-    predict(x, as.data.frame(newdata))$predictions[, 1]
-  }, envir = globalenv())
-  on.exit(rm("predict_model.my_ranger_prob", envir = globalenv()))
-  explanation <- explain(
-    model, x_explain_reg, x_train_reg,
-    approach = "independence", phi0 = 0.5, seed = 123, get_model_specs = NA, verbose = NULL
-  )
-  expect_length(explanation$pred_explain, 2)
-})
-
-test_that("user-defined predict_model methods work without a model checker", {
-  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  fit <- lm(Ozone ~ Solar.R + Wind, data = data_train)
-  model <- structure(list(fit = fit), class = "my_unchecked")
-  assign("predict_model.my_unchecked", function(x, newdata) predict(x$fit, newdata), envir = globalenv())
-  on.exit(rm("predict_model.my_unchecked", envir = globalenv()))
-  explanation <- explain(
-    model, x_explain_reg, x_train_reg,
-    approach = "independence", phi0 = phi0_reg, seed = 123, get_model_specs = NA, verbose = NULL
-  )
-  expect_equal(unname(explanation$pred_explain), unname(predict(fit, x_explain_reg)))
-})
-
 test_that("explain_forecast() gives an error when column names may clash with the internal names", {
   expect_no_error(check_forecast_column_names(c("Temp", "Wind", "Solar.R", "Wind.speed")))
   # Equal names, a lag or horizon group name (<column>.<number>), and a forecast name (<column>.F<number>)
@@ -692,51 +587,5 @@ test_that("explain_forecast() gives an error when column names may clash with th
       seed = 1, verbose = NULL
     ),
     "Please rename the column"
-  )
-})
-
-test_that("the model checker of a parent class still applies to subclasses", {
-  skip_if_not_installed("ranger")
-  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  data_train$Ozone_cat <- factor(cut(data_train$Ozone, 3, labels = FALSE))
-  model <- ranger::ranger(Ozone_cat ~ Solar.R + Wind, data = data_train, probability = TRUE, num.trees = 10)
-  class(model) <- c("my_ranger", class(model))
-  # Three-class probability forests are not supported, also when the model is a subclass of ranger,
-  # and also when get_model_specs is skipped
-  expect_error(
-    explain(model, x_explain_reg, x_train_reg, approach = "independence", phi0 = 0.5, seed = 123, verbose = NULL),
-    "multi-classification"
-  )
-  expect_error(
-    explain(model, x_explain_reg, x_train_reg,
-      approach = "independence", phi0 = 0.5, seed = 123, get_model_specs = NA, verbose = NULL
-    ),
-    "multi-classification"
-  )
-})
-
-test_that("subclasses fall back to no feature checks when the parent class's specs do not fit", {
-  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  model <- lm(Ozone ~ Solar.R + Wind, data = data_train)
-  # Without the dataClasses of the terms, the lm specs give an error, but predict.lm() still works
-  attr(model$terms, "dataClasses") <- NULL
-  class(model) <- c("my_lm", class(model))
-  expect_null(get_feature_specs(NULL, model))
-  # Specs that setup would reject, e.g. factor_levels that is not a list, also make the checks fall back
-  expect_false(consistent_feature_specs(list(labels = "x", classes = c(x = "numeric"), factor_levels = c(x = "a"))))
-  explanation <- explain(
-    model, x_explain_reg, x_train_reg,
-    approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
-  )
-  expect_equal(unname(explanation$pred_explain), unname(predict(model, x_explain_reg)))
-})
-
-test_that("errors from a parent class's predict_model say that it was inherited", {
-  model <- structure(list(), class = c("my_glm", "glm", "lm"))
-  expect_error(
-    explain(model, x_explain_reg, x_train_reg,
-      approach = "independence", phi0 = phi0_reg, seed = 123, get_model_specs = NA, verbose = NULL
-    ),
-    "which `my_glm` inherits from"
   )
 })

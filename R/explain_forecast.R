@@ -123,7 +123,7 @@ explain_forecast <- function(model,
   }
 
   # Gets and check feature specs from the model
-  feature_specs <- get_feature_specs(get_model_specs, model, predict_model)
+  feature_specs <- get_feature_specs(get_model_specs, model)
 
   # Set up default values for train_idx if it is not explicitly set by the user.
   if (is.null(train_idx)) {
