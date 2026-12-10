@@ -8,9 +8,12 @@
 \alias{predict_model.ar}
 \alias{predict_model.Arima}
 \alias{predict_model.fc_model}
+\alias{predict_model.forecast_ARIMA}
 \alias{predict_model.glm}
+\alias{predict_model.negbin}
 \alias{predict_model.lm}
 \alias{predict_model.gam}
+\alias{predict_model.bam}
 \alias{predict_model.ranger}
 \alias{predict_model.workflow}
 \alias{predict_model.xgboost}
@@ -46,11 +49,17 @@ predict_model(x, newdata, ...)
 
 \method{predict_model}{fc_model}(x, newdata, newreg, horizon, ...)
 
+\method{predict_model}{forecast_ARIMA}(x, newdata, newreg, horizon, ...)
+
 \method{predict_model}{glm}(x, newdata, ...)
+
+\method{predict_model}{negbin}(x, newdata, ...)
 
 \method{predict_model}{lm}(x, newdata, ...)
 
 \method{predict_model}{gam}(x, newdata, ...)
+
+\method{predict_model}{bam}(x, newdata, ...)
 
 \method{predict_model}{ranger}(x, newdata, ...)
 

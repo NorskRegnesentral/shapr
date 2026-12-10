@@ -26,3 +26,15 @@ get_model_specs.gam <- function(x) {
 model_checker.gam <- function(x) {
   NULL
 }
+
+#' @rdname predict_model
+#' @export
+predict_model.bam <- function(x, newdata, ...) {
+  predict_model.gam(x, newdata, ...)
+}
+
+#' @rdname get_model_specs
+#' @export
+get_model_specs.bam <- function(x) {
+  get_model_specs.gam(x)
+}

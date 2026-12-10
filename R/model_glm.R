@@ -21,3 +21,15 @@ get_model_specs.glm <- function(x) {
 model_checker.glm <- function(x) {
   NULL
 }
+
+#' @rdname predict_model
+#' @export
+predict_model.negbin <- function(x, newdata, ...) {
+  predict_model.glm(x, newdata, ...)
+}
+
+#' @rdname get_model_specs
+#' @export
+get_model_specs.negbin <- function(x) {
+  get_model_specs.glm(x)
+}

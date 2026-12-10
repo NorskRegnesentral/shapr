@@ -8,7 +8,7 @@ get_predict_model <- function(predict_model, model) {
   # Check that predict_model provides the right output format (R and Python)
   # Return the predict_model to use subsequently (R only)
 
-  model_class0 <- get_native_model_class(model)
+  model_class0 <- class(model)[1]
 
   # Check predict_model
   if (!(is.function(predict_model)) &&
@@ -85,22 +85,4 @@ test_predict_model <- function(x_test, predict_model, model, internal) {
       )
     )
   }
-}
-
-#' Get the Class Whose Native Methods Are Used for a Model
-#'
-#' Usually the first class of the model. Some subclasses use the native methods of their parent class:
-#' `bam` from `mgcv::bam()` those of `gam`, `negbin` from `MASS::glm.nb()` those of `glm`, and `forecast_ARIMA`
-#' from `forecast::Arima()` (`forecast` < 9) those of `Arima`.
-#'
-#' @param model A model object.
-#'
-#' @return Character. The class whose native methods to use.
-#'
-#' @keywords internal
-get_native_model_class <- function(model) {
-  parent_classes <- c(bam = "gam", negbin = "glm", forecast_ARIMA = "Arima")
-  model_class <- class(model)[1]
-  if (model_class %in% names(parent_classes)) model_class <- parent_classes[[model_class]]
-  return(model_class)
 }
