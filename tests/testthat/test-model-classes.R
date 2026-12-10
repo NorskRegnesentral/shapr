@@ -531,6 +531,21 @@ test_that("subclasses of supported models are supported", {
   }
 })
 
+test_that("forecast::Arima models with the class layout of forecast < 9 are supported", {
+  skip_if_not_installed("forecast")
+  model_old <- model_forecast_ARIMA_temp
+  class(model_old) <- c("forecast_ARIMA", "ARIMA", "Arima") # forecast >= 9 adds "fc_model" first
+  expect_true("forecast_ARIMA" %in% get_supported_models()[get_model_specs == TRUE, model_class])
+  explain_model <- function(model) {
+    explain_forecast(
+      testing = TRUE, model = model, y = data_arima[1:150, "Temp"], xreg = data_arima[, "Wind"],
+      train_idx = 2:148, explain_idx = 149:150, explain_y_lags = 2, explain_xreg_lags = 2, horizon = 2,
+      approach = "independence", phi0 = p0_ar[1:2], seed = 1
+    )
+  }
+  expect_equal(explain_model(model_old)$pred_explain, explain_model(model_forecast_ARIMA_temp)$pred_explain)
+})
+
 test_that("ar models of order 0 give a clear error", {
   set.seed(1)
   y <- data.table::data.table(y = rnorm(120))
