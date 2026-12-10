@@ -8,9 +8,12 @@
 \alias{get_model_specs.ar}
 \alias{get_model_specs.Arima}
 \alias{get_model_specs.fc_model}
+\alias{get_model_specs.forecast_ARIMA}
 \alias{get_model_specs.glm}
+\alias{get_model_specs.negbin}
 \alias{get_model_specs.lm}
 \alias{get_model_specs.gam}
+\alias{get_model_specs.bam}
 \alias{get_model_specs.ranger}
 \alias{get_model_specs.workflow}
 \alias{get_model_specs.xgboost}
@@ -27,11 +30,17 @@ get_model_specs(x)
 
 \method{get_model_specs}{fc_model}(x)
 
+\method{get_model_specs}{forecast_ARIMA}(x)
+
 \method{get_model_specs}{glm}(x)
+
+\method{get_model_specs}{negbin}(x)
 
 \method{get_model_specs}{lm}(x)
 
 \method{get_model_specs}{gam}(x)
+
+\method{get_model_specs}{bam}(x)
 
 \method{get_model_specs}{ranger}(x)
 

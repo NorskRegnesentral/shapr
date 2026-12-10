@@ -5,11 +5,7 @@ predict_model.glm <- function(x, newdata, ...) {
     cli::cli_abort("The {.pkg stats} package is required for predicting stats models.")
   }
 
-  if (x$family[[1]] == "binomial") {
-    predict(x, as.data.frame(newdata), type = "response")
-  } else {
-    predict(x, as.data.frame(newdata))
-  }
+  predict(x, as.data.frame(newdata), type = "response")
 }
 
 #' @rdname get_model_specs
@@ -24,4 +20,16 @@ get_model_specs.glm <- function(x) {
 #' @export
 model_checker.glm <- function(x) {
   NULL
+}
+
+#' @rdname predict_model
+#' @export
+predict_model.negbin <- function(x, newdata, ...) {
+  predict_model.glm(x, newdata, ...)
+}
+
+#' @rdname get_model_specs
+#' @export
+get_model_specs.negbin <- function(x) {
+  get_model_specs.glm(x)
 }

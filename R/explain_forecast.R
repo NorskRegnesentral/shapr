@@ -23,6 +23,8 @@
 #' including the observations to be explained.
 #' As exogenous variables are used contemporaneously when producing a forecast,
 #' this item should contain nrow(y) + horizon rows.
+#' The column names of `y` and `xreg` must be distinct, and none may be another column name followed by `.` and a
+#' number (e.g. `Wind` and `Wind.1`), as shapr names the lags and forecasts internally from the column names.
 #'
 #' @param train_idx Numeric vector.
 #' The row indices in data and reg denoting points in time to use when estimating the conditional expectations in
@@ -322,6 +324,8 @@ get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, e
     xreg <- matrix(NA, max(nrow(y), max(c(train_idx, explain_idx)) + horizon), 0)
   }
 
+  check_forecast_column_names(c(colnames(y), colnames(xreg)))
+
   max_lag <- max(c(explain_y_lags, explain_xreg_lags))
 
   if (any(c(train_idx, explain_idx) < max_lag) ||
@@ -353,7 +357,8 @@ get_data_forecast <- function(y, xreg, train_idx, explain_idx, explain_y_lags, e
     xreg = xreg,
     group = reg_fcast$group,
     horizon_group = reg_fcast$horizon_group,
-    shap_names = names(data_lag$group),
+    # All xreg columns get a group (also those without lags, through their forecasts), after the lagged y
+    shap_names = c(setdiff(names(data_lag$group), colnames(xreg)), colnames(xreg)),
     n_endo = ncol(data_lag$lagged),
     x_train = cbind(
       data.table::as.data.table(data_lag$lagged[train_idx, , drop = FALSE]),
@@ -425,6 +430,43 @@ reg_forecast_setup <- function(x, horizon, group) {
   }
   colnames(fcast) <- names
   return(list(fcast = fcast, group = group, horizon_group = horizon_group))
+}
+
+#' Check the Column Names of y and xreg in a Forecast
+#'
+#' The lags, forecasts and groups are named `<column>.<lag>`, `<column>.F<horizon>` and `<column>.<horizon>`.
+#' So the column names must be distinct, and no name may be another column name followed by `.` and a number
+#' (e.g. `Wind` and `Wind.1`), or the internal names are not unique.
+#'
+#' @param column_names Character vector. The column names of `y` and `xreg`.
+#'
+#' @return `NULL`, invisibly. Gives an error if the names may clash.
+#'
+#' @keywords internal
+check_forecast_column_names <- function(column_names) {
+  is_derived_name <- function(name, other) {
+    startsWith(name, paste0(other, ".")) && grepl("^F?[0-9]+$", substring(name, nchar(other) + 2))
+  }
+  clashing_names <- column_names[duplicated(column_names)]
+  for (name in column_names) {
+    for (other in setdiff(column_names, name)) {
+      if (is_derived_name(name, other)) clashing_names <- c(clashing_names, name)
+    }
+  }
+  clashing_names <- unique(clashing_names)
+  if (length(clashing_names) > 0) {
+    cli::cli_abort(c(
+      paste(
+        "The column names of {.arg y} and {.arg xreg} must be distinct, and none may be another column name",
+        "followed by `.` and a number (e.g. `Wind` and `Wind.1`)."
+      ),
+      "i" = paste(
+        "shapr names the lags, forecasts and groups internally from the column names, so they must be unique",
+        "to ensure correct calculations. Please rename the column{?s} {.val {clashing_names}}."
+      )
+    ))
+  }
+  return(invisible(NULL))
 }
 
 #' Set up user provided groups for explanation in a forecast model.
