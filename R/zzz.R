@@ -158,7 +158,6 @@
       "relevant_features",
       "i.N",
       "prob",
-      "shapley_weight_norm",
       "L",
       "N_S",
       "paired_shap_sampling",

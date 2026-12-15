@@ -21,7 +21,4 @@ let \code{m_k} be the size of \code{C_k}. The asymmetric Shapley value is
 \frac{1}{m_k {m_k-1 \choose |T|}} [v(E_k \cup T \cup \{i\}) - v(E_k \cup T)].}
 This averages marginal contributions over all permissible feature orders without enumerating those orders.
 }
-\author{
-Lars Henry Berge Olsen
-}
 \keyword{internal}

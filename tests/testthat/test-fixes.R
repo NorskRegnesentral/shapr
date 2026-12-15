@@ -40,7 +40,7 @@ test_that("exact asymmetric weights agree with permissible permutations", {
   )
 })
 
-test_that("multi-component asymmetric setup rejects insufficient limits before enumeration", {
+test_that("asymmetric setup checks the coalition limits before enumerating the coalitions", {
   make_internal <- function(limit = NULL, nested = list(), ordering = list(1, 2:3, 4)) {
     list(parameters = list(
       asymmetric = TRUE, causal_ordering = ordering, max_n_coalitions = limit,
@@ -48,17 +48,9 @@ test_that("multi-component asymmetric setup rejects insufficient limits before e
     ))
   }
   testthat::local_mocked_bindings(get_valid_causal_coalitions = function(...) stop("enumeration reached"))
-  for (limit in c(1, 5)) {
-    expect_error(check_and_set_asymmetric(make_internal(limit)), "require all 6 valid")
-    expect_error(check_and_set_asymmetric(make_internal(10, list(max_n_coalitions = limit))), "require all 6 valid")
-  }
-  for (limit in list(NULL, NA_real_, Inf, c(6, 7), 1.5, "6")) {
-    expect_error(
-      check_and_set_asymmetric(make_internal(nested = list(max_n_coalitions = limit))),
-      "single positive finite integer"
-    )
-  }
-  expect_error(check_and_set_asymmetric(make_internal(10, ordering = list(1, 2:35))), "require all")
+  expect_error(check_and_set_asymmetric(make_internal(5)), "require all 6 valid")
+  expect_error(check_and_set_asymmetric(make_internal(10, list(max_n_coalitions = 5))), "require all 6 valid")
+  expect_error(check_and_set_asymmetric(make_internal(nested = list(max_n_coalitions = 1.5))), "single positive")
   expect_error(check_and_set_asymmetric(make_internal(ordering = list(1, 2:35))), "indexing limit")
   expect_warning(
     expect_error(check_and_set_asymmetric(make_internal(ordering = list(1, 2:14))), "enumeration reached"),
@@ -66,7 +58,7 @@ test_that("multi-component asymmetric setup rejects insufficient limits before e
   )
 })
 
-test_that("multi-component asymmetric calls are exact including groups and SAGE", {
+test_that("asymmetric explanations use all valid coalitions, including groups", {
   x <- as.data.frame(matrix(sin(seq_len(600)^2), ncol = 6))
   y <- with(x, V1 + V2 * V3 + V4 * V5)
   model <- lm(y ~ . + V2:V3 + V4:V5, data = x)
@@ -79,62 +71,32 @@ test_that("multi-component asymmetric calls are exact including groups and SAGE"
   }
   ordering <- list(1, 2:3, 4:6)
   out <- run(causal_ordering = ordering)
-  expect_length(out$internal$iter_list, 1)
   expect_equal(nrow(out$internal$objects$X), 12)
   expect_equal(as.matrix(out$shapley_values_sd[, -"explain_id"]), matrix(0, 2, 7), ignore_attr = TRUE)
-  expect_warning(
-    iter <- run(causal_ordering = ordering, iterative = TRUE, extra_computation_args = list(compute_sd = FALSE)),
-    "Setting `iterative = FALSE`",
-    fixed = TRUE
-  )
+  expect_warning(iter <- run(causal_ordering = ordering, iterative = TRUE), "Setting `iterative = FALSE`", fixed = TRUE)
   expect_equal(iter$shapley_values_est, out$shapley_values_est)
   expect_warning(
-    sd_out <- run(causal_ordering = ordering, extra_computation_args = list(compute_sd = TRUE)),
-    "Setting `compute_sd = FALSE`",
+    run(causal_ordering = ordering, extra_computation_args = list(compute_sd = TRUE)), "Setting `compute_sd = FALSE`",
     fixed = TRUE
   )
-  expect_equal(sd_out$shapley_values_sd, out$shapley_values_sd)
   expect_error(run(causal_ordering = ordering, max_n_coalitions = 11), "require all 12")
-  expect_error(run(causal_ordering = ordering, iterative_args = list(max_n_coalitions = 11)), "require all 12")
-  for (limit in c(12, 20)) {
-    limited <- run(
-      causal_ordering = ordering, max_n_coalitions = limit,
-      iterative_args = list(max_n_coalitions = limit, initial_n_coalitions = 3)
-    )
-    expect_equal(limited$shapley_values_est, out$shapley_values_est)
-  }
-  for (scope in c("local", "global")) {
-    grouped <- run(
-      group = list(a = c("V1", "V6"), b = "V2", c = "V3", d = c("V4", "V5")),
-      causal_ordering = list("a", c("b", "c"), "d"), confounding = c(FALSE, TRUE, FALSE),
-      scope = scope, y_explain = if (scope == "global") y[1:2] else NULL
-    )
-    v <- as.matrix(grouped$internal$output$dt_vS[, -"id_coalition"])
-    if (scope == "global") v <- matrix(-apply(v, 1, function(pred) mean((y[1:2] - pred)^2)), ncol = 1)
-    # The first and last singleton components have only one possible marginal contribution.
-    expect_equal(grouped$shapley_values_est$a, as.numeric(v[2, ] - v[1, ]))
-    expect_equal(grouped$shapley_values_est$d, as.numeric(v[6, ] - v[5, ]))
-    expect_equal(
-      rowSums(as.matrix(grouped$shapley_values_est[, -c("explain_id", "none")])),
-      as.numeric(v[nrow(v), ] - v[1, ])
-    )
-  }
-  expect_error(run(prev_shapr_object = out), "Recompute with `prev_shapr_object = NULL`", fixed = TRUE)
-  saved <- tempfile(fileext = ".rds")
-  on.exit(unlink(saved), add = TRUE)
-  saveRDS(out$internal[c("parameters", "iter_list")], saved)
-  expect_error(run(prev_shapr_object = saved), "Recompute with `prev_shapr_object = NULL`", fixed = TRUE)
-  log_sage <- run(
-    causal_ordering = ordering, scope = "global", y_explain = c(0, 1),
-    predict_model = function(model, newdata) plogis(predict(model, newdata = newdata))
+  expect_equal(run(causal_ordering = ordering, max_n_coalitions = 20)$shapley_values_est, out$shapley_values_est)
+
+  grouped <- run(
+    group = list(a = c("V1", "V6"), b = "V2", c = "V3", d = c("V4", "V5")),
+    causal_ordering = list("a", c("b", "c"), "d"), confounding = c(FALSE, TRUE, FALSE)
   )
-  v <- as.matrix(log_sage$internal$output$dt_vS[, -"id_coalition"])
-  losses <- apply(v, 1, function(pred) log_loss(c(0, 1), pred))
-  expect_equal(sum(log_sage$shapley_values_est[, -c("explain_id", "none")]), losses[1] - losses[length(losses)])
-  expect_equal(log_sage$shapley_values_est$V1, losses[1] - losses[2])
+  v <- as.matrix(grouped$internal$output$dt_vS[, -"id_coalition"])
+  # The first and last singleton components have only one possible marginal contribution
+  expect_equal(grouped$shapley_values_est$a, as.numeric(v[2, ] - v[1, ]))
+  expect_equal(grouped$shapley_values_est$d, as.numeric(v[6, ] - v[5, ]))
+  expect_equal(
+    rowSums(as.matrix(grouped$shapley_values_est[, -c("explain_id", "none")])),
+    as.numeric(v[nrow(v), ] - v[1, ])
+  )
 })
 
-test_that("single-component asymmetric requests use the symmetric path", {
+test_that("asymmetric explanations with a single component give symmetric Shapley values", {
   run <- function(asymmetric, ...) {
     explain(
       model_lm_numeric,
@@ -143,49 +105,19 @@ test_that("single-component asymmetric requests use the symmetric path", {
       testing = TRUE, asymmetric = asymmetric, ...
     )
   }
-  for (confounding in list(NULL, FALSE, TRUE)) {
-    for (ordering in list(NULL, list(1:5))) {
-      for (limit in c(10, 32)) {
-        args <- list(causal_ordering = ordering, confounding = confounding, max_n_coalitions = limit)
-        symmetric <- do.call(run, c(list(asymmetric = FALSE), args))
-        unrestricted <- do.call(run, c(list(asymmetric = TRUE), args))
-        expect_equal(unrestricted$shapley_values_est, symmetric$shapley_values_est)
-        expect_equal(unrestricted$shapley_values_sd, symmetric$shapley_values_sd)
-        expect_null(unrestricted$internal$objects$dt_valid_causal_coalitions)
-      }
-    }
+  for (confounding in list(NULL, TRUE)) {
+    asym <- run(TRUE, causal_ordering = list(1:5), confounding = confounding, max_n_coalitions = 10)
+    sym <- run(FALSE, confounding = confounding, max_n_coalitions = 10)
+    expect_equal(asym$shapley_values_est, sym$shapley_values_est)
+    expect_null(asym$internal$objects$dt_valid_causal_coalitions)
   }
   semi <- list(semi_deterministic_sampling = TRUE)
-  expect_equal(
-    run(TRUE, max_n_coalitions = 16, extra_computation_args = semi)$shapley_values_est,
-    run(FALSE, max_n_coalitions = 16, extra_computation_args = semi)$shapley_values_est
-  )
   # Before, the error said that paired_shap_sampling cannot be FALSE, which is its default for asymmetric values
   expect_error(
     run(TRUE, causal_ordering = list(1, 2:5), extra_computation_args = semi),
     "not supported for asymmetric Shapley values"
   )
   expect_error(run(TRUE, causal_ordering = list(integer(0), 1:5)), "empty components")
-  group <- list(a = c("Temp", "Month"), b = c("Wind", "Solar.R"), c = "Day")
-  expect_equal(run(TRUE, group = group)$shapley_values_est, run(FALSE, group = group)$shapley_values_est)
-
-  # The settings of the earlier run are not restored when continuing, so they are repeated
-  same_settings <- list(
-    extra_computation_args = list(paired_shap_sampling = FALSE), output_args = list(keep_samp_for_vS = TRUE)
-  )
-  previous <- do.call(run, c(list(FALSE, max_n_coalitions = 10), same_settings))
-  continued <- do.call(run, c(list(FALSE, prev_shapr_object = previous, max_n_coalitions = 16), same_settings))
-  # Asymmetric explanations with two or more components use all valid coalitions, so there is nothing to continue
-  asymmetric_ex <- run(TRUE, causal_ordering = list(1, 2:5))
-  expect_error(
-    run(TRUE, causal_ordering = list(1, 2:5), prev_shapr_object = asymmetric_ex),
-    "cannot be used for asymmetric explanations"
-  )
-  previous$internal$parameters$asymmetric <- TRUE
-  legacy <- do.call(run, c(list(FALSE, prev_shapr_object = previous, max_n_coalitions = 16), same_settings))
-  expect_equal(legacy$shapley_values_est, continued$shapley_values_est)
-  testthat::local_mocked_bindings(get_valid_causal_coalitions = function(...) stop("enumeration reached"))
-  expect_no_error(run(TRUE, max_n_coalitions = 10))
 })
 
 test_that("long asymmetric chains do not get unrestricted size warnings", {

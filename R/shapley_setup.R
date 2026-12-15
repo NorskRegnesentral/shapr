@@ -563,7 +563,6 @@ coal_feature_mapper <- function(x, coal_feature_list) {
 #' @param causal_ordering List of integer vectors specifying the ordered feature/group components.
 #' @return Numeric matrix with one column per coalition and one row per feature/group plus the baseline row.
 #' @keywords internal
-#' @author Lars Henry Berge Olsen
 weight_matrix_asymmetric <- function(X, causal_ordering) {
   coalitions <- X[["coalitions"]]
   m <- length(unlist(causal_ordering))

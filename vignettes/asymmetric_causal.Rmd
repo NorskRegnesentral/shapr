@@ -89,14 +89,12 @@ $$
 $$
 This averages marginal contributions over all permissible orders without enumerating those orders.
 It requires all $1 + \sum_k (2^{m_k} - 1)$ valid coalitions.
-With two or more components, `shapr` therefore uses direct, non-iterative computation and does not support coalition subsampling.
+For asymmetric Shapley values, `shapr` therefore uses direct, non-iterative computation and does not support coalition subsampling.
 A smaller `max_n_coalitions` (including a limit in `iterative_args`) gives an error; a larger limit is capped at the valid count.
 Explicit `iterative = TRUE` or `extra_computation_args = list(compute_sd = TRUE)` requests give a warning and are disabled.
 The returned coalition-sampling standard deviations are zero, but the estimated coalition values may still have Monte Carlo or other estimation error.
 The cost remains exponential in the component sizes, so large components can be expensive.
 With a single component, the ordering is unrestricted and `shapr` uses its ordinary symmetric procedure, retaining `confounding` and the sampling and uncertainty options.
-Previously saved asymmetric explanations with multiple causal-ordering components must be recomputed rather than
-continued using `prev_shapr_object`.
 
 Finally, we remark that asymmetric conditional Shapley values are
 equivalent to asymmetric causal Shapley values (see below) when we only
@@ -1666,7 +1664,7 @@ plot_SV_several_approaches(explanations,
 
 We can use `max_n_coalitions` to specify/reduce the number of coalitions
 to use when computing symmetric marginal, conditional, and causal Shapley values.
-Asymmetric explanations with multiple causal-ordering components already use only coalitions that respect the
+Asymmetric explanations already use only coalitions that respect the
 causal ordering, and all of those valid coalitions must be used.
 
 In the example below, we demonstrate the sampling of coalitions for the
