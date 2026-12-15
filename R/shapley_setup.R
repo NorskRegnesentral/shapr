@@ -579,7 +579,7 @@ weight_matrix_asymmetric <- function(X, causal_ordering) {
       others <- component[component != i]
       for (t_size in seq(0, m_k - 1)) {
         # Index-based combn avoids its special interpretation of a single numeric feature index.
-        subsets <- lapply(asplit(utils::combn(length(others), t_size), 2), function(idx) others[idx])
+        subsets <- lapply(utils::combn(length(others), t_size, simplify = FALSE), function(idx) others[idx])
         with_i <- match(vapply(subsets, function(s) coalition_key(c(earlier, s, i)), character(1)), keys)
         without_i <- match(vapply(subsets, function(s) coalition_key(c(earlier, s)), character(1)), keys)
         if (anyNA(c(with_i, without_i))) {

@@ -922,6 +922,7 @@ check_and_set_asymmetric <- function(internal) {
   causal_ordering <- internal$parameters$causal_ordering
   max_n_coalitions <- internal$parameters$max_n_coalitions
   iterative_args <- internal$parameters$iterative_args
+  causal_sampling <- internal$parameters$causal_sampling
 
   n_valid <- get_max_n_coalitions_causal(causal_ordering)
   limits <- list(max_n_coalitions = max_n_coalitions)
@@ -944,7 +945,8 @@ check_and_set_asymmetric <- function(internal) {
   if (!is.finite(n_valid) || n_valid > .Machine$integer.max) {
     cli::cli_abort("The number of valid asymmetric coalitions exceeds the supported integer indexing limit.")
   }
-  if (n_valid > 5000) {
+  # Causal sampling is much slower per coalition, so warn at a lower count
+  if (n_valid > 5000 || (isTRUE(causal_sampling) && n_valid > 1000)) {
     cli::cli_warn(c(
       "The asymmetric explanation requires all {n_valid} valid coalitions and may be expensive.",
       "i" = "Coalition subsampling and iterative estimation are not supported for asymmetric explanations."
