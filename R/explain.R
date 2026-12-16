@@ -145,8 +145,8 @@
 #' `extra_computation_args` are taken from this call. For [explain_forecast()], `group_lags` and `group` are restored
 #' as well. With `iterative = FALSE`, the continuation adds the coalitions needed to reach `max_n_coalitions`.
 #' `model`, `x_train`, `x_explain` (and `y_explain`) must be the same as before, with the rows and columns in the same
-#' order;
-#' the data are checked.
+#' order. For [explain_forecast()], `y`, `xreg`, `train_idx`, `explain_idx`, the lags and `horizon` must be the same.
+#' The data are checked.
 #' Asymmetric explanations with two or more causal-ordering components cannot be continued,
 #' as they use all valid coalitions.
 #'

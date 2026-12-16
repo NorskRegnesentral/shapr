@@ -4,23 +4,19 @@
 \alias{get_data_fingerprint}
 \title{Fingerprint of the data, used to check that \code{prev_shapr_object} is continued with the same data}
 \usage{
-get_data_fingerprint(data, scope)
+get_data_fingerprint(internal)
 }
 \arguments{
-\item{data}{List with \code{x_train}, \code{x_explain} and optionally \code{y_explain}.}
-
-\item{scope}{String.
-Either \code{"local"} (default) or \code{"global"}.
-If \code{"local"}, \code{explain} computes standard (local) Shapley values that explain individual predictions, i.e.
-SHAP (Shapley Additive exPlanations)-style explanations.
-If \code{"global"}, \code{explain} instead computes SAGE values (Shapley Additive Global importancE), which explain the
-global model loss over the observations in \code{x_explain} rather than individual predictions.
-See the details section and \code{vignette("general_usage", package = "shapr")} for more information.}
+\item{internal}{List.
+Holds all parameters, data, functions and computed objects used within \code{\link[=explain]{explain()}}
+The list contains one or more of the elements \code{parameters}, \code{data}, \code{objects}, \code{iter_list}, \code{timing_list},
+\code{main_timing_list}, \code{output}, and \code{iter_timing_list}.}
 }
 \value{
-List of numeric vectors.
+Character string.
 }
 \description{
-A position-weighted sum per column, which is cheap and does not depend on how R serializes objects.
+A hash of the ordered data. For forecasts, it also covers the \code{y} and \code{xreg} histories and the indices, lags and
+horizon that the predictions use.
 }
 \keyword{internal}

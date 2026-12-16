@@ -241,7 +241,7 @@ setup <- function(x_train,
 
   internal <- get_extra_parameters(internal, type) # This includes both extra parameters and other objects
 
-  internal$parameters$data_fingerprint <- get_data_fingerprint(internal$data, internal$parameters$scope)
+  internal$parameters$data_fingerprint <- get_data_fingerprint(internal)
   # Before the other checks, which could otherwise fail with a misleading error when the data differ
   if (!is.null(prev_shapr_object)) check_prev_data(internal, prev_params)
 
@@ -2186,31 +2186,24 @@ get_approach_arg_names <- function(approach) {
 check_prev_data <- function(internal, prev_params) {
   params <- internal$parameters
 
-  # The fingerprints are compared column by column, allowing only for round-off
-  same_numbers <- function(a, b) {
-    if (is.null(a) || is.null(b)) {
-      return(is.null(a) && is.null(b))
-    }
-    # isTRUE() as infinite values give NaN differences
-    return(length(a) == length(b) && isTRUE(all(a == b | abs(a - b) <= 1e-12 * pmax(1, abs(a)))))
-  }
-  same_fingerprint <- function(x, y) {
-    return(identical(names(x), names(y)) && all(mapply(same_numbers, x, y)))
-  }
-
   # Objects saved by earlier versions have no fingerprint, so only their dimensions and feature names are compared
   same_data <- identical(params$n_train, prev_params$n_train) &&
     identical(params$n_explain, prev_params$n_explain) &&
     identical(params$feature_names, prev_params$feature_names) &&
-    (is.null(prev_params$data_fingerprint) || same_fingerprint(params$data_fingerprint, prev_params$data_fingerprint))
+    (is.null(prev_params$data_fingerprint) || identical(params$data_fingerprint, prev_params$data_fingerprint))
   if (!same_data) {
-    cli::cli_abort(c(
-      "The data differ from those used for {.arg prev_shapr_object}.",
-      "i" = paste(
+    hint <- if (identical(params$type, "forecast")) {
+      paste(
+        "Use the same {.arg y}, {.arg xreg}, {.arg train_idx}, {.arg explain_idx}, lags and {.arg horizon}",
+        "when continuing the estimation."
+      )
+    } else {
+      paste(
         "Use the same {.arg x_train} and {.arg x_explain} (and {.arg y_explain}),",
         "with the rows and columns in the same order, when continuing the estimation."
       )
-    ))
+    }
+    cli::cli_abort(c("The data differ from those used for {.arg prev_shapr_object}.", "i" = hint))
   }
 
   # Forecast objects saved before forecast_group was stored use the group given in the call, which must give the same
@@ -2231,30 +2224,24 @@ check_prev_data <- function(internal, prev_params) {
 
 #' Fingerprint of the data, used to check that `prev_shapr_object` is continued with the same data
 #'
-#' A position-weighted sum per column, which is cheap and does not depend on how R serializes objects.
+#' A hash of the ordered data. For forecasts, it also covers the `y` and `xreg` histories and the indices, lags and
+#' horizon that the predictions use.
 #'
-#' @param data List with `x_train`, `x_explain` and optionally `y_explain`.
-#' @inheritParams explain
-#' @return List of numeric vectors.
+#' @inheritParams default_doc_internal
+#' @return Character string.
 #' @keywords internal
-get_data_fingerprint <- function(data, scope) {
-  column_fingerprint <- function(x) {
-    if (!is.numeric(x)) x <- as.integer(as.factor(x))
-    position <- seq_along(x)
-    missing_value <- is.na(x)
-    # Missing values add a term of their own, so that e.g. replacing them with 0 changes the fingerprint
-    return(sum(as.numeric(x[!missing_value]) * position[!missing_value]) + pi * sum(position[missing_value]))
-  }
-  # In column order, as the saved coalitions and approach settings refer to the features by position
-  table_fingerprint <- function(x) {
-    return(vapply(x, column_fingerprint, numeric(1)))
-  }
-  data_fingerprint <- list(x_train = table_fingerprint(data$x_train), x_explain = table_fingerprint(data$x_explain))
+get_data_fingerprint <- function(internal) {
+  data <- internal$data
+  params <- internal$parameters
+
+  # The columns as plain lists, as the attributes of a data.table depend on how it was made
+  fingerprint_data <- list(x_train = as.list(data$x_train), x_explain = as.list(data$x_explain))
   # y_explain is only used for SAGE values
-  if (identical(scope, "global") && !is.null(data$y_explain)) {
-    data_fingerprint$y_explain <- column_fingerprint(data$y_explain)
+  if (identical(params$scope, "global")) fingerprint_data$y_explain <- data$y_explain
+  if (identical(params$type, "forecast")) {
+    fingerprint_data <- c(fingerprint_data, data[c("y", "xreg")], params[c("explain_idx", "explain_lags", "horizon")])
   }
-  return(data_fingerprint)
+  return(rlang::hash(fingerprint_data))
 }
 
 #' @keywords internal

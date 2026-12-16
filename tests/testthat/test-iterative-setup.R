@@ -542,6 +542,19 @@ test_that("prev_shapr_object continues with the settings and data of the previou
     "The data differ from those used for"
   )
 
+  # Also changes that keep a position-weighted sum per column
+  x_explain_1 <- x_explain_numeric
+  x_explain_1$Temp[1:3] <- c(1, 3, 2)
+  x_explain_2 <- x_explain_1
+  x_explain_2$Temp[1:3] <- c(2, 1, 3)
+  expect_error(
+    run(
+      prev_shapr_object = run(x_explain = x_explain_1, iterative_args = c(iterative_args, max_iter = 1)),
+      x_explain = x_explain_2
+    ),
+    "The data differ from those used for"
+  )
+
   # The saved coalitions refer to the features by position, so the columns must be in the same order
   expect_error(
     explain(
@@ -595,6 +608,21 @@ test_that("prev_shapr_object continues forecast explanations with their groups",
   ex_cont <- run(group = group, max_n_coalitions = 20, prev_shapr_object = ex_no_group)
   expect_null(ex_cont$internal$parameters$forecast_group)
   expect_equal(ex_cont$internal$parameters$shap_names, ex_no_group$internal$parameters$shap_names)
+})
+
+test_that("prev_shapr_object checks the forecast histories", {
+  # The model uses y[18] and y[19], which are not among the features
+  run <- function(y = data_arima$Temp, ...) {
+    explain_forecast(
+      model = model_arima_temp, y = y, xreg = data_arima[, "Wind"], train_idx = 5:10, explain_idx = 20,
+      explain_y_lags = 1, explain_xreg_lags = 1, horizon = 2, approach = "independence", phi0 = p0_ar[1:2],
+      seed = 1, verbose = NULL, max_n_coalitions = 6, iterative = FALSE, ...
+    )
+  }
+  ex_init <- run()
+  y_other <- data_arima$Temp
+  y_other[19] <- y_other[19] + 10
+  expect_error(run(y = y_other, prev_shapr_object = ex_init), "The data differ from those used for")
 })
 
 test_that("prev_shapr_object continues non-iterative estimation up to max_n_coalitions", {

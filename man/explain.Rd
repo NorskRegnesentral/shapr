@@ -158,8 +158,8 @@ message.
 \code{extra_computation_args} are taken from this call. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{group_lags} and \code{group} are restored
 as well. With \code{iterative = FALSE}, the continuation adds the coalitions needed to reach \code{max_n_coalitions}.
 \code{model}, \code{x_train}, \code{x_explain} (and \code{y_explain}) must be the same as before, with the rows and columns in the same
-order;
-the data are checked.
+order. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{y}, \code{xreg}, \code{train_idx}, \code{explain_idx}, the lags and \code{horizon} must be the same.
+The data are checked.
 Asymmetric explanations with two or more causal-ordering components cannot be continued,
 as they use all valid coalitions.}
 
