@@ -297,7 +297,8 @@ class Shapr:
         ----------
         idx : int, slice, or None, optional
             Indices of observations to include. If None, includes all observations.
-            If int, includes only that observation. If slice, includes the range.
+            If int, returns the explanation of that single observation (as `to_shap()[idx]`). If slice, includes the
+            range.
             Ignored when the explanation holds SAGE values, since SAGE produces a single global explanation.
 
         Returns
@@ -329,15 +330,17 @@ class Shapr:
 
         data = self._explanation_dict["internal"]["data"]["x_explain"]
 
-        if isinstance(idx, int):
-            shap_values_df = shap_values_df.iloc[[idx]]
-            data = data.iloc[[idx]]
-            base_values = shap_values_df["none"].values
+        # An int gives a single explanation (1D values, scalar base value), as `shap_exp[i]` does in shap,
+        # so it can be passed directly to e.g. `shap.plots.waterfall()`
+        if isinstance(idx, (int, np.integer)) and not isinstance(idx, (bool, np.bool_)):
+            shap_values_df = shap_values_df.iloc[int(idx)]
+            data = data.iloc[int(idx)]
+            base_values = float(shap_values_df["none"])
         elif isinstance(idx, slice):
             shap_values_df = shap_values_df.iloc[idx]
             data = data.iloc[idx]
             base_values = shap_values_df["none"].values
-        elif not idx:
+        elif idx is None:
             base_values = shap_values_df["none"].values
         else:
             raise TypeError("'idx' must be an int or slice.")
