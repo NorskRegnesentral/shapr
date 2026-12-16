@@ -199,7 +199,20 @@ If an object of class \code{shapr} is provided, or a string with a path to where
 then the function will use the previous object to continue the computation.
 This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
 want to continue the iterative estimation. See the
-\href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.}
+\href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
+The continued estimation uses the settings of \code{prev_shapr_object} that affect the estimates (e.g. \code{approach},
+\code{phi0}, \code{group}, \code{n_MC_samples}, the causal settings, \code{scope}, the approach-specific arguments except
+\code{regression.surrogate_n_comb}, \code{vaeac.folder_to_save_model} and \code{vaeac.model_description}, and the sampling
+options in \code{extra_computation_args}). Other values given in this call for these arguments are ignored with a
+message.
+\code{max_n_coalitions}, \code{iterative}, \code{iterative_args}, \code{seed}, \code{verbose}, \code{output_args} and the other
+\code{extra_computation_args} are taken from this call. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{group_lags} and \code{group} are restored
+as well. With \code{iterative = FALSE}, the continuation adds the coalitions needed to reach \code{max_n_coalitions}.
+\code{model}, \code{x_train}, \code{x_explain} (and \code{y_explain}) must be the same as before, with the rows and columns in the same
+order;
+the data are checked.
+Asymmetric explanations with two or more causal-ordering components cannot be continued,
+as they use all valid coalitions.}
 
 \item{asymmetric}{Logical.
 Not applicable for (regular) non-causal explanations.

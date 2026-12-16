@@ -495,6 +495,159 @@ test_that("output_verbose_NULL", {
   })
 })
 
+
+test_that("prev_shapr_object continues with the settings and data of the previous run", {
+  # Without testing = TRUE, which removes the data fingerprint
+  run <- function(x_explain = x_explain_numeric, verbose = NULL, ...) {
+    explain(
+      model = model_lm_numeric, x_explain = x_explain, x_train = x_train_numeric, approach = "gaussian",
+      phi0 = p0, seed = 1, iterative = TRUE, verbose = verbose, ...
+    )
+  }
+  iterative_args <- list(initial_n_coalitions = 6, fixed_n_coalitions_per_iter = 4, convergence_tol = 1e-10)
+  ex_init <- run(
+    n_MC_samples = 50, gaussian.mu = rep(1, 5), extra_computation_args = list(paired_shap_sampling = FALSE),
+    iterative_args = c(iterative_args, max_iter = 1)
+  )
+  cont <- function(...) run(prev_shapr_object = ex_init, iterative_args = c(iterative_args, max_iter = 2), ...)
+
+  # The settings of ex_init are used, and other values given in this call are ignored with a message
+  messages <- testthat::capture_messages(
+    ex_cont <- cont(
+      n_MC_samples = 100, gaussian.mu = rep(0, 5), extra_computation_args = list(paired_shap_sampling = TRUE),
+      verbose = "basic"
+    )
+  )
+  expect_true(any(grepl("n_MC_samples.*extra_computation_args\\$paired_shap_sampling.*gaussian.mu", messages)))
+  expect_equal(ex_cont$internal$parameters$n_MC_samples, 50)
+  expect_equal(ex_cont$internal$parameters$gaussian.mu, rep(1, 5))
+  expect_false(ex_cont$internal$parameters$extra_computation_args$paired_shap_sampling)
+  expect_length(ex_cont$internal$iter_list, 2)
+
+  # Only the arguments given in this call are named
+  messages <- testthat::capture_messages(cont(verbose = "basic"))
+  expect_false(any(grepl("so its values are used", messages)))
+
+  # Objects saved by older versions lack some settings and the data fingerprint
+  ex_old <- ex_init
+  ex_old$internal$parameters[c("scope", "data_fingerprint")] <- NULL
+  ex_old$internal$parameters$extra_computation_args$semi_deterministic_sampling <- NULL
+  expect_length(run(prev_shapr_object = ex_old, iterative_args = c(iterative_args, max_iter = 2))$internal$iter_list, 2)
+
+  # Data of the same size but with other values are detected through the data fingerprint
+  x_explain_other <- x_explain_numeric
+  x_explain_other$Temp <- rev(x_explain_other$Temp)
+  expect_error(
+    run(prev_shapr_object = ex_init, x_explain = x_explain_other),
+    "The data differ from those used for"
+  )
+
+  # The saved coalitions refer to the features by position, so the columns must be in the same order
+  expect_error(
+    explain(
+      model = model_lm_numeric, x_explain = rev(x_explain_numeric), x_train = rev(x_train_numeric),
+      approach = "gaussian", phi0 = p0, seed = 1, iterative = TRUE, verbose = NULL, prev_shapr_object = ex_init
+    ),
+    "The data differ from those used for"
+  )
+})
+
+test_that("prev_shapr_object accepts repeated model objects as approach-specific arguments", {
+  skip_if_not_installed("parsnip")
+  run <- function(...) {
+    explain(
+      model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      approach = "regression_separate", regression.model = parsnip::linear_reg(), phi0 = p0, seed = 1,
+      iterative = TRUE, verbose = NULL, ...
+    )
+  }
+  iterative_args <- list(initial_n_coalitions = 6, fixed_n_coalitions_per_iter = 4, convergence_tol = 1e-10)
+  ex_init <- run(iterative_args = c(iterative_args, max_iter = 1))
+  ex_cont <- run(prev_shapr_object = ex_init, iterative_args = c(iterative_args, max_iter = 2))
+  expect_length(ex_cont$internal$iter_list, 2)
+})
+
+test_that("prev_shapr_object continues forecast explanations with their groups", {
+  run <- function(...) {
+    explain_forecast(
+      model = model_forecast_ARIMA_temp, y = data_arima[1:150, "Temp"], xreg = data_arima[, "Wind"],
+      train_idx = 2:148, explain_idx = 149:150, explain_y_lags = 2, explain_xreg_lags = 2, horizon = 2,
+      approach = "empirical", phi0 = p0_ar[1:2], seed = 1, verbose = NULL, ...
+    )
+  }
+  group <- list(Temp = c("Temp.1", "Temp.2"), Wind = c("Wind.1", "Wind.2"), Wind_F = c("Wind.F1", "Wind.F2"))
+  ex_init <- run(group_lags = FALSE, group = group, max_n_coalitions = 4)
+
+  # group_lags and the group as given are restored
+  ex_cont <- run(max_n_coalitions = 8, prev_shapr_object = ex_init)
+  expect_false(ex_cont$internal$parameters$group_lags)
+  expect_equal(ex_cont$internal$parameters$forecast_group, group)
+  expect_length(ex_cont$internal$iter_list, 2)
+
+  # Objects saved before the group as given was stored need the same group again
+  ex_old <- ex_init
+  ex_old$internal$parameters[c("forecast_group", "data_fingerprint")] <- NULL
+  expect_length(run(group = group, max_n_coalitions = 8, prev_shapr_object = ex_old)$internal$iter_list, 2)
+  expect_error(run(max_n_coalitions = 8, prev_shapr_object = ex_old), "The groups differ from those used for")
+
+  # Without a group, a group given when continuing is ignored
+  ex_no_group <- run(group_lags = FALSE, max_n_coalitions = 4)
+  ex_cont <- run(group = group, max_n_coalitions = 20, prev_shapr_object = ex_no_group)
+  expect_null(ex_cont$internal$parameters$forecast_group)
+  expect_equal(ex_cont$internal$parameters$shap_names, ex_no_group$internal$parameters$shap_names)
+})
+
+test_that("prev_shapr_object continues non-iterative estimation up to max_n_coalitions", {
+  run <- function(...) {
+    explain(
+      testing = TRUE, model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      approach = "gaussian", phi0 = p0, seed = 1, iterative = FALSE, verbose = NULL, ...
+    )
+  }
+  n_coalitions_cont <- function(prev, max_n_coalitions) {
+    ex <- run(max_n_coalitions = max_n_coalitions, prev_shapr_object = prev)
+    return(ex$internal$iter_list[[2]]$n_coalitions)
+  }
+  ex_init <- run(max_n_coalitions = 10)
+  expect_equal(n_coalitions_cont(ex_init, 20), 20)
+  expect_equal(n_coalitions_cont(ex_init, 21), 20) # Rounded down to an even number with paired sampling
+  expect_equal(n_coalitions_cont(ex_init, 31), 32) # All coalitions
+  expect_error(n_coalitions_cont(ex_init, 10), "Maximum number of coalitions reached")
+
+  ex_unpaired <- run(max_n_coalitions = 11, extra_computation_args = list(paired_shap_sampling = FALSE))
+  expect_equal(n_coalitions_cont(ex_unpaired, 15), 15)
+})
+
+test_that("asymmetric explanations cannot be continued with prev_shapr_object", {
+  ex_asym <- explain(
+    testing = TRUE,
+    model = model_lm_numeric,
+    x_explain = x_explain_numeric,
+    x_train = x_train_numeric,
+    approach = "gaussian",
+    phi0 = p0,
+    seed = 1,
+    n_MC_samples = 10,
+    asymmetric = TRUE,
+    causal_ordering = list(1:2, 3:5),
+    verbose = NULL
+  )
+  expect_error(
+    explain(
+      testing = TRUE,
+      model = model_lm_numeric,
+      x_explain = x_explain_numeric,
+      x_train = x_train_numeric,
+      approach = "gaussian",
+      phi0 = p0,
+      seed = 1,
+      prev_shapr_object = ex_asym,
+      verbose = NULL
+    ),
+    "cannot be continued"
+  )
+})
+
 test_that("odd max_n_coalitions works with paired sampling", {
   # Paired sampling needs an even number of coalitions, so an odd max_n_coalitions is rounded down
   ex_non_iter <- explain(

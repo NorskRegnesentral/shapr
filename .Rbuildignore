@@ -39,6 +39,9 @@
 ^dev$
 ^benchmarks$
 ^\.venv$
+^\.pixi$
+^pixi\.toml$
+^pixi\.lock$
 ^\.vscode$
 ^AGENTS\.md$
 # Uncomment the below line for CRAN/win-builder only (snapshot tests skipped):

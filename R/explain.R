@@ -136,6 +136,19 @@
 #' This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
 #' want to continue the iterative estimation. See the
 #' \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
+#' The continued estimation uses the settings of `prev_shapr_object` that affect the estimates (e.g. `approach`,
+#' `phi0`, `group`, `n_MC_samples`, the causal settings, `scope`, the approach-specific arguments except
+#' `regression.surrogate_n_comb`, `vaeac.folder_to_save_model` and `vaeac.model_description`, and the sampling
+#' options in `extra_computation_args`). Other values given in this call for these arguments are ignored with a
+#' message.
+#' `max_n_coalitions`, `iterative`, `iterative_args`, `seed`, `verbose`, `output_args` and the other
+#' `extra_computation_args` are taken from this call. For [explain_forecast()], `group_lags` and `group` are restored
+#' as well. With `iterative = FALSE`, the continuation adds the coalitions needed to reach `max_n_coalitions`.
+#' `model`, `x_train`, `x_explain` (and `y_explain`) must be the same as before, with the rows and columns in the same
+#' order;
+#' the data are checked.
+#' Asymmetric explanations with two or more causal-ordering components cannot be continued,
+#' as they use all valid coalitions.
 #'
 #' @param asymmetric Logical.
 #' Not applicable for (regular) non-causal explanations.
@@ -715,6 +728,10 @@ testing_cleanup <- function(output) {
     output$internal$parameters$extra_computation_args$global_loss_func <- NULL
     output$internal$parameters$loss_func <- NULL
   }
+
+  # Removing the data fingerprint and the forecast group as given, so that the snapshots do not depend on them
+  output$internal$parameters$data_fingerprint <- NULL
+  output$internal$parameters$forecast_group <- NULL
 
   # Delete the saving_path
   output$internal$parameters$output_args$saving_path <- NULL
