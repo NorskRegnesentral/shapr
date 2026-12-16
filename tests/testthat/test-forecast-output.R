@@ -227,3 +227,23 @@ test_that("forecast_output_forecast_ARIMA_sampled_unpaired_numeric", {
     "forecast_output_forecast_ARIMA_sampled_unpaired_numeric"
   )
 })
+
+test_that("forecast_output_phi0_per_horizon", {
+  # phi0 differs between the horizons, and more than one observation is explained
+  ex <- explain_forecast(
+    testing = TRUE,
+    model = model_forecast_ARIMA_temp,
+    y = data_arima[1:150, "Temp"],
+    xreg = data_arima[, "Wind"],
+    train_idx = 2:148,
+    explain_idx = 149:150,
+    explain_y_lags = 2,
+    explain_xreg_lags = 2,
+    horizon = 2,
+    approach = "empirical",
+    phi0 = c(70, 80),
+    seed = 1,
+    verbose = NULL
+  )
+  expect_equal(ex$shapley_values_est$none, c(70, 70, 80, 80), tolerance = 1e-6)
+})

@@ -80,8 +80,9 @@ postprocess_vS_list <- function(vS_list, internal) {
   phi0 <- internal$parameters$phi0
   n_explain <- internal$parameters$n_explain
 
-  # Appending the zero-prediction to the list
-  dt_vS0 <- as.data.table(rbind(c(1, rep(phi0, n_explain))))
+  # Appending the zero-prediction to the list. For forecasts, phi0 has one value per horizon, and the columns of
+  # dt_vS are ordered by horizon and then by observation.
+  dt_vS0 <- as.data.table(rbind(c(1, rep(phi0, each = n_explain))))
 
   # Extracting/merging the data tables from the batch running
   if (keep_samp_for_vS) {
