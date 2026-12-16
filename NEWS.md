@@ -8,6 +8,7 @@
 * Support group-wise bar and waterfall plots for mixed data, and uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use group-aware labels, correct group counts and ties in top-k plots, and optionally label means for all-numeric groups. Groups without means are shown by name, drawn grey in feature-colored beeswarm plots, and skipped in scatter plots. Beeswarm plots now error with a pointer to `col` when a color is passed through `...`. (branch: martin/group-plotting-geneshap)
 
 ### Bug fixes
+* The bootstrapped standard deviations of `explain_forecast()` used the v(S) values of the wrong coalitions when not all coalitions were used, and unpaired sampling failed with an index error. The Shapley values were not affected, but iterative forecasts could stop at another iteration. (branch: fix-forecast-bootstrap)
 * The checks of `iterative`, `testing`, `extra_computation_args$paired_shap_sampling` and `extra_computation_args$semi_deterministic_sampling` now reject `NA` and vectors, instead of failing later with unclear errors. ([#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 * Explaining a model with a single feature now gives an informative error instead of a misleading `initial_n_coalitions` error. ([#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 * `y_explain` with `scope = "local"` now gives a warning that it is ignored. ([#543](https://github.com/NorskRegnesentral/shapr/pull/543))

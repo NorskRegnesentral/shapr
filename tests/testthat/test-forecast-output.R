@@ -202,3 +202,28 @@ test_that("forecast_output_forecast_ARIMA_manual_group_numeric2", {
     "forecast_output_forecast_ARIMA_manual_group_numeric2"
   )
 })
+
+test_that("forecast_output_forecast_ARIMA_sampled_unpaired_numeric", {
+  # Few coalitions, so the standard deviations are bootstrapped. Each horizon numbers its coalitions on its own.
+  expect_snapshot_rds(
+    explain_forecast(
+      testing = TRUE,
+      model = model_forecast_ARIMA_temp,
+      y = data_arima[1:150, "Temp"],
+      xreg = data_arima[, "Wind"],
+      train_idx = 2:148,
+      explain_idx = 149:150,
+      explain_y_lags = 2,
+      explain_xreg_lags = 2,
+      horizon = 2,
+      approach = "empirical",
+      phi0 = p0_ar[1:2],
+      seed = 1,
+      group_lags = FALSE,
+      max_n_coalitions = 20,
+      iterative = FALSE,
+      extra_computation_args = list(paired_shap_sampling = FALSE)
+    ),
+    "forecast_output_forecast_ARIMA_sampled_unpaired_numeric"
+  )
+})
