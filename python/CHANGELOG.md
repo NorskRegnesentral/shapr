@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `explain()` now raises an error if `prev_shapr_object` is given, as continuing an earlier estimation is not
-  supported in pyshapr. Before, it was silently ignored. (branch: fix-prev-shapr-object-stacked)
+  supported in pyshapr. Before, it was silently ignored. ([#548](https://github.com/NorskRegnesentral/shapr/pull/548))
 - With the updated R backend, asymmetric Shapley and SAGE values with multiple causal-ordering components use
   exact marginal-contribution weights and require all valid coalitions. Insufficient budgets error, iteration is disabled (warning if
   requested), and coalition-sampling SDs are zero, not an estimate of coalition-value uncertainty.
