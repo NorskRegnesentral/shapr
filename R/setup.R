@@ -157,6 +157,14 @@ setup <- function(x_train,
         extra_computation_args, prev_extra[intersect(extra_settings, names(prev_extra))]
       )
     }
+    # The v(S) list of prev_shapr_object is stored with or without the samples, and is appended to as it is
+    prev_keep_samp <- prev_params$output_args$keep_samp_for_vS
+    if (is.list(output_args) && !is.null(prev_keep_samp)) {
+      if (!is.null(output_args$keep_samp_for_vS) && !same_value(output_args$keep_samp_for_vS, prev_keep_samp)) {
+        ignored <- c(ignored, "output_args$keep_samp_for_vS")
+      }
+      output_args$keep_samp_for_vS <- prev_keep_samp
+    }
 
     # Approach-specific arguments come through `...` and are restored after get_parameters().
     # The default of regression.surrogate_n_comb depends on the number of coalitions, so it is not restored.
@@ -261,7 +269,7 @@ setup <- function(x_train,
 get_prev_internal <- function(prev_shapr_object,
                               exclude_parameters = c(
                                 "max_n_coalitions", "iterative_args", "seed", "iterative", "verbose", "testing",
-                                "output_args", "is_python", "model_class", "type"
+                                "is_python", "model_class", "type"
                               )) {
   cl <- class(prev_shapr_object)[1]
 

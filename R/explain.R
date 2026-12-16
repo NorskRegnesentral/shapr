@@ -141,9 +141,10 @@
 #' `regression.surrogate_n_comb`, `vaeac.folder_to_save_model` and `vaeac.model_description`, and the sampling
 #' options in `extra_computation_args`). Other values given in this call for these arguments are ignored with a
 #' message.
-#' `max_n_coalitions`, `iterative`, `iterative_args`, `seed`, `verbose`, `output_args` and the other
-#' `extra_computation_args` are taken from this call. For [explain_forecast()], `group_lags` and `group` are restored
-#' as well. With `iterative = FALSE`, the continuation adds the coalitions needed to reach `max_n_coalitions`.
+#' `max_n_coalitions`, `iterative`, `iterative_args`, `seed`, `verbose`, `output_args` (except `keep_samp_for_vS`,
+#' which is restored) and the other `extra_computation_args` are taken from this call. For [explain_forecast()],
+#' `group_lags` and `group` are restored as well. With `iterative = FALSE`, the continuation adds the coalitions
+#' needed to reach `max_n_coalitions`.
 #' `model`, `x_train`, `x_explain` (and `y_explain`) must be the same as before, with the rows and columns in the same
 #' order. For [explain_forecast()], `y`, `xreg`, `train_idx`, `explain_idx`, the lags and `horizon` must be the same.
 #' The data are checked.

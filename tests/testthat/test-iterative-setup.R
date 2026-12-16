@@ -528,6 +528,13 @@ test_that("prev_shapr_object continues with the settings and data of the previou
   messages <- testthat::capture_messages(cont(verbose = "basic"))
   expect_false(any(grepl("so its values are used", messages)))
 
+  # The v(S) list of ex_init is stored without the samples, so keep_samp_for_vS is restored too
+  messages <- testthat::capture_messages(
+    ex_keep <- cont(output_args = list(keep_samp_for_vS = TRUE), verbose = "basic")
+  )
+  expect_true(any(grepl("output_args\\$keep_samp_for_vS", messages)))
+  expect_false(ex_keep$internal$parameters$output_args$keep_samp_for_vS)
+
   # Objects saved by older versions lack some settings and the data fingerprint
   ex_old <- ex_init
   ex_old$internal$parameters[c("scope", "data_fingerprint")] <- NULL

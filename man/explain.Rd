@@ -154,9 +154,10 @@ The continued estimation uses the settings of \code{prev_shapr_object} that affe
 \code{regression.surrogate_n_comb}, \code{vaeac.folder_to_save_model} and \code{vaeac.model_description}, and the sampling
 options in \code{extra_computation_args}). Other values given in this call for these arguments are ignored with a
 message.
-\code{max_n_coalitions}, \code{iterative}, \code{iterative_args}, \code{seed}, \code{verbose}, \code{output_args} and the other
-\code{extra_computation_args} are taken from this call. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{group_lags} and \code{group} are restored
-as well. With \code{iterative = FALSE}, the continuation adds the coalitions needed to reach \code{max_n_coalitions}.
+\code{max_n_coalitions}, \code{iterative}, \code{iterative_args}, \code{seed}, \code{verbose}, \code{output_args} (except \code{keep_samp_for_vS},
+which is restored) and the other \code{extra_computation_args} are taken from this call. For \code{\link[=explain_forecast]{explain_forecast()}},
+\code{group_lags} and \code{group} are restored as well. With \code{iterative = FALSE}, the continuation adds the coalitions
+needed to reach \code{max_n_coalitions}.
 \code{model}, \code{x_train}, \code{x_explain} (and \code{y_explain}) must be the same as before, with the rows and columns in the same
 order. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{y}, \code{xreg}, \code{train_idx}, \code{explain_idx}, the lags and \code{horizon} must be the same.
 The data are checked.
