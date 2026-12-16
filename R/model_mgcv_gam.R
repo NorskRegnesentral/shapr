@@ -5,15 +5,12 @@ predict_model.gam <- function(x, newdata, ...) {
     cli::cli_abort("The {.pkg mgcv} package is required for predicting `gam` models.")
   }
 
-  if (x$family[[1]] == "binomial") {
-    as.vector(
-      predict(x, as.data.frame(newdata), type = "response")
-    )
-  } else {
-    as.vector(
-      predict(x, as.data.frame(newdata))
-    )
-  }
+  # These families have no single response-scale score per row from the features alone: Cox PH needs an evaluation
+  # time, gfam needs a family index, and ocat and multinom give one column per category. Use the link scale instead.
+  link_family_prefixes <- c("Cox PH", "Ordered Categorical", "multinom", "gfam")
+  link_family <- any(startsWith(x$family$family, link_family_prefixes))
+  type <- if (link_family) "link" else "response"
+  as.vector(predict(x, as.data.frame(newdata), type = type))
 }
 
 #' @rdname get_model_specs
@@ -28,4 +25,16 @@ get_model_specs.gam <- function(x) {
 #' @export
 model_checker.gam <- function(x) {
   NULL
+}
+
+#' @rdname predict_model
+#' @export
+predict_model.bam <- function(x, newdata, ...) {
+  predict_model.gam(x, newdata, ...)
+}
+
+#' @rdname get_model_specs
+#' @export
+get_model_specs.bam <- function(x) {
+  get_model_specs.gam(x)
 }

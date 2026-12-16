@@ -478,3 +478,129 @@ test_that("workflows without a recipe and with factor features work with explain
     expect_equal(unname(explanation$pred_explain), predict(model, x_explain)$.pred)
   }
 })
+
+test_that("glm and gam are explained on the response scale for all families", {
+  skip_if_not_installed("mgcv")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  models <- list(
+    glm = glm(Ozone ~ ., data = data_train, family = poisson()),
+    gam = mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = poisson())
+  )
+  for (model in models) {
+    explanation <- explain(
+      model, x_explain_reg, x_train_reg,
+      approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+    )
+    # Before, non-binomial families were explained on the link scale (log counts here)
+    expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg, type = "response")))
+  }
+})
+
+test_that("ocat, Cox PH and multinom gams are explained on the link scale", {
+  skip_if_not_installed("mgcv")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  data_train$Ozone_cat <- cut(data_train$Ozone, 3, labels = FALSE)
+  data_train$Ozone_bin <- as.integer(data_train$Ozone_cat > 1)
+  models <- list(
+    # type = "response" gives one probability per category
+    ocat = mgcv::gam(Ozone_cat ~ s(Solar.R) + Wind, data = data_train, family = mgcv::ocat(R = 3)),
+    # type = "response" needs an evaluation time
+    cox = mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = mgcv::cox.ph()),
+    # type = "response" gives two probabilities per row
+    multinom = mgcv::gam(list(Ozone_bin ~ s(Solar.R) + Wind), data = data_train, family = mgcv::multinom(K = 1))
+  )
+  for (model in models) {
+    expect_equal(predict_model(model, x_explain_reg), as.vector(predict(model, x_explain_reg, type = "link")))
+  }
+})
+
+test_that("subclasses of supported models are supported", {
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("MASS")
+  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
+  models <- list(
+    bam = mgcv::bam(Ozone ~ s(Solar.R) + Wind, data = data_train), # class c("bam", "gam", ...)
+    negbin = MASS::glm.nb(Ozone ~ ., data = data_train) # class c("negbin", "glm", ...)
+  )
+  for (model in models) {
+    explanation <- explain(
+      model, x_explain_reg, x_train_reg,
+      approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
+    )
+    expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg, type = "response")))
+  }
+})
+
+test_that("forecast::Arima models with the class layout of forecast < 9 are supported", {
+  skip_if_not_installed("forecast")
+  model_old <- model_forecast_ARIMA_temp
+  class(model_old) <- c("forecast_ARIMA", "ARIMA", "Arima") # forecast >= 9 adds "fc_model" first
+  expect_true("forecast_ARIMA" %in% get_supported_models()[get_model_specs == TRUE, model_class])
+  explain_model <- function(model) {
+    explain_forecast(
+      testing = TRUE, model = model, y = data_arima[1:150, "Temp"], xreg = data_arima[, "Wind"],
+      train_idx = 2:148, explain_idx = 149:150, explain_y_lags = 2, explain_xreg_lags = 2, horizon = 2,
+      approach = "independence", phi0 = p0_ar[1:2], seed = 1
+    )
+  }
+  expect_equal(explain_model(model_old)$pred_explain, explain_model(model_forecast_ARIMA_temp)$pred_explain)
+})
+
+test_that("ar models of order 0 give a clear error", {
+  set.seed(1)
+  y <- data.table::data.table(y = rnorm(120))
+  model <- ar(y$y, order.max = 3) # AIC picks order 0 for white noise
+  skip_if_not(model$order == 0)
+  expect_error(
+    explain_forecast(
+      model = model, y = y, train_idx = 3:110, explain_idx = 111:112, explain_y_lags = 2, horizon = 2,
+      approach = "independence", phi0 = c(0, 0), seed = 1, verbose = NULL
+    ),
+    "order 0"
+  )
+})
+
+test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
+  model <- ar(data_arima$Temp[1:150], order.max = 2, aic = FALSE)
+  y <- data_arima[1:150, "Temp"]
+  predict_ar <- function(newdata, explain_idx, n_lags = ncol(newdata)) {
+    predict_model(model,
+      newdata = newdata, newreg = NULL, horizon = 1, explain_idx = explain_idx, y = y,
+      explain_lags = list(y = n_lags, xreg = 0)
+    )
+  }
+  # Beyond y, also when all lags are given, and fractional indices
+  expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(149, 200)), "whole numbers no larger than")
+  expect_error(predict_ar(matrix(70, 2, 2), c(149, 200)), "whole numbers no larger than")
+  expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(145.5, 149)), "whole numbers no larger than")
+  # Zero or negative indices, also when all lags are given
+  expect_error(predict_ar(matrix(70, 2, 2), c(0, 149)), "positive whole numbers")
+  # A table with lag columns but no rows gives no predictions; one without columns uses explain_idx
+  expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 2), 10)), 0)
+  expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 0), c(10, 20), n_lags = 0)), 2)
+  # A table without columns but with rows needs one index per row
+  expect_error(predict_ar(matrix(numeric(0), 2, 0), integer(0), n_lags = 0), "one value per row")
+  # An empty batch with fewer lags than the AR order needs no history
+  expect_equal(nrow(predict_model(model, newdata = matrix(numeric(0), 0, 1), newreg = NULL, horizon = 1)), 0)
+})
+
+test_that("explain_forecast() gives an error when column names may clash with the internal names", {
+  expect_no_error(check_forecast_column_names(c("Temp", "Wind", "Solar.R", "Wind.speed")))
+  # Equal names, a lag or horizon group name (<column>.<number>), and a forecast name (<column>.F<number>)
+  clashing_names <- list(c("Temp", "Temp"), c("Temp", "Wind", "Wind.1"), c("Wind.1", "Wind"), c("Temp", "Temp.F2"))
+  for (column_names in clashing_names) {
+    expect_error(check_forecast_column_names(column_names), "must be distinct")
+  }
+  skip_if_not_installed("forecast")
+  xreg <- data_arima[1:152, "Wind"]
+  data.table::setnames(xreg, "Temp")
+  model <- forecast::Arima(data_arima$Temp[1:150], order = c(2, 0, 0), xreg = as.matrix(xreg[1:150]))
+  expect_error(
+    explain_forecast(
+      model = model, y = data_arima[1:150, "Temp"], xreg = xreg, train_idx = 3:148, explain_idx = 149:150,
+      explain_y_lags = 2, explain_xreg_lags = 1, horizon = 2, approach = "independence", phi0 = c(77, 77),
+      seed = 1, verbose = NULL
+    ),
+    "Please rename the column"
+  )
+})

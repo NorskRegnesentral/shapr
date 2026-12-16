@@ -84,6 +84,18 @@ get_model_specs.fc_model <- function(x) {
   get_model_specs.Arima(x)
 }
 
+#' @rdname predict_model
+#' @export
+predict_model.forecast_ARIMA <- function(x, newdata, newreg, horizon, ...) {
+  predict_model.Arima(x, newdata, newreg, horizon, ...)
+}
+
+#' @rdname get_model_specs
+#' @export
+get_model_specs.forecast_ARIMA <- function(x) {
+  get_model_specs.Arima(x)
+}
+
 
 #' @rdname model_checker
 #' @export
