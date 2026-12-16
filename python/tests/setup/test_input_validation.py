@@ -15,6 +15,20 @@ from pyshapr import explain
 class TestInputValidation:
     """Unit tests for input validation."""
 
+    def test_prev_shapr_object_raises_error(self, california_housing_data, trained_rf_regressor):
+        """Test that prev_shapr_object, which pyshapr does not support, raises an error."""
+        dfx_train, dfx_explain, dfy_train, dfy_explain = california_housing_data
+
+        with pytest.raises(ValueError, match="prev_shapr_object"):
+            explain(
+                model=trained_rf_regressor,
+                x_train=dfx_train,
+                x_explain=dfx_explain,
+                approach="independence",
+                phi0=dfy_train.mean().item(),
+                prev_shapr_object="saved_results.rds",
+            )
+
     def test_invalid_approach_raises_error(self, california_housing_data, trained_rf_regressor):
         """Test that invalid approach parameter raises appropriate error."""
         dfx_train, dfx_explain, dfy_train, dfy_explain = california_housing_data

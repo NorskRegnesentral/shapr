@@ -234,6 +234,13 @@ def explain(
       - "timing": dict containing timing information for the different parts of the computation.
     """
 
+    # Without this check, it would be passed on to R as the unknown argument `prev.shapr_object` and ignored
+    if kwargs.get("prev_shapr_object") is not None:
+        raise ValueError(
+            "`prev_shapr_object` is not supported in pyshapr. "
+            "Use shapr's `explain()` in R to continue an earlier estimation."
+        )
+
     _check_shapr_feature_support(shapr, scope)
 
     init_time = base.Sys_time()  # datetime.now()
