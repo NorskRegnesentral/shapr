@@ -175,6 +175,11 @@ setup <- function(x_train,
     vaeac_call_args <- c("vaeac.folder_to_save_model", "vaeac.model_description")
     if (!is.null(prev_approach_args$vaeac.extra_parameters)) {
       prev_approach_args$vaeac.extra_parameters[c("vaeac.pretrained_vaeac_model_provided", vaeac_call_args)] <- NULL
+      # A pretrained vaeac model is moved to `vaeac` when it is set up, so it is restored from there. Otherwise, the
+      # continuation would train a new model and mix its v(S) values with those of the pretrained model.
+      if (isTRUE(prev_params$vaeac.extra_parameters$vaeac.pretrained_vaeac_model_provided)) {
+        prev_approach_args$vaeac.extra_parameters$vaeac.pretrained_vaeac_model <- prev_params$vaeac
+      }
     }
     given_args <- list(...)[intersect(names(list(...)), names(prev_approach_args))]
     given_differs <- vapply(names(given_args), function(nm) {

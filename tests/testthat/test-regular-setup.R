@@ -1881,6 +1881,20 @@ test_that("vaeac_pretreained_vaeac_model", {
 
   # Check for equal Shapley values
   expect_equal(explanation_vaeac_1$shapley_values_est, explanation_pretrained_vaeac$shapley_values_est)
+
+  #### Continuing from prev_shapr_object uses the pretrained vaeac model, not a newly trained one
+  run <- function(...) {
+    explain(
+      testing = TRUE, model = model_lm_mixed, x_explain = x_explain_mixed, x_train = x_train_mixed,
+      approach = "vaeac", phi0 = p0, n_MC_samples = 10, seed = 1, iterative = FALSE, ...
+    )
+  }
+  explanation_part <- run(
+    max_n_coalitions = 10, vaeac.extra_parameters = list(vaeac.pretrained_vaeac_model = vaeac.pretrained_vaeac_path)
+  )
+  explanation_cont <- run(max_n_coalitions = 20, prev_shapr_object = explanation_part)
+  expect_true(explanation_cont$internal$parameters$vaeac.extra_parameters$vaeac.pretrained_vaeac_model_provided)
+  expect_identical(explanation_cont$internal$parameters$vaeac$models, list(best = vaeac.pretrained_vaeac_path))
 })
 
 
