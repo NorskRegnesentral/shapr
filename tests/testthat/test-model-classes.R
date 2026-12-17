@@ -560,6 +560,7 @@ test_that("predict_model.ar() checks explain_idx and handles all, few, xreg-only
   pred_direct <- apply(all_lags, 1, function(lags) predict(model, rev(lags), n.ahead = 1)$pred[1])
   expect_equal(predict_model(model, all_lags, NULL, 1)$p_hat1, pred_direct)
   expect_length(predict_ar(all_lags, 149)$p_hat1, 2)
+  expect_error(predict_ar(all_lags, c(149, 200)), "whole numbers no larger than") # Checked also when all lags are given
   # Fewer lags than the AR order need y, explain_idx within y, and enough observations before explain_idx
   one_lag <- matrix(c(70, 71), 2, 1)
   expect_error(predict_model(model, one_lag, NULL, 1), "fewer lags than the AR order")
