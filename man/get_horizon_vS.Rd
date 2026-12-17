@@ -7,14 +7,18 @@
 get_horizon_vS(dt_vS, id_coalition_mapper_dt, i)
 }
 \arguments{
-\item{dt_vS}{The contribution matrix.}
+\item{dt_vS}{data.table. The contribution matrix, with the column \code{id_coalition} in the numbering shared by all
+horizons, and one column \verb{p_hat<h>_<j>} with the v(S) values of horizon \code{h} and observation \code{j}.}
 
-\item{id_coalition_mapper_dt}{The \code{data.table} mapping the coalitions of each horizon to the rows of \code{dt_vS}.}
+\item{id_coalition_mapper_dt}{data.table. Maps the coalitions of each horizon to the rows of \code{dt_vS}, using the
+columns \code{horizon}, \code{horizon_id_coalition} and \code{id_coalition}.}
 
 \item{i}{Integer. The horizon.}
 }
 \value{
-A \code{data.table} keyed by \code{id_coalition}.
+A data.table keyed by \code{id_coalition}, with one row per coalition of horizon \code{i}. The columns are
+\code{id_coalition}, in the numbering of \code{X_list[[i]]}, and \verb{p_hat<i>_1}, ..., \verb{p_hat<i>_<n_explain>}, with the v(S)
+values of horizon \code{i} for each observation.
 }
 \description{
 \code{dt_vS} has one row per distinct coalition across all horizons, while \code{X_list[[i]]} numbers the coalitions of

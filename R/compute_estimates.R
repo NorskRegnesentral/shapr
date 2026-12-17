@@ -179,11 +179,15 @@ compute_shapley <- function(internal, dt_vS) {
 #' horizon `i` on its own. This returns the v(S) columns of horizon `i` with `id_coalition` in the numbering of
 #' `X_list[[i]]`.
 #'
-#' @param dt_vS The contribution matrix.
-#' @param id_coalition_mapper_dt The `data.table` mapping the coalitions of each horizon to the rows of `dt_vS`.
+#' @param dt_vS data.table. The contribution matrix, with the column `id_coalition` in the numbering shared by all
+#' horizons, and one column `p_hat<h>_<j>` with the v(S) values of horizon `h` and observation `j`.
+#' @param id_coalition_mapper_dt data.table. Maps the coalitions of each horizon to the rows of `dt_vS`, using the
+#' columns `horizon`, `horizon_id_coalition` and `id_coalition`.
 #' @param i Integer. The horizon.
 #'
-#' @return A `data.table` keyed by `id_coalition`.
+#' @return A data.table keyed by `id_coalition`, with one row per coalition of horizon `i`. The columns are
+#' `id_coalition`, in the numbering of `X_list[[i]]`, and `p_hat<i>_1`, ..., `p_hat<i>_<n_explain>`, with the v(S)
+#' values of horizon `i` for each observation.
 #' @keywords internal
 get_horizon_vS <- function(dt_vS, id_coalition_mapper_dt, i) {
   vS_cols <- grep(paste0("^p_hat", i, "_"), names(dt_vS), value = TRUE)
