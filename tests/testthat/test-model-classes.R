@@ -522,6 +522,7 @@ test_that("forecast::Arima models with the class layout of forecast < 9 are supp
   skip_if_not_installed("forecast")
   model_old <- model_forecast_ARIMA_temp
   class(model_old) <- c("forecast_ARIMA", "ARIMA", "Arima") # forecast >= 9 adds "fc_model" first
+  expect_true("forecast_ARIMA" %in% get_supported_models()[get_model_specs == TRUE, model_class])
   explain_model <- function(model) {
     explain_forecast(
       testing = TRUE, model = model, y = data_arima[1:150, "Temp"], xreg = data_arima[, "Wind"],
