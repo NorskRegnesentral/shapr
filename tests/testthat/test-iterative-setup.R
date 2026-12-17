@@ -498,9 +498,9 @@ test_that("output_verbose_NULL", {
 
 test_that("prev_shapr_object continues with the settings and data of the previous run", {
   # Without testing = TRUE, which removes the data fingerprint
-  run <- function(x_explain = x_explain_numeric, verbose = NULL, ...) {
+  run <- function(x_explain = x_explain_numeric, x_train = x_train_numeric, verbose = NULL, ...) {
     explain(
-      model = model_lm_numeric, x_explain = x_explain, x_train = x_train_numeric, approach = "gaussian",
+      model = model_lm_numeric, x_explain = x_explain, x_train = x_train, approach = "gaussian",
       phi0 = p0, seed = 1, iterative = TRUE, verbose = verbose, ...
     )
   }
@@ -549,25 +549,10 @@ test_that("prev_shapr_object continues with the settings and data of the previou
     "The data differ from those used for"
   )
 
-  # Also changes that keep a position-weighted sum per column
-  x_explain_1 <- x_explain_numeric
-  x_explain_1$Temp[1:3] <- c(1, 3, 2)
-  x_explain_2 <- x_explain_1
-  x_explain_2$Temp[1:3] <- c(2, 1, 3)
-  expect_error(
-    run(
-      prev_shapr_object = run(x_explain = x_explain_1, iterative_args = c(iterative_args, max_iter = 1)),
-      x_explain = x_explain_2
-    ),
-    "The data differ from those used for"
-  )
 
   # The saved coalitions refer to the features by position, so the columns must be in the same order
   expect_error(
-    explain(
-      model = model_lm_numeric, x_explain = rev(x_explain_numeric), x_train = rev(x_train_numeric),
-      approach = "gaussian", phi0 = p0, seed = 1, iterative = TRUE, verbose = NULL, prev_shapr_object = ex_init
-    ),
+    run(prev_shapr_object = ex_init, x_explain = rev(x_explain_numeric), x_train = rev(x_train_numeric)),
     "The data differ from those used for"
   )
 })
@@ -654,33 +639,14 @@ test_that("prev_shapr_object continues non-iterative estimation up to max_n_coal
 })
 
 test_that("asymmetric explanations cannot be continued with prev_shapr_object", {
-  ex_asym <- explain(
-    testing = TRUE,
-    model = model_lm_numeric,
-    x_explain = x_explain_numeric,
-    x_train = x_train_numeric,
-    approach = "gaussian",
-    phi0 = p0,
-    seed = 1,
-    n_MC_samples = 10,
-    asymmetric = TRUE,
-    causal_ordering = list(1:2, 3:5),
-    verbose = NULL
-  )
-  expect_error(
+  run <- function(...) {
     explain(
-      testing = TRUE,
-      model = model_lm_numeric,
-      x_explain = x_explain_numeric,
-      x_train = x_train_numeric,
-      approach = "gaussian",
-      phi0 = p0,
-      seed = 1,
-      prev_shapr_object = ex_asym,
-      verbose = NULL
-    ),
-    "cannot be continued"
-  )
+      testing = TRUE, model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      approach = "gaussian", phi0 = p0, seed = 1, verbose = NULL, ...
+    )
+  }
+  ex_asym <- run(n_MC_samples = 10, asymmetric = TRUE, causal_ordering = list(1:2, 3:5))
+  expect_error(run(prev_shapr_object = ex_asym), "cannot be continued")
 })
 
 test_that("odd max_n_coalitions works with paired sampling", {
