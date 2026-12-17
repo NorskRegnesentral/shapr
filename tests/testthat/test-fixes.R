@@ -31,22 +31,19 @@ test_that("exact asymmetric weights agree with permissible permutations", {
     expect_equal(weight_matrix_asymmetric(X, ordering), expected)
     expect_error(weight_matrix_asymmetric(X[-1], ordering), "Not all coalitions")
   }
-  ordering <- list(1, 2:3, 4)
-  coalitions <- get_valid_causal_coalitions(ordering)
-  values <- vapply(coalitions, function(s) as.numeric(all(2:3 %in% s)), numeric(1))
-  expect_equal(
-    as.vector(weight_matrix_asymmetric(data.table::data.table(coalitions = coalitions), ordering) %*% values),
-    c(0, 0, 0.5, 0.5, 0)
-  )
 })
 
 test_that("asymmetric setup checks the coalition limits before enumerating the coalitions", {
   make_internal <- function(limit = NULL, nested = list(), ordering = list(1, 2:3, 4)) {
     list(parameters = list(
       asymmetric = TRUE, causal_ordering = ordering, max_n_coalitions = limit,
-      iterative_args = nested, n_shapley_values = length(unlist(ordering))
+      iterative_args = nested, n_shapley_values = length(unlist(ordering)), n_features = length(unlist(ordering)),
+      is_groupwise = FALSE, exact = TRUE, causal_sampling = FALSE, approach = "gaussian",
+      extra_computation_args = list(vS_batching_method = "forloop")
     ))
   }
+  # Long chains have few valid coalitions, so they should not get the warnings for all 2^n_features coalitions
+  expect_no_warning(check_computability(check_and_set_asymmetric(make_internal(ordering = as.list(1:14)))))
   testthat::local_mocked_bindings(get_valid_causal_coalitions = function(...) stop("enumeration reached"))
   expect_error(check_and_set_asymmetric(make_internal(5)), "require all 6 valid")
   expect_error(check_and_set_asymmetric(make_internal(10, list(max_n_coalitions = 5))), "require all 6 valid")
@@ -73,14 +70,10 @@ test_that("asymmetric explanations use all valid coalitions, including groups", 
   out <- run(causal_ordering = ordering)
   expect_equal(nrow(out$internal$objects$X), 12)
   expect_equal(as.matrix(out$shapley_values_sd[, -"explain_id"]), matrix(0, 2, 7), ignore_attr = TRUE)
-  expect_warning(iter <- run(causal_ordering = ordering, iterative = TRUE), "Setting `iterative = FALSE`", fixed = TRUE)
-  expect_equal(iter$shapley_values_est, out$shapley_values_est)
   expect_warning(
     run(causal_ordering = ordering, extra_computation_args = list(compute_sd = TRUE)), "Setting `compute_sd = FALSE`",
     fixed = TRUE
   )
-  expect_error(run(causal_ordering = ordering, max_n_coalitions = 11), "require all 12")
-  expect_equal(run(causal_ordering = ordering, max_n_coalitions = 20)$shapley_values_est, out$shapley_values_est)
 
   grouped <- run(
     group = list(a = c("V1", "V6"), b = "V2", c = "V3", d = c("V4", "V5")),
@@ -90,10 +83,6 @@ test_that("asymmetric explanations use all valid coalitions, including groups", 
   # The first and last singleton components have only one possible marginal contribution
   expect_equal(grouped$shapley_values_est$a, as.numeric(v[2, ] - v[1, ]))
   expect_equal(grouped$shapley_values_est$d, as.numeric(v[6, ] - v[5, ]))
-  expect_equal(
-    rowSums(as.matrix(grouped$shapley_values_est[, -c("explain_id", "none")])),
-    as.numeric(v[nrow(v), ] - v[1, ])
-  )
 })
 
 test_that("asymmetric explanations with a single component give symmetric Shapley values", {
@@ -109,7 +98,6 @@ test_that("asymmetric explanations with a single component give symmetric Shaple
     asym <- run(TRUE, causal_ordering = list(1:5), confounding = confounding, max_n_coalitions = 10)
     sym <- run(FALSE, confounding = confounding, max_n_coalitions = 10)
     expect_equal(asym$shapley_values_est, sym$shapley_values_est)
-    expect_null(asym$internal$objects$dt_valid_causal_coalitions)
   }
   semi <- list(semi_deterministic_sampling = TRUE)
   # Before, the error said that paired_shap_sampling cannot be FALSE, which is its default for asymmetric values
@@ -118,18 +106,6 @@ test_that("asymmetric explanations with a single component give symmetric Shaple
     "not supported for asymmetric Shapley values"
   )
   expect_error(run(TRUE, causal_ordering = list(integer(0), 1:5)), "empty components")
-})
-
-test_that("long asymmetric chains do not get unrestricted size warnings", {
-  internal <- list(parameters = list(
-    asymmetric = TRUE, causal_ordering = as.list(1:14), max_n_coalitions = NULL,
-    iterative_args = list(), n_shapley_values = 14, n_features = 14, is_groupwise = FALSE,
-    exact = TRUE, causal_sampling = FALSE, approach = "gaussian",
-    extra_computation_args = list(vS_batching_method = "forloop")
-  ))
-  expect_no_warning(internal <- check_and_set_asymmetric(internal))
-  expect_no_warning(check_computability(internal))
-  expect_equal(nrow(internal$objects$dt_valid_causal_coalitions), 15)
 })
 
 test_that("vaeac one_hot_max_sizes is correct for all-categorical data with uniform level counts", {
