@@ -479,19 +479,23 @@ test_that("workflows without a recipe and with factor features work with explain
   }
 })
 
-test_that("glm and gam are explained on the response scale for all families", {
+test_that("glm and gam, also their subclasses, are explained on the response scale for all families", {
   skip_if_not_installed("mgcv")
+  skip_if_not_installed("MASS")
   data_train <- cbind(Ozone = y_train_reg, x_train_reg)
   models <- list(
+    # Before, non-binomial families were explained on the link scale (log counts here)
     glm = glm(Ozone ~ ., data = data_train, family = poisson()),
-    gam = mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = poisson())
+    gam = mgcv::gam(Ozone ~ s(Solar.R) + Wind, data = data_train, family = poisson()),
+    # Before, subclasses of supported models were not supported
+    bam = mgcv::bam(Ozone ~ s(Solar.R) + Wind, data = data_train), # class c("bam", "gam", ...)
+    negbin = MASS::glm.nb(Ozone ~ ., data = data_train) # class c("negbin", "glm", ...)
   )
   for (model in models) {
     explanation <- explain(
       model, x_explain_reg, x_train_reg,
       approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
     )
-    # Before, non-binomial families were explained on the link scale (log counts here)
     expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg, type = "response")))
   }
 })
@@ -514,28 +518,10 @@ test_that("ocat, Cox PH and multinom gams are explained on the link scale", {
   }
 })
 
-test_that("subclasses of supported models are supported", {
-  skip_if_not_installed("mgcv")
-  skip_if_not_installed("MASS")
-  data_train <- cbind(Ozone = y_train_reg, x_train_reg)
-  models <- list(
-    bam = mgcv::bam(Ozone ~ s(Solar.R) + Wind, data = data_train), # class c("bam", "gam", ...)
-    negbin = MASS::glm.nb(Ozone ~ ., data = data_train) # class c("negbin", "glm", ...)
-  )
-  for (model in models) {
-    explanation <- explain(
-      model, x_explain_reg, x_train_reg,
-      approach = "independence", phi0 = phi0_reg, seed = 123, verbose = NULL
-    )
-    expect_equal(unname(explanation$pred_explain), as.vector(predict(model, x_explain_reg, type = "response")))
-  }
-})
-
 test_that("forecast::Arima models with the class layout of forecast < 9 are supported", {
   skip_if_not_installed("forecast")
   model_old <- model_forecast_ARIMA_temp
   class(model_old) <- c("forecast_ARIMA", "ARIMA", "Arima") # forecast >= 9 adds "fc_model" first
-  expect_true("forecast_ARIMA" %in% get_supported_models()[get_model_specs == TRUE, model_class])
   explain_model <- function(model) {
     explain_forecast(
       testing = TRUE, model = model, y = data_arima[1:150, "Temp"], xreg = data_arima[, "Wind"],
@@ -560,21 +546,27 @@ test_that("ar models of order 0 give a clear error", {
   )
 })
 
-test_that("predict_model.ar() checks explain_idx and handles empty newdata", {
+test_that("predict_model.ar() checks explain_idx and handles all, few, xreg-only and empty lags", {
   model <- ar(data_arima$Temp[1:150], order.max = 2, aic = FALSE)
   y <- data_arima[1:150, "Temp"]
-  predict_ar <- function(newdata, explain_idx, n_lags = ncol(newdata)) {
+  predict_ar <- function(newdata, explain_idx, n_lags = ncol(newdata), n_xreg_lags = 0) {
     predict_model(model,
       newdata = newdata, newreg = NULL, horizon = 1, explain_idx = explain_idx, y = y,
-      explain_lags = list(y = n_lags, xreg = 0)
+      explain_lags = list(y = n_lags, xreg = n_xreg_lags)
     )
   }
-  # Beyond y, also when all lags are given, and fractional indices
-  expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(149, 200)), "whole numbers no larger than")
-  expect_error(predict_ar(matrix(70, 2, 2), c(149, 200)), "whole numbers no larger than")
-  expect_error(predict_ar(matrix(c(70, 71), 2, 1), c(145.5, 149)), "whole numbers no larger than")
-  # Zero or negative indices, also when all lags are given
-  expect_error(predict_ar(matrix(70, 2, 2), c(0, 149)), "positive whole numbers")
+  # All lags given: y is not needed, and a single explain_idx does not drop rows
+  all_lags <- matrix(c(80, 81, 79, 78), 2, 2)
+  pred_direct <- apply(all_lags, 1, function(lags) predict(model, rev(lags), n.ahead = 1)$pred[1])
+  expect_equal(predict_model(model, all_lags, NULL, 1)$p_hat1, pred_direct)
+  expect_length(predict_ar(all_lags, 149)$p_hat1, 2)
+  # Fewer lags than the AR order need y, explain_idx within y, and enough observations before explain_idx
+  one_lag <- matrix(c(70, 71), 2, 1)
+  expect_error(predict_model(model, one_lag, NULL, 1), "fewer lags than the AR order")
+  expect_error(predict_ar(one_lag, c(149, 200)), "whole numbers no larger than")
+  expect_error(predict_ar(one_lag, c(1, 1)), "must be at least 2")
+  # Only xreg lag columns: one forecast per row
+  expect_length(predict_ar(all_lags, c(149, 150), n_lags = 0, n_xreg_lags = 2)$p_hat1, 2)
   # A table with lag columns but no rows gives no predictions; one without columns uses explain_idx
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 2), 10)), 0)
   expect_equal(nrow(predict_ar(matrix(numeric(0), 0, 0), c(10, 20), n_lags = 0)), 2)

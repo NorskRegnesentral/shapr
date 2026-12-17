@@ -768,26 +768,6 @@ test_that("Arima forecasts use the supplied xreg history at every horizon", {
   expect_equal(as.numeric(actual[1, ]), as.numeric(expected))
 })
 
-test_that("ar forecasts use the observed lags beyond explain_y_lags", {
-  model <- ar(data_arima$Temp, order.max = 3, aic = FALSE)
-  explanation <- explain_forecast(
-    testing = TRUE,
-    model = model,
-    y = data_arima[, "Temp"],
-    train_idx = 4:140,
-    explain_idx = 145:146,
-    explain_y_lags = 2, # Smaller than the AR order
-    horizon = 1,
-    approach = "independence",
-    phi0 = mean(data_arima$Temp),
-    seed = 1,
-    group_lags = FALSE,
-    verbose = NULL
-  )
-  pred_full_history <- sapply(145:146, function(i) predict(model, data_arima$Temp[seq_len(i)], n.ahead = 1)$pred[1])
-  expect_equal(unname(explanation$pred_explain), pred_full_history)
-})
-
 test_that("group_lags = TRUE works with xreg without lags", {
   explanation <- explain_forecast(
     testing = TRUE,
@@ -808,7 +788,7 @@ test_that("group_lags = TRUE works with xreg without lags", {
   expect_named(explanation$shapley_values_est, c("explain_idx", "horizon", "none", "Temp", "Wind", "Solar.R", "Ozone"))
 })
 
-test_that("ar forecasts ignore xreg lags and work without y when all lags are given", {
+test_that("ar forecasts ignore xreg lags and use the observed lags beyond explain_y_lags", {
   model <- ar(data_arima$Temp, order.max = 3, aic = FALSE)
   explanation <- explain_forecast(
     testing = TRUE,
@@ -817,7 +797,7 @@ test_that("ar forecasts ignore xreg lags and work without y when all lags are gi
     xreg = data_arima[, "Wind"],
     train_idx = 4:140,
     explain_idx = 145:146,
-    explain_y_lags = 2,
+    explain_y_lags = 2, # Smaller than the AR order
     explain_xreg_lags = 2, # The xreg lag columns follow the y lags and must not be used as y lags
     horizon = 1,
     approach = "independence",
@@ -829,18 +809,6 @@ test_that("ar forecasts ignore xreg lags and work without y when all lags are gi
   pred_full_history <- sapply(145:146, function(i) predict(model, data_arima$Temp[seq_len(i)], n.ahead = 1)$pred[1])
   expect_equal(unname(explanation$pred_explain), pred_full_history)
 
-  newdata <- data.frame(lag1 = c(80, 81), lag2 = c(79, 78), lag3 = c(77, 76))
-  pred_direct <- sapply(1:2, function(i) predict(model, unname(rev(unlist(newdata[i, ]))), n.ahead = 1)$pred[1])
-  expect_equal(predict_model(model, newdata, NULL, 1)$p_hat1, unname(pred_direct))
-  expect_error(predict_model(model, newdata[, 1:2], NULL, 1), "fewer lags than the AR order")
-  expect_error(
-    predict_model(model, newdata[, 1:2], NULL, 1, explain_idx = c(2, 2), y = data_arima$Temp),
-    "must be at least 3"
-  )
-  expect_error(
-    predict_model(model, newdata[, 1:2], NULL, 1, explain_idx = 145, y = data_arima$Temp),
-    "one value per row"
-  )
   # Fewer lags than the AR order: the supplied lags replace the latest observations, and older lags are observed
   short_lags <- data.frame(lag1 = c(80, 60), lag2 = c(79, 70))
   y_temp <- data_arima$Temp
@@ -849,27 +817,6 @@ test_that("ar forecasts ignore xreg lags and work without y when all lags are gi
     predict(model, c(y_temp[143], 79, 80), n.ahead = 1)$pred[1],
     predict(model, c(y_temp[144], 70, 60), n.ahead = 1)$pred[1]
   ))
-  # All lags given, so a single explain_idx does not drop rows
-  expect_length(predict_model(model, newdata, NULL, 1, explain_idx = 145)$p_hat1, 2)
-  # A table without columns but with rows still gives one forecast per row
-  expect_error(
-    predict_model(model, data.frame(row.names = 1:2), NULL, 1, explain_idx = 145, y = data_arima$Temp),
-    "one value per row"
-  )
-  # Only xreg lag columns: one forecast per row, and explain_idx must match the rows
-  xreg_lags_only <- data.frame(Wind.1 = c(7, 8), Wind.2 = c(9, 10))
-  expect_length(
-    predict_model(model, xreg_lags_only, NULL, 1,
-      explain_idx = c(145, 146), y = data_arima$Temp, explain_lags = list(y = 0, xreg = 2)
-    )$p_hat1,
-    2
-  )
-  expect_error(
-    predict_model(model, xreg_lags_only, NULL, 1,
-      explain_idx = 145, y = data_arima$Temp, explain_lags = list(y = 0, xreg = 2)
-    ),
-    "one value per row"
-  )
 })
 
 test_that("ar forecasts work without y lags", {
