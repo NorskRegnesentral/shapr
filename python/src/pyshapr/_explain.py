@@ -456,24 +456,9 @@ def _causal_ordering_to_r(causal_ordering: Any) -> Any:
     """
     if causal_ordering is None:
         return NULL
-    components = (
-        list(causal_ordering.values())
-        if isinstance(causal_ordering, dict)
-        else list(causal_ordering)
-    )
-    r_components = []
-    for component in components:
-        values = [component] if isinstance(component, (str, int, np.integer)) else list(component)
-        if all(isinstance(v, (int, np.integer)) and not isinstance(v, bool) for v in values):
-            r_components.append(ro.IntVector([int(v) for v in values]))
-        elif all(isinstance(v, str) for v in values):
-            r_components.append(StrVector(values))
-        else:
-            raise TypeError(
-                "Each component of `causal_ordering` must contain only feature names (str) or only feature "
-                f"indices (int), got {component!r}."
-            )
-    return ro.r.list(*r_components)
+    if isinstance(causal_ordering, dict):
+        causal_ordering = causal_ordering.values()
+    return ro.r.list(*[py2r_arg(component) for component in causal_ordering])
 
 
 def _warn_vS_batching_method(extra_computation_args: dict[str, Any] | None) -> None:

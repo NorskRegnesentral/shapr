@@ -72,10 +72,6 @@ class TestArgumentConversion:
         assert np.allclose(shapley_values(by_index), shapley_values(by_name))
         assert np.allclose(shapley_values(as_dict), shapley_values(by_name))
 
-    def test_causal_ordering_mixed_component_raises_error(self, linear_setup):
-        with pytest.raises(TypeError, match="causal_ordering"):
-            explain(**linear_setup, approach="gaussian", causal_ordering=[["a", 2], ["c", "d"]])
-
     def test_scalar_confounding_applies_to_all_components(self, linear_setup):
         args = dict(**linear_setup, approach="gaussian", causal_ordering=[["a"], ["b", "c"], ["d"]])
         scalar = explain(**args, confounding=True)
