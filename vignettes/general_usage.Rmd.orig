@@ -1714,6 +1714,10 @@ The latter is found at `SHAPR_OBJ$saving_path`, defaults to a temporary folder,
 and is updated after each iteration.
 This can be particularly handy for long-running computations.
 
+As with iterative estimation, continuation is not supported for `regression_surrogate` or `vaeac`, even with a
+pretrained model. Adding coalitions can change the model used to estimate the contribution function.
+Start a new explanation with the desired number of coalitions instead.
+
 ```{r cont-comp, cache = TRUE}
 # First we run the computation with the iterative estimation procedure for a limited
 # number of coalition samples

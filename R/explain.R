@@ -137,10 +137,8 @@
 #' want to continue the iterative estimation. See the
 #' \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
 #' The continued estimation uses the settings of `prev_shapr_object` that affect the estimates (e.g. `approach`,
-#' `phi0`, `group`, `n_MC_samples`, the causal settings, `scope`, the approach-specific arguments except
-#' `regression.surrogate_n_comb`, `vaeac.folder_to_save_model` and `vaeac.model_description`, and the sampling
-#' options in `extra_computation_args`). Other values given in this call for these arguments are ignored with a
-#' message.
+#' `phi0`, `group`, `n_MC_samples`, the causal settings, `scope`, the approach-specific arguments and the sampling
+#' options in `extra_computation_args`). Other values given in this call for these arguments are ignored with a message.
 #' `max_n_coalitions`, `iterative`, `iterative_args`, `seed`, `verbose`, `output_args` (except `keep_samp_for_vS`,
 #' which is restored) and the other `extra_computation_args` are taken from this call. For [explain_forecast()],
 #' `group_lags` and `group` are restored as well. With `iterative = FALSE`, the continuation adds the coalitions
@@ -148,6 +146,8 @@
 #' `model`, `x_train`, `x_explain` (and `y_explain`) must be the same as before, with the rows and columns in the same
 #' order. For [explain_forecast()], `y`, `xreg`, `train_idx`, `explain_idx`, the lags and `horizon` must be the same.
 #' The data are checked.
+#' Explanations using `"regression_surrogate"` or `"vaeac"` (including pretrained models) cannot be continued,
+#' since the model used to estimate the contribution function can depend on the set of coalitions.
 #' Asymmetric explanations with two or more causal-ordering components cannot be continued,
 #' as they use all valid coalitions.
 #'

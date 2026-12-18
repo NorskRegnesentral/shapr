@@ -100,6 +100,15 @@ setup <- function(x_train,
       ))
     }
 
+    unsupported <- get_non_iterative_approaches(prev_params$approach)
+    if (length(unsupported) > 0) {
+      cli::cli_abort(c(
+        "Explanations using {.val {unsupported}} cannot be continued with {.arg prev_shapr_object}.",
+        "i" = "The model used to estimate v(S) can depend on the coalitions.",
+        "i" = "Recompute with {.code prev_shapr_object = NULL}."
+      ))
+    }
+
     prev_iter_list <- prev_internal$iter_list
 
     # Objects saved by versions without these settings used their current defaults
@@ -167,29 +176,10 @@ setup <- function(x_train,
     }
 
     # Approach-specific arguments come through `...` and are restored after get_parameters().
-    # The default of regression.surrogate_n_comb depends on the number of coalitions, so it is not restored.
     prev_approach_args <- prev_params[intersect(get_approach_arg_names(prev_params$approach), names(prev_params))]
-    prev_approach_args$regression.surrogate_n_comb <- NULL
-    # The internal vaeac flag is set again. Where and under which name the vaeac models are saved is taken from this
-    # call, as the previous folder (by default a tempdir()) may be gone and the saved models should not be overwritten.
-    vaeac_call_args <- c("vaeac.folder_to_save_model", "vaeac.model_description")
-    if (!is.null(prev_approach_args$vaeac.extra_parameters)) {
-      prev_approach_args$vaeac.extra_parameters[c("vaeac.pretrained_vaeac_model_provided", vaeac_call_args)] <- NULL
-      # A pretrained vaeac model is moved to `vaeac` when it is set up, so it is restored from there. Otherwise, the
-      # continuation would train a new model and mix its v(S) values with those of the pretrained model.
-      if (isTRUE(prev_params$vaeac.extra_parameters$vaeac.pretrained_vaeac_model_provided)) {
-        prev_approach_args$vaeac.extra_parameters$vaeac.pretrained_vaeac_model <- prev_params$vaeac
-      }
-    }
     given_args <- list(...)[intersect(names(list(...)), names(prev_approach_args))]
     given_differs <- vapply(names(given_args), function(nm) {
-      given <- given_args[[nm]]
-      if (identical(nm, "vaeac.extra_parameters")) {
-        # The saved list also holds the defaults, so only the entries given (except those taken from this call) count
-        given <- given[setdiff(names(given), vaeac_call_args)]
-        return(length(given) > 0 && !same_value(given, prev_approach_args[[nm]][names(given)]))
-      }
-      return(!same_value(given, prev_approach_args[[nm]]))
+      return(!same_value(given_args[[nm]], prev_approach_args[[nm]]))
     }, logical(1))
     ignored <- c(ignored, names(given_args)[given_differs])
   }
@@ -226,11 +216,6 @@ setup <- function(x_train,
   )
 
   if (!is.null(prev_shapr_object)) {
-    call_vaeac_args <- internal$parameters$vaeac.extra_parameters
-    if (!is.null(prev_approach_args$vaeac.extra_parameters)) {
-      prev_approach_args$vaeac.extra_parameters[intersect(vaeac_call_args, names(call_vaeac_args))] <-
-        call_vaeac_args[intersect(vaeac_call_args, names(call_vaeac_args))]
-    }
     internal$parameters[names(prev_approach_args)] <- prev_approach_args
 
     if (length(ignored) > 0 && "basic" %in% verbose) {
@@ -1659,12 +1644,16 @@ trans_null_extra_est_args <- function(extra_computation_args) {
 }
 
 #' @keywords internal
+get_non_iterative_approaches <- function(approach) {
+  return(intersect(approach, c("vaeac", "regression_surrogate")))
+}
+
+#' @keywords internal
 check_and_set_iterative <- function(internal) {
   iterative <- internal$parameters$iterative
-  approach <- internal$parameters$approach
+  unsupported <- get_non_iterative_approaches(internal$parameters$approach)
   asymmetric <- internal$parameters$asymmetric
 
-  # Always iterative = FALSE for vaeac and regression_surrogate
   if (isTRUE(asymmetric)) {
     if (isTRUE(iterative)) {
       cli::cli_warn(
@@ -1672,9 +1661,7 @@ check_and_set_iterative <- function(internal) {
       )
     }
     internal$parameters$iterative <- FALSE
-  } else if (any(approach %in% c("vaeac", "regression_surrogate"))) {
-    unsupported <- unique(approach[approach %in% c("vaeac", "regression_surrogate")])
-
+  } else if (length(unsupported) > 0) {
     if (isTRUE(iterative)) {
       msg <- paste0(
         "Iterative estimation of Shapley values is not supported for approach = ",

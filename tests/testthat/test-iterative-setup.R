@@ -638,15 +638,22 @@ test_that("prev_shapr_object continues non-iterative estimation up to max_n_coal
   expect_equal(n_coalitions_cont(ex_unpaired, 15), 15)
 })
 
-test_that("asymmetric explanations cannot be continued with prev_shapr_object", {
+test_that("prev_shapr_object rejects explanations that do not support iteration", {
   run <- function(...) {
     explain(
-      testing = TRUE, model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
       approach = "gaussian", phi0 = p0, seed = 1, verbose = NULL, ...
     )
   }
   ex_asym <- run(n_MC_samples = 10, asymmetric = TRUE, causal_ordering = list(1:2, 3:5))
   expect_error(run(prev_shapr_object = ex_asym), "cannot be continued")
+
+  # Check the saved approach, not the new call's approach, without requiring torch or fitting a surrogate.
+  prev <- run(n_MC_samples = 10, max_n_coalitions = 10)
+  prev$internal$parameters$approach <- "regression_surrogate"
+  expect_error(run(prev_shapr_object = prev), "regression_surrogate.*cannot be continued")
+  prev$internal$parameters$approach <- c("gaussian", "vaeac", "vaeac", "empirical")
+  expect_error(run(prev_shapr_object = prev), "vaeac.*cannot be continued")
 })
 
 test_that("odd max_n_coalitions works with paired sampling", {
