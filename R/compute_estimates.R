@@ -80,8 +80,9 @@ postprocess_vS_list <- function(vS_list, internal) {
   phi0 <- internal$parameters$phi0
   n_explain <- internal$parameters$n_explain
 
-  # Appending the zero-prediction to the list
-  dt_vS0 <- as.data.table(rbind(c(1, rep(phi0, n_explain))))
+  # Appending the zero-prediction to the list. For forecasts, phi0 has one value per horizon, and the columns of
+  # dt_vS are ordered by horizon and then by observation.
+  dt_vS0 <- as.data.table(rbind(c(1, rep(phi0, each = n_explain))))
 
   # Extracting/merging the data tables from the batch running
   if (keep_samp_for_vS) {
@@ -146,11 +147,9 @@ compute_shapley <- function(internal, dt_vS) {
     for (i in seq_len(horizon)) {
       W0 <- W_list[[i]]
 
-      dt_vS0 <- merge(dt_vS, id_coalition_mapper_dt[horizon == i], by = "id_coalition", all.y = TRUE)
-      data.table::setorder(dt_vS0, horizon_id_coalition)
-      these_vS0_cols <- grep(paste0("p_hat", i, "_"), names(dt_vS0))
+      dt_vS0 <- get_horizon_vS(dt_vS, id_coalition_mapper_dt, i)
 
-      kshap0 <- t(W0 %*% as.matrix(dt_vS0[, these_vS0_cols, with = FALSE]))
+      kshap0 <- t(W0 %*% as.matrix(dt_vS0[, -"id_coalition"]))
       kshap_list[[i]] <- data.table::as.data.table(kshap0)
 
       if (!is_groupwise) {
@@ -172,6 +171,34 @@ compute_shapley <- function(internal, dt_vS) {
   }
 
   return(dt_kshap)
+}
+
+#' Get the v(S) values of one forecast horizon
+#'
+#' `dt_vS` has one row per distinct coalition across all horizons, while `X_list[[i]]` numbers the coalitions of
+#' horizon `i` on its own. This returns the v(S) columns of horizon `i` with `id_coalition` in the numbering of
+#' `X_list[[i]]`.
+#'
+#' @param dt_vS data.table. The contribution matrix, with the column `id_coalition` in the numbering shared by all
+#' horizons, and one column `p_hat<h>_<j>` with the v(S) values of horizon `h` and observation `j`.
+#' @param id_coalition_mapper_dt data.table. Maps the coalitions of each horizon to the rows of `dt_vS`, using the
+#' columns `horizon`, `horizon_id_coalition` and `id_coalition`.
+#' @param i Integer. The horizon.
+#'
+#' @return A data.table keyed by `id_coalition`, with one row per coalition of horizon `i`. The columns are
+#' `id_coalition`, in the numbering of `X_list[[i]]`, and `p_hat<i>_1`, ..., `p_hat<i>_<n_explain>`, with the v(S)
+#' values of horizon `i` for each observation.
+#' @keywords internal
+get_horizon_vS <- function(dt_vS, id_coalition_mapper_dt, i) {
+  vS_cols <- grep(paste0("^p_hat", i, "_"), names(dt_vS), value = TRUE)
+  dt_vS_i <- merge(
+    dt_vS[, c("id_coalition", vS_cols), with = FALSE],
+    id_coalition_mapper_dt[horizon == i, .(id_coalition, horizon_id_coalition)],
+    by = "id_coalition"
+  )
+  dt_vS_i[, id_coalition := horizon_id_coalition][, horizon_id_coalition := NULL]
+  data.table::setkey(dt_vS_i, id_coalition)
+  return(dt_vS_i)
 }
 
 #' Compute the SAGE Value Function
@@ -205,7 +232,7 @@ bootstrap_shapley <- function(internal, dt_vS, n_boot_samps = 100) {
 
   result <- list()
   if (type == "forecast") {
-    n_explain <- internal$parameters$n_explain
+    id_coalition_mapper_dt <- internal$iter_list[[iter]]$id_coalition_mapper_dt
     for (i in seq_along(X_list)) {
       X <- X_list[[i]]
       if (is_groupwise) {
@@ -215,8 +242,7 @@ bootstrap_shapley <- function(internal, dt_vS, n_boot_samps = 100) {
         n_shapley_values <- length(internal$parameters$horizon_features[[i]])
         shap_names <- internal$parameters$horizon_features[[i]]
       }
-      dt_cols <- c(1, seq_len(n_explain) + (i - 1) * n_explain + 1)
-      dt_vS_this <- dt_vS[, dt_cols, with = FALSE]
+      dt_vS_this <- get_horizon_vS(dt_vS, id_coalition_mapper_dt, i)
       n_coal_each_size <- choose(n_shapley_values, seq(n_shapley_values - 1))
       result[[i]] <-
         bootstrap_shapley_inner(X, n_shapley_values, shap_names, internal, dt_vS_this, n_coal_each_size, n_boot_samps)
@@ -331,15 +357,8 @@ bootstrap_shapley_inner <- function(X,
     X_boot[, sample_freq := .N, by = .(id_coalition, boot_id)]
     X_boot <- unique(X_boot, by = c("id_coalition", "boot_id"))
     X_boot[, shapley_weight := as.numeric(sample_freq)]
-    if (type == "forecast") {
-      id_coalition_mapper_dt <- internal$iter_list[[iter]]$id_coalition_mapper_dt
-      full_ids <- id_coalition_mapper_dt$id_coalition[id_coalition_mapper_dt$full]
-      X_boot[coalition_size == 0 | id_coalition %in% full_ids, shapley_weight := X_org[1, shapley_weight]]
-      X_boot[coalition_size == 0 | id_coalition %in% full_ids, sample_freq := NA_integer_]
-    } else {
-      X_boot[coalition_size %in% c(0, n_shapley_values), shapley_weight := X_org[1, shapley_weight]]
-      X_boot[coalition_size %in% c(0, n_shapley_values), sample_freq := NA_integer_]
-    }
+    X_boot[coalition_size %in% c(0, n_shapley_values), shapley_weight := X_org[1, shapley_weight]]
+    X_boot[coalition_size %in% c(0, n_shapley_values), sample_freq := NA_integer_]
   }
 
   for (i in seq_len(n_boot_samps)) {

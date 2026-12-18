@@ -385,3 +385,38 @@
       3:         149       2 77.88 -2.13279 -9.466
       4:         150       2 77.88  1.60868 -5.643
 
+# forecast_output_forecast_ARIMA_sampled_unpaired_numeric
+
+    Code
+      print({
+        out <- code
+      }, digits = digits)
+    Message
+      
+      -- Starting `shapr::explain_forecast()` ----------------------------------------
+      i Feature names extracted from the model contain `NA`.
+        Consistency checks between model and data are therefore disabled.
+      
+      -- Explanation overview --
+      
+      * Model class: <fc_model>
+      * v(S) estimation class: Monte Carlo integration
+      * Approach: empirical
+      * Procedure: Non-iterative
+      * Number of Monte Carlo integration samples: 1000
+      * Number of feature-wise Shapley values: 6
+      * Number of observations to explain: 2
+      
+      -- Main computation started --
+      
+      i Using 20 of 64 coalitions. 
+      i Coalitions split into 10 batches (mean 2 per batch). 
+      v `shapr::explain_forecast()` finished.
+    Output
+         explain_idx horizon  none  Temp.1 Temp.2  Wind.1  Wind.2 Wind.F1 Wind.F2
+               <int>   <int> <num>   <num>  <num>   <num>   <num>   <num>   <num>
+      1:         149       1 77.88 -0.6795 -5.065  2.0966 -4.2816  -2.578      NA
+      2:         150       1 77.88  0.6354 -2.580 -2.5245  0.4595  -1.626      NA
+      3:         149       2 77.88 -1.9483 -3.863  2.3928 -2.3765  -5.099 -0.7053
+      4:         150       2 77.88  0.5703 -2.947 -0.1521  0.1709  -1.431 -0.2461
+
