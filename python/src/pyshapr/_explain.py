@@ -720,12 +720,13 @@ def prebuilt_get_model_specs(model: Any) -> Callable | None:
 
 def _order_like_model(model: Any, x: pd.DataFrame) -> pd.DataFrame:
     """
-    Order the columns of `x` as the model was fitted, as sklearn requires the same column order.
+    Order the columns of `x` as the model was fitted, as sklearn and xgboost require the same column order.
 
     Parameters
     ----------
     model : Any
-        A fitted sklearn-compatible model. Models fitted on a pandas DataFrame have `feature_names_in_`.
+        A fitted sklearn model, which has `feature_names_in_` if fitted on a pandas DataFrame, or an xgboost
+        Booster, which has `feature_names`.
     x : pd.DataFrame
         The data to predict on.
 
@@ -735,7 +736,7 @@ def _order_like_model(model: Any, x: pd.DataFrame) -> pd.DataFrame:
         `x` with the columns in the fitted order, or `x` unchanged if the model has no feature names or they
         differ from the columns of `x`.
     """
-    feature_names = getattr(model, "feature_names_in_", None)
+    feature_names = getattr(model, "feature_names_in_", getattr(model, "feature_names", None))
     if feature_names is not None and set(feature_names) == set(x.columns):
         return x[list(feature_names)]
     return x
@@ -765,7 +766,7 @@ def prebuilt_predict_model(model: Any) -> Callable | None:
         import xgboost as xgb
 
         if isinstance(model, xgb.core.Booster):
-            return lambda m, x: m.predict(xgb.DMatrix(x, feature_names=x.columns.tolist()))
+            return lambda m, x: m.predict(xgb.DMatrix(_order_like_model(m, x)))
     except (ImportError, AttributeError):
         pass
 
