@@ -205,7 +205,14 @@ class TestShaprClassMethods:
 
         # Check it's a SHAP Explanation object
         assert isinstance(shap_exp, shap.Explanation)
-        assert shap_exp.values.shape == (1, 8)  # 1 observation, 8 features
+        # A single explanation, as shap_exp[0], so it can be passed directly to shap.plots.waterfall()
+        assert shap_exp.values.shape == (8,)
+        assert np.isscalar(shap_exp.base_values)
+        assert np.allclose(shap_exp.values, explanation_object.to_shap()[0].values)
+        assert np.allclose(
+            explanation_object.to_shap(idx=np.int64(1)).values,
+            explanation_object.to_shap()[1].values,
+        )
 
     def test_to_shap_slice(self, explanation_object):
         """Test to_shap() conversion for slice of observations."""
