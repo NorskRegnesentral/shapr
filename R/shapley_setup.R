@@ -17,6 +17,7 @@ shapley_setup <- function(internal) {
   kernelSHAP_reweighting <- internal$parameters$extra_computation_args$kernelSHAP_reweighting
   coal_feature_list <- internal$objects$coal_feature_list
   causal_sampling <- internal$parameters$causal_sampling
+  asymmetric <- internal$parameters$asymmetric
   causal_ordering <- internal$parameters$causal_ordering
   causal_ordering_features <- internal$parameters$causal_ordering_features
   confounding <- internal$parameters$confounding
@@ -54,7 +55,7 @@ shapley_setup <- function(internal) {
   coalition_map <- X[, .(id_coalition, coalitions_str)]
 
   # Get weighted matrix ----------------
-  W <- if (!is.null(dt_valid_causal_coalitions)) {
+  W <- if (asymmetric) {
     weight_matrix_asymmetric(X, causal_ordering)
   } else {
     weight_matrix(X = X, normalize_W_weights = TRUE)
