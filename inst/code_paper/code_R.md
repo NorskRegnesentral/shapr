@@ -291,7 +291,7 @@ print(exp_sage)
 ##         <int>    <num>   <num>   <num>   <num>  <num>  <num>     <num>  <num>
 ## 1:          1 -4107542 1528570  399274   21910 668114 530828     88649 387220
 
-#### Causal and asymmetric Shapley values ####
+#### Example code in Section 4 ####
 
 # Specify the causal ordering and confounding
 causal_order0 <- list("trend",

@@ -175,7 +175,7 @@ exp_sage <- explain(model = model,
 
 print(exp_sage)
 
-#### Causal and asymmetric Shapley values ####
+#### Example code in Section 4 ####
 
 # Specify the causal ordering and confounding
 causal_order0 <- list("trend",
