@@ -54,9 +54,7 @@ Has no effect on asymmetric explanations, which use exact marginal-contribution 
 
 \item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
 whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
-For asymmetric explanations it is always \code{FALSE}, with a warning if \code{TRUE} is requested.
-The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
-coalition values.}
+For asymmetric explanations it is always \code{FALSE}, with a warning if \code{TRUE} is requested.}
 
 \item{n_boot_samps}{Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 coalitions used to estimate the standard deviations of the Shapley value estimates.

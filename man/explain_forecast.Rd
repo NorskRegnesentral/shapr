@@ -89,9 +89,8 @@ If \code{iterative = FALSE}, it represents the number of feature/group coalition
 The quantity refers to the number of unique feature coalitions if \code{group = NULL},
 and group coalitions if \code{group != NULL}.
 \code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.
-For asymmetric explanations in \code{\link[=explain]{explain()}}, all \code{1 + sum(2^lengths(causal_ordering) - 1)} valid coalitions
-are required: \code{NULL} uses this count, smaller limits error, and larger limits are capped at this count.
-The same requirement applies to \code{iterative_args$max_n_coalitions} if supplied.
+For asymmetric explanations in \code{\link[=explain]{explain()}}, all valid coalitions are required: \code{NULL} uses all of them, and
+smaller limits (also in \code{iterative_args}) give an error.
 With paired sampling (\code{extra_computation_args$paired_shap_sampling = TRUE}, the default), coalitions are sampled
 in pairs, so an odd \code{max_n_coalitions} is rounded down to an even number
 (or up to all \code{2^n_features} coalitions if only one is missing).}
