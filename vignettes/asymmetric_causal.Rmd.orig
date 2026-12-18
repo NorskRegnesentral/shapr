@@ -959,7 +959,7 @@ ggpubr::ggarrange(
 
 We investigate the difference between symmetric/asymmetric conditional,
 symmetric/asymmetric causal, and marginal Shapley values for two days:
-October 10 and December 3, 2012. They have more or less the same
+October 9 and December 3, 2012. They have more or less the same
 temperature of 13 and 13.27 degrees Celsius, and predicted bike counts
 of 6117 and 6241, respectively. The figure below is an extension of
 Figure 4 in @heskes2020causal, as they only included asymmetric
@@ -970,7 +970,8 @@ below. We obtain the same results as @heskes2020causal obtained, namely,
 that the marginal Shapley value explanation framework provides similar
 explanations for both days. I.e., it only considers the direct effect of `temp`.
 The asymmetric conditional and causal Shapley values are almost
-indistinguishable and put the most weight on the ‘root’ cause `cosyear`.
+indistinguishable. For October 9, they put almost all the weight on the
+‘root’ cause `cosyear` and none on `temp`.
 @heskes2020causal states that the symmetric causal Shapley values provide
 a sensible balance between the two extremes and gives credit to both season and temperature,
 but still different explanations for the two days.
