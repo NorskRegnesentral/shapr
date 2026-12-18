@@ -102,7 +102,7 @@ plot(exp_iter_ctree,
      scatter_features = c("atemp", "windspeed"))
 
 #+ echo=FALSE
-# Produce the pdf used in Figure 3 in the paper
+# Produce the pdf used in Figure 4 in the paper
 ggplot2::ggsave(file.path("paper_figures", "scatter_ctree.pdf"), width = 7, height = 3)
 
 #+
@@ -158,7 +158,7 @@ plot(exp_g_reg_tuned,
      plot_type = "waterfall")
 
 #+ echo=FALSE
-# Produce the pdf used in Figure 3 in the paper
+# Produce the pdf used in Figure 5 in the paper
 ggplot2::ggsave(file.path("paper_figures", "waterfall_group.pdf"), width = 7, height = 4)
 
 #+
