@@ -193,7 +193,10 @@ def explain(
       supplied with a Python callable taking two arguments (the true response and the model prediction, in that
       order) and returning a single numeric loss. If omitted, logistic (cross-entropy) loss is used for binary
       responses (values in 0/1) and mean squared error loss otherwise.
-      For asymmetric explanations, `"compute_sd"` is always `False`, and the sampling options have no effect.
+      For asymmetric explanations with multiple components, setting `"paired_shap_sampling"` or
+      `"semi_deterministic_sampling"` to `True` raises an error. `"compute_sd"` is set to `False`,
+      with a warning if `True` is requested.
+      Neither `"kernelSHAP_reweighting"` nor `"n_boot_samps"` is used in the calculation.
     iterative_args: dict or None, optional
       Specifies the arguments for the iterative procedure. Any argument accepted by shapr's
       `get_iterative_args_default()` may be passed as a dict key, i.e. `"initial_n_coalitions"`,

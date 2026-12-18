@@ -65,43 +65,6 @@
       2:          2 42.44   5.430  -6.378 -4.368 -6.622 -1.940
       3:          3 42.44   9.725 -32.551  7.265 -3.379  1.372
 
-# output_asym_cond_reg_iterative
-
-    Code
-      print({
-        out <- code
-      }, digits = digits)
-    Message
-      
-      -- Starting `shapr::explain()` -------------------------------------------------
-    Condition
-      Warning:
-      Asymmetric explanations use all valid coalitions. Setting `iterative = FALSE`.
-    Message
-      
-      -- Explanation overview --
-      
-      * Model class: <lm>
-      * v(S) estimation class: Regression
-      * Approach: regression_separate
-      * Procedure: Non-iterative
-      * Number of feature-wise Shapley values: 5
-      * Number of observations to explain: 3
-      * Number of asymmetric coalitions: 8
-      * Causal ordering: {Solar.R, Wind}, {Temp}, {Month, Day}
-      
-      -- Main computation started --
-      
-      i Using 8 of 8 coalitions. 
-      i Coalitions split into 6 batches (mean 1.3 per batch). 
-      v `shapr::explain()` finished.
-    Output
-         explain_id  none Solar.R    Wind   Temp  Month    Day
-              <int> <num>   <num>   <num>  <num>  <num>  <num>
-      1:          1 42.44 -11.063  15.306 13.883 -2.618 -2.905
-      2:          2 42.44   5.430  -6.378 -4.368 -6.622 -1.940
-      3:          3 42.44   9.725 -32.551  7.265 -3.379  1.372
-
 # output_symmetric_conditional
 
     Code

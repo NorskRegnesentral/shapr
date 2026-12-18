@@ -52,9 +52,9 @@ probability that they are sampled at least once.
 \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
 Has no effect on asymmetric explanations, which use exact marginal-contribution weights.}
 
-\item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
-whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
-For asymmetric explanations it is always \code{FALSE}, with a warning if \code{TRUE} is requested.}
+\item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates.
+For asymmetric explanations, all valid coalitions are used and coalition-sampling standard deviations are 0,
+so this is set to \code{FALSE}, with a warning if \code{TRUE} is requested.}
 
 \item{n_boot_samps}{Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 coalitions used to estimate the standard deviations of the Shapley value estimates.

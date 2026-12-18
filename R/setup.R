@@ -1390,9 +1390,9 @@ check_and_set_sampling_info <- function(internal) {
 #' `'on_all_cond'` is preferred as it performs the best in simulation studies, see
 #' \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
 #' Has no effect on asymmetric explanations, which use exact marginal-contribution weights.
-#' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
-#' whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
-#' For asymmetric explanations it is always `FALSE`, with a warning if `TRUE` is requested.
+#' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates.
+#' For asymmetric explanations, all valid coalitions are used and coalition-sampling standard deviations are 0,
+#' so this is set to `FALSE`, with a warning if `TRUE` is requested.
 #' @param n_boot_samps Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 #' coalitions used to estimate the standard deviations of the Shapley value estimates.
 #' Not used for asymmetric explanations.

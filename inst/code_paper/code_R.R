@@ -219,7 +219,7 @@ patchwork::wrap_plots(plot_list, nrow = 1) +
   patchwork::plot_layout(guides = "collect")
 
 #+ echo=FALSE
-# Produce the pdf used in Figure 6 in the paper
+# Produce the pdf used in Figure 7 in the paper
 ggplot2::ggsave(file.path("paper_figures", "beeswarm_caus_asym.pdf"),
                 scale = 0.9,
                 width = 14,

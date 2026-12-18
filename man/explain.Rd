@@ -377,9 +377,9 @@ The column \code{none} is the prediction not devoted to any of the features (giv
 If \code{scope = "global"}, this instead contains a single row with the estimated SAGE values, and the column \code{none}
 gives the baseline model loss \code{-loss(y_explain, phi0)}.}
 \item{\code{shapley_values_sd}}{data.table with the standard deviation of the Shapley values reflecting the uncertainty
-in the coalition sampling part of the kernelSHAP procedure.
-These are, by definition, 0 when all coalitions are used.
-Only present when \code{extra_computation_args$compute_sd=TRUE}, which is the default when \code{iterative = TRUE}.
+in the coalition sampling part of the kernelSHAP procedure. This table is always included.
+These are 0 when all coalitions are used. If coalition sampling is used with
+\code{extra_computation_args$compute_sd = FALSE}, the returned zeros are placeholders, not estimated standard deviations.
 If \code{scope = "global"}, this contains a single row with the standard deviations of the SAGE values.}
 \item{\code{internal}}{List with the different parameters, data, functions and other output used internally.}
 \item{\code{pred_explain}}{Numeric vector with the predictions for the explained observations.}

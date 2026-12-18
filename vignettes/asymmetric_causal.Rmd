@@ -66,14 +66,10 @@ framework skips the coalitions where $X_2$ is included but \textit{not} $X_1$,
 as $X_1$ is the ancestor of $X_2$. This will skew the explanations towards
 distal/root causes, see Section 3.2 in @frye2020asymmetric.
 
-We can use all approaches in `shapr`, both Monte Carlo-based and
-regression-based methods, to compute the asymmetric Shapley values.
-This is because the asymmetric Shapley value explanation framework does not change
-how we compute the contribution functions $v(S)$, but rather which of
-the coalitions $S$ that are used to compute the Shapley value explanations.
-This means that the number of coalitions is no longer $O(2^M)$, but rather
-$O(2^{\tau_0})$, where $\tau_0 = \operatorname{max}_i |\tau_i|$
-is the number of features ($|\tau_i|$) in the largest component of the causal ordering.
+We can use all Monte Carlo-based and regression-based approaches in `shapr`
+to compute asymmetric conditional Shapley values.
+Asymmetry changes which coalitions $S$ we use and how we weight their
+contributions, but not how we estimate the contribution function $v(S)$.
 
 Furthermore, asymmetric Shapley values support groups of features, but
 then the causal ordering must be given on the group level instead of on the
@@ -758,9 +754,10 @@ explanation_asym_con[["xgboost"]] <- explain(
 #> ✔ `shapr::explain()` finished in 2.3 seconds.
 ```
 
-The asymmetric conditional Shapley value framework is faster as we only
-consider $20$ coalitions (including the empty and grand coalitions)
-instead of all $128$ coalitions (see code below).
+The asymmetric conditional procedure was faster in this example. It used
+all $20$ valid coalitions, including the empty and grand coalitions.
+The symmetric conditional procedure could use up to $128$ coalitions but
+stopped after $70$ with the `gaussian` approach.
 
 
 ``` r
@@ -770,7 +767,7 @@ print_MSEv_scores_and_time(explanation_asym_con)
 #> ctree    283014   32301       18.17
 #> xgboost  321763   39778        2.34
 
-# Look at the number of coalitions considered. Decreased from 128 to 20.
+# Compare the coalition limits for the two procedures.
 explanation_sym_con$gaussian$internal$parameters$max_n_coalitions
 #> [1] 128
 explanation_asym_con$gaussian$internal$parameters$max_n_coalitions
