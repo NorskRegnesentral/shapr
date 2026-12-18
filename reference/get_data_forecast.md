@@ -32,7 +32,11 @@ get_data_forecast(
   needed to properly estimate the conditional expectations in the
   Shapley formula including the observations to be explained. As
   exogenous variables are used contemporaneously when producing a
-  forecast, this item should contain nrow(y) + horizon rows.
+  forecast, this item should contain nrow(y) + horizon rows. The column
+  names of `y` and `xreg` must be distinct, and none may be another
+  column name followed by `.` and a number (e.g. `Wind` and `Wind.1`),
+  as shapr names the lags and forecasts internally from the column
+  names.
 
 - train_idx:
 

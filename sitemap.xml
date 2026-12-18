@@ -26,7 +26,9 @@
 <url><loc>https://norskregnesentral.github.io/shapr/reference/categorical_to_one_hot_layer.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_categorical_valid_MCsamp.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_convergence.html</loc></url>
+<url><loc>https://norskregnesentral.github.io/shapr/reference/check_forecast_column_names.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_groups.html</loc></url>
+<url><loc>https://norskregnesentral.github.io/shapr/reference/check_reserved_shap_names.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_verbose.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/cli_compute_vS.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/cli_finish.html</loc></url>

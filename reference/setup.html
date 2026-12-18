@@ -210,7 +210,9 @@ Contains the exogenous variables used to estimate the (conditional) distribution
 needed to properly estimate the conditional expectations in the Shapley formula
 including the observations to be explained.
 As exogenous variables are used contemporaneously when producing a forecast,
-this item should contain nrow(y) + horizon rows.</p></dd>
+this item should contain nrow(y) + horizon rows.
+The column names of <code>y</code> and <code>xreg</code> must be distinct, and none may be another column name followed by <code>.</code> and a
+number (e.g. <code>Wind</code> and <code>Wind.1</code>), as shapr names the lags and forecasts internally from the column names.</p></dd>
 
 
 <dt id="arg-train-idx">train_idx<a class="anchor" aria-label="anchor" href="#arg-train-idx"></a></dt>

@@ -25,13 +25,22 @@ get_model_specs(x)
 # S3 method for class 'fc_model'
 get_model_specs(x)
 
+# S3 method for class 'forecast_ARIMA'
+get_model_specs(x)
+
 # S3 method for class 'glm'
+get_model_specs(x)
+
+# S3 method for class 'negbin'
 get_model_specs(x)
 
 # S3 method for class 'lm'
 get_model_specs(x)
 
 # S3 method for class 'gam'
+get_model_specs(x)
+
+# S3 method for class 'bam'
 get_model_specs(x)
 
 # S3 method for class 'ranger'

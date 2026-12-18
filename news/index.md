@@ -72,6 +72,60 @@
   prediction, both with and without exogenous regressors. This corrects
   forecasts and their explanations beyond the first step.
   ([\#541](https://github.com/NorskRegnesentral/shapr/pull/541))
+- `glm` and [`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html) models
+  with a non-binomial family (e.g. Poisson) are now explained on the
+  response scale, as `predict(type = "response")`. Before, only binomial
+  models used the response scale, and other families were explained on
+  the link scale (e.g. log counts). This changes the Shapley values of
+  such models, so do not continue an explanation of such a model from an
+  earlier version with `prev_shapr_object`; start it again instead.
+  `mgcv` Cox PH, `ocat`, `multinom` and `gfam` models still use the link
+  scale. ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+- [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) models (class
+  `bam`), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html)
+  models (class `negbin`) and
+  [`forecast::Arima()`](https://pkg.robjhyndman.com/forecast/reference/Arima.html)
+  models with `forecast` \< 9 (class `forecast_ARIMA`) are now natively
+  supported, through `predict_model` and `get_model_specs` methods that
+  use those for `gam`, `glm` and `Arima`. Before, they were rejected as
+  not natively supported.
+  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+- Fixed
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  for `ar` models giving wrong forecasts when `explain_y_lags` is
+  smaller than the AR order. The unexplained lags now keep their
+  observed values, as for `Arima` models, and in that case lagged `xreg`
+  columns are no longer used as AR lags. `ar` models of order 0, whose
+  forecasts do not depend on any lags, now give a clear error, and
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  gives a clear error when column names of `y` and `xreg` are equal, or
+  one is another followed by `.` and a number (e.g. `Wind` and
+  `Wind.1`), since such names clash with the names of lags, forecasts
+  and groups.
+  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+- Fixed
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  with `group_lags = TRUE` failing when an exogenous variable has no
+  lags (`explain_xreg_lags` contains 0).
+  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+- [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
+  and
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  now give a clear error when a feature or group is named `none` or
+  `iter`, or `explain_id`
+  ([`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md))
+  or `explain_idx` or `horizon`
+  ([`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)),
+  as these names are used for other columns of the output.
+  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+- Fixed
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  with `group_lags = FALSE` and several `xreg` columns putting Shapley
+  values under the wrong feature names. The values were computed with
+  the features in the column order of the data, which has all lags
+  before the forecasts, but labelled with each regressor’s lags and
+  forecasts together.
+  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
 - Fixed bar and waterfall plots of several observations showing another
   observation’s feature label on a bar when two observations have
   exactly the same absolute Shapley value.

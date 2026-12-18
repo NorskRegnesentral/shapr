@@ -64,7 +64,11 @@ explain_forecast(
   needed to properly estimate the conditional expectations in the
   Shapley formula including the observations to be explained. As
   exogenous variables are used contemporaneously when producing a
-  forecast, this item should contain nrow(y) + horizon rows.
+  forecast, this item should contain nrow(y) + horizon rows. The column
+  names of `y` and `xreg` must be distinct, and none may be another
+  column name followed by `.` and a number (e.g. `Wind` and `Wind.1`),
+  as shapr names the lags and forecasts internally from the column
+  names.
 
 - train_idx:
 
@@ -653,7 +657,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-18 10:14:04 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-18 10:22:08 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -668,13 +672,13 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/RtmpVFwjMF/shapr_obj_181d30d89cbb.rds
+#> • Computations (temporary) saved at: /tmp/RtmplTZPIn/shapr_obj_22a866ee898a.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 4 of 4 coalitions. 
 #> ℹ Coalitions split into 2 batches (mean 2 per batch). 
-#> ✔ `shapr::explain_forecast()` finished in 0.9 seconds.
+#> ✔ `shapr::explain_forecast()` finished in 1.5 second.
 #>    explain_idx horizon  none Temp.1 Temp.2
 #>          <int>   <int> <num>  <num>  <num>
 #> 1:         152       1  77.9 -0.397 -1.391
