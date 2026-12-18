@@ -277,8 +277,9 @@
 #'   gives the baseline model loss `-loss(y_explain, phi0)`.}
 #'   \item{`shapley_values_sd`}{data.table with the standard deviation of the Shapley values reflecting the uncertainty
 #'   in the coalition sampling part of the kernelSHAP procedure. This table is always included.
-#'   These are 0 when all coalitions are used. If coalition sampling is used with
-#'   `extra_computation_args$compute_sd = FALSE`, the returned zeros are placeholders, not estimated standard deviations.
+#'   These are 0 when all coalitions are used.
+#'   If coalition sampling is used with `extra_computation_args$compute_sd = FALSE`, the returned zeros are
+#'   placeholders, not estimated standard deviations.
 #'   If `scope = "global"`, this contains a single row with the standard deviations of the SAGE values.}
 #'   \item{`internal`}{List with the different parameters, data, functions and other output used internally.}
 #'   \item{`pred_explain`}{Numeric vector with the predictions for the explained observations.}
