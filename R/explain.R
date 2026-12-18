@@ -131,23 +131,25 @@
 #' See the help file of [get_extra_comp_args_default()] for description of the arguments and their default values.
 #'
 #' @param prev_shapr_object `shapr` object or string.
-#' If an object of class `shapr` is provided, or a string with a path to where intermediate results are stored,
-#' then the function will use the previous object to continue the computation.
-#' This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
-#' want to continue the iterative estimation. See the
+#' Continue an interrupted computation or add coalitions to a previous estimate by passing a `shapr` object
+#' or the path to its saved intermediate results (`saving_path`). See the
 #' \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
-#' The continued estimation uses the settings of `prev_shapr_object` that affect the estimates (e.g. `approach`,
-#' `phi0`, `group`, `n_MC_samples`, the causal settings, `scope`, the approach-specific arguments and the sampling
-#' options in `extra_computation_args`). Other values given in this call for these arguments are ignored with a message.
-#' `max_n_coalitions`, `iterative`, `iterative_args`, `seed`, `verbose`, `output_args` (except `keep_samp_for_vS`,
-#' which is restored) and the other `extra_computation_args` are taken from this call. For [explain_forecast()],
-#' `group_lags` and `group` are restored as well. With `iterative = FALSE`, the continuation adds the coalitions
+#'
+#' The saved `approach`, approach-specific arguments, `phi0`, `group`, `n_MC_samples`, causal settings and `scope`
+#' are reused, as are the sampling options and `global_loss_func` in `extra_computation_args`,
+#' `output_args$keep_samp_for_vS` and, for [explain_forecast()], `group_lags`.
+#' Corresponding arguments in this call are ignored. A reminder is printed when `verbose` includes `"basic"`.
+#' `max_n_coalitions`, `iterative`, `iterative_args`, `seed`, `verbose` and the remaining output and computation
+#' options are taken from this call. With `iterative = FALSE`, the continuation adds the coalitions
 #' needed to reach `max_n_coalitions`, regardless of `iterative_args$convergence_tol`.
 #' With `iterative = TRUE`, the last iteration of `prev_shapr_object` must have computed standard deviations
 #' to assess convergence. If it did not, continue with `iterative = FALSE` or start a new estimation.
+#'
 #' `model`, `x_train`, `x_explain` (and `y_explain`) must be the same as before, with the rows and columns in the same
 #' order. For [explain_forecast()], `y`, `xreg`, `train_idx`, `explain_idx`, the lags and `horizon` must be the same.
-#' The data are checked.
+#' A saved fingerprint is used to check the data, not the model. Older objects and files without a fingerprint
+#' cannot be continued.
+#'
 #' Explanations using `"regression_surrogate"` or `"vaeac"` (including pretrained models) cannot be continued,
 #' since the model used to estimate the contribution function can depend on the set of coalitions.
 #' Asymmetric explanations with two or more causal-ordering components cannot be continued,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/setup.R
 \name{check_prev_data}
 \alias{check_prev_data}
-\title{Check that the data match those used for \code{prev_shapr_object}}
+\title{Check that the data fingerprint matches that of \code{prev_shapr_object}}
 \usage{
 check_prev_data(internal, prev_params)
 }
@@ -18,6 +18,6 @@ The list contains one or more of the elements \code{parameters}, \code{data}, \c
 \code{NULL} (invisibly). Errors if the data differ.
 }
 \description{
-Check that the data match those used for \code{prev_shapr_object}
+Check that the data fingerprint matches that of \code{prev_shapr_object}
 }
 \keyword{internal}

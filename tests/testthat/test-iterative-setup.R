@@ -498,9 +498,13 @@ test_that("output_verbose_NULL", {
 
 test_that("prev_shapr_object continues with the settings and data of the previous run", {
   # Without testing = TRUE, which removes the data fingerprint
-  run <- function(x_explain = x_explain_numeric, x_train = x_train_numeric, verbose = NULL, ...) {
+  run <- function(x_explain = x_explain_numeric,
+                  x_train = x_train_numeric,
+                  approach = "gaussian",
+                  verbose = NULL,
+                  ...) {
     explain(
-      model = model_lm_numeric, x_explain = x_explain, x_train = x_train, approach = "gaussian",
+      model = model_lm_numeric, x_explain = x_explain, x_train = x_train, approach = approach,
       phi0 = p0, seed = 1, iterative = TRUE, verbose = verbose, ...
     )
   }
@@ -511,65 +515,50 @@ test_that("prev_shapr_object continues with the settings and data of the previou
   )
   cont <- function(...) run(prev_shapr_object = ex_init, iterative_args = c(iterative_args, max_iter = 2), ...)
 
-  # The settings of ex_init are used, and other values given in this call are ignored with a message
-  messages <- testthat::capture_messages(
+  # Basic verbosity always explains which settings are used, even without conflicting arguments.
+  messages <- testthat::capture_messages(cont(verbose = "basic"))
+  expect_equal(sum(grepl("Continuing with the approach and estimation settings", messages)), 1)
+
+  expect_silent(
     ex_cont <- cont(
-      n_MC_samples = 100, gaussian.mu = rep(0, 5), extra_computation_args = list(paired_shap_sampling = TRUE),
-      verbose = "basic"
+      approach = "independence", n_MC_samples = 1000, gaussian.mu = rep(0, 5),
+      extra_computation_args = list(paired_shap_sampling = TRUE), output_args = list(keep_samp_for_vS = TRUE)
     )
   )
-  expect_true(any(grepl("n_MC_samples.*extra_computation_args\\$paired_shap_sampling.*gaussian.mu", messages)))
+  expect_equal(ex_cont$internal$parameters$approach, "gaussian")
   expect_equal(ex_cont$internal$parameters$n_MC_samples, 50)
   expect_equal(ex_cont$internal$parameters$gaussian.mu, rep(1, 5))
   expect_false(ex_cont$internal$parameters$extra_computation_args$paired_shap_sampling)
+  expect_false(ex_cont$internal$parameters$output_args$keep_samp_for_vS)
   expect_length(ex_cont$internal$iter_list, 2)
 
-  # Only the arguments given in this call are named
-  messages <- testthat::capture_messages(cont(verbose = "basic"))
-  expect_false(any(grepl("so its values are used", messages)))
-
-  # The v(S) list of ex_init is stored without the samples, so keep_samp_for_vS is restored too
-  messages <- testthat::capture_messages(
-    ex_keep <- cont(output_args = list(keep_samp_for_vS = TRUE), verbose = "basic")
-  )
-  expect_true(any(grepl("output_args\\$keep_samp_for_vS", messages)))
-  expect_false(ex_keep$internal$parameters$output_args$keep_samp_for_vS)
-
-  # Objects saved by older versions lack some settings and the data fingerprint
   ex_old <- ex_init
-  ex_old$internal$parameters[c("scope", "data_fingerprint")] <- NULL
-  ex_old$internal$parameters$extra_computation_args$semi_deterministic_sampling <- NULL
-  expect_length(run(prev_shapr_object = ex_old, iterative_args = c(iterative_args, max_iter = 2))$internal$iter_list, 2)
+  ex_old$internal$parameters$data_fingerprint <- NULL
+  expect_error(run(prev_shapr_object = ex_old), "no data fingerprint")
 
-  # Data of the same size but with other values are detected through the data fingerprint
-  x_explain_other <- x_explain_numeric
-  x_explain_other$Temp <- rev(x_explain_other$Temp)
+  # Saved predictions and coalitions refer to observations and features by position.
+  expect_error(cont(x_explain = x_explain_numeric[rev(seq_len(.N))]), "The data differ from those used for")
   expect_error(
-    run(prev_shapr_object = ex_init, x_explain = x_explain_other),
-    "The data differ from those used for"
-  )
-
-
-  # The saved coalitions refer to the features by position, so the columns must be in the same order
-  expect_error(
-    run(prev_shapr_object = ex_init, x_explain = rev(x_explain_numeric), x_train = rev(x_train_numeric)),
+    cont(x_explain = rev(x_explain_numeric), x_train = rev(x_train_numeric)),
     "The data differ from those used for"
   )
 })
 
-test_that("prev_shapr_object accepts repeated model objects as approach-specific arguments", {
+test_that("prev_shapr_object restores the regression_separate model", {
   skip_if_not_installed("parsnip")
   run <- function(...) {
     explain(
       model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
-      approach = "regression_separate", regression.model = parsnip::linear_reg(), phi0 = p0, seed = 1,
-      iterative = TRUE, verbose = NULL, ...
+      approach = "regression_separate", phi0 = p0, seed = 1, iterative = TRUE, verbose = NULL, ...
     )
   }
   iterative_args <- list(initial_n_coalitions = 6, fixed_n_coalitions_per_iter = 4, convergence_tol = 1e-10)
-  ex_init <- run(iterative_args = c(iterative_args, max_iter = 1))
-  ex_cont <- run(prev_shapr_object = ex_init, iterative_args = c(iterative_args, max_iter = 2))
-  expect_length(ex_cont$internal$iter_list, 2)
+  ex_init <- run(regression.model = parsnip::linear_reg(), iterative_args = c(iterative_args, max_iter = 1))
+  ex_cont <- run(
+    prev_shapr_object = ex_init, regression.model = parsnip::decision_tree(mode = "regression"),
+    iterative_args = c(iterative_args, max_iter = 2)
+  )
+  expect_identical(ex_cont$internal$parameters$regression.model, ex_init$internal$parameters$regression.model)
 })
 
 test_that("prev_shapr_object continues forecast explanations with their groups", {
@@ -588,12 +577,6 @@ test_that("prev_shapr_object continues forecast explanations with their groups",
   expect_false(ex_cont$internal$parameters$group_lags)
   expect_equal(ex_cont$internal$parameters$forecast_group, group)
   expect_length(ex_cont$internal$iter_list, 2)
-
-  # Objects saved before the group as given was stored need the same group again
-  ex_old <- ex_init
-  ex_old$internal$parameters[c("forecast_group", "data_fingerprint")] <- NULL
-  expect_length(run(group = group, max_n_coalitions = 8, prev_shapr_object = ex_old)$internal$iter_list, 2)
-  expect_error(run(max_n_coalitions = 8, prev_shapr_object = ex_old), "The groups differ from those used for")
 
   # Without a group, a group given when continuing is ignored
   ex_no_group <- run(group_lags = FALSE, max_n_coalitions = 4)

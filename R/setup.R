@@ -84,106 +84,7 @@ setup <- function(x_train,
   )
 
 
-  # Use parameters and iter_list from a previous shapr object to continue estimation
-  if (is.null(prev_shapr_object)) {
-    prev_iter_list <- NULL
-  } else {
-    prev_internal <- get_prev_internal(prev_shapr_object)
-    prev_params <- prev_internal$parameters
-
-    # Asymmetric explanations with two or more components use all valid coalitions, so there is nothing to continue.
-    # Those saved before the exact aggregation was introduced also used an incorrect aggregation.
-    if (isTRUE(prev_params$asymmetric) && length(prev_params$causal_ordering) > 1) {
-      cli::cli_abort(c(
-        "Asymmetric explanations cannot be continued with {.arg prev_shapr_object}.",
-        "i" = "They use all valid coalitions. Recompute with {.code prev_shapr_object = NULL}."
-      ))
-    }
-
-    unsupported <- get_non_iterative_approaches(prev_params$approach)
-    if (length(unsupported) > 0) {
-      cli::cli_abort(c(
-        "Explanations using {.val {unsupported}} cannot be continued with {.arg prev_shapr_object}.",
-        "i" = "The model used to estimate v(S) can depend on the coalitions.",
-        "i" = "Recompute with {.code prev_shapr_object = NULL}."
-      ))
-    }
-
-    prev_iter_list <- prev_internal$iter_list
-
-    # Objects saved by versions without these settings used their current defaults
-    if (is.null(prev_params$scope)) prev_params$scope <- "local"
-    if (is.null(prev_params$extra_computation_args$semi_deterministic_sampling)) {
-      prev_params$extra_computation_args$semi_deterministic_sampling <- FALSE
-    }
-
-    # The settings that affect the estimates are taken from prev_shapr_object, so that the new coalitions are
-    # estimated in the same way as the previous ones. The same arguments given in this call are ignored.
-    settings <- c("approach", "phi0", "group", "n_MC_samples", "asymmetric", "causal_ordering", "confounding", "scope")
-    # prev_params itself keeps the processed forecast group, which check_prev_data() compares
-    prev_settings <- prev_params
-    if (type == "forecast") {
-      # The saved forecast group is split by horizon, so the group as given is restored from forecast_group (NULL if
-      # no group was given). Objects saved before it was stored, which also lack the data fingerprint, use the group
-      # given in this call, which check_prev_data() checks. group_lags decides the Shapley units.
-      settings <- c(setdiff(settings, "group"), "group_lags")
-      if (!is.null(prev_params$forecast_group) || !is.null(prev_params$data_fingerprint)) {
-        prev_settings$group <- prev_params$forecast_group
-        settings <- c(settings, "group")
-      }
-    }
-    # A setting missing from prev_params is restored only if NULL was its value (e.g. group). Others, such as
-    # n_MC_samples for the regression approaches, were not used.
-    settings <- settings[settings %in% names(prev_params) | settings %in% c("group", "causal_ordering", "confounding")]
-
-    # Name a given setting only if it differs from both the saved value and the default. A setting given
-    # explicitly at its default cannot be told apart from one left out.
-    caller_defaults <- if (type == "forecast") formals(explain_forecast) else formals(explain)
-    setup_defaults <- formals(setup)
-    same_value <- function(x, y) {
-      return(isTRUE(tryCatch(all.equal(x, y, check.environment = FALSE), error = function(e) FALSE)))
-    }
-    is_given <- vapply(settings, function(nm) {
-      defaults <- if (nm %in% names(caller_defaults)) caller_defaults else setup_defaults
-      # Not stored in a variable, as the empty symbol of an argument without a default would count as missing
-      has_default <- !(is.name(defaults[[nm]]) && !nzchar(as.character(defaults[[nm]])))
-      differs_from_default <- !has_default || !same_value(get(nm), eval(defaults[[nm]]))
-      return(differs_from_default && !same_value(get(nm), prev_settings[[nm]]))
-    }, logical(1))
-    ignored <- settings[is_given]
-    for (nm in settings) assign(nm, prev_settings[[nm]])
-
-    # Only the extra computation arguments that affect the estimates are taken from prev_shapr_object
-    extra_settings <- c(
-      "paired_shap_sampling", "semi_deterministic_sampling", "kernelSHAP_reweighting", "global_loss_func"
-    )
-    if (is.list(extra_computation_args)) {
-      prev_extra <- prev_params$extra_computation_args
-      given_extra <- intersect(names(extra_computation_args), extra_settings)
-      given_extra <- given_extra[!mapply(same_value, extra_computation_args[given_extra], prev_extra[given_extra])]
-      if (length(given_extra) > 0) ignored <- c(ignored, paste0("extra_computation_args$", given_extra))
-      extra_computation_args <- utils::modifyList(
-        extra_computation_args, prev_extra[intersect(extra_settings, names(prev_extra))]
-      )
-    }
-    # The v(S) list of prev_shapr_object is stored with or without the samples, and is appended to as it is
-    prev_keep_samp <- prev_params$output_args$keep_samp_for_vS
-    if (is.list(output_args) && !is.null(prev_keep_samp)) {
-      if (!is.null(output_args$keep_samp_for_vS) && !same_value(output_args$keep_samp_for_vS, prev_keep_samp)) {
-        ignored <- c(ignored, "output_args$keep_samp_for_vS")
-      }
-      output_args$keep_samp_for_vS <- prev_keep_samp
-    }
-
-    # Approach-specific arguments come through `...` and are restored after get_parameters().
-    prev_approach_args <- prev_params[intersect(get_approach_arg_names(prev_params$approach), names(prev_params))]
-    given_args <- list(...)[intersect(names(list(...)), names(prev_approach_args))]
-    given_differs <- vapply(names(given_args), function(nm) {
-      return(!same_value(given_args[[nm]], prev_approach_args[[nm]]))
-    }, logical(1))
-    ignored <- c(ignored, names(given_args)[given_differs])
-  }
-
+  prev_internal <- get_prev_internal(prev_shapr_object)
 
   internal$parameters <- get_parameters(
     approach = approach,
@@ -212,19 +113,9 @@ setup <- function(x_train,
     extra_computation_args = extra_computation_args,
     scope = scope,
     model_class = model_class,
+    prev_params = prev_internal$parameters,
     ...
   )
-
-  if (!is.null(prev_shapr_object)) {
-    internal$parameters[names(prev_approach_args)] <- prev_approach_args
-
-    if (length(ignored) > 0 && "basic" %in% verbose) {
-      cli::cli_inform(c("i" = paste(
-        "Continuing from {.arg prev_shapr_object}, so its values are used for {.arg {ignored}}",
-        "and those given in this call are ignored."
-      )))
-    }
-  }
 
   # Sets up and organizes data
   if (type == "forecast") {
@@ -237,15 +128,20 @@ setup <- function(x_train,
 
   check_data(internal)
 
-  internal <- get_extra_parameters(internal, type) # This includes both extra parameters and other objects
-
   internal$parameters$data_fingerprint <- get_data_fingerprint(internal)
-  # Before the other checks, which could otherwise fail with a misleading error when the data differ
-  if (!is.null(prev_shapr_object)) check_prev_data(internal, prev_params)
+  if (!is.null(prev_internal)) {
+    check_prev_data(internal, prev_internal$parameters)
+    if ("basic" %in% verbose) {
+      cli::cli_inform(c("i" = paste(
+        "Continuing with the approach and estimation settings from {.arg prev_shapr_object}.",
+        "Corresponding arguments in this call are ignored."
+      )))
+    }
+  }
 
+  internal <- get_extra_parameters(internal, type) # This includes both extra parameters and other objects
   internal <- check_and_set_parameters(internal, type)
-
-  internal <- set_iterative_parameters(internal, prev_iter_list)
+  internal <- set_iterative_parameters(internal, prev_internal$iter_list)
 
   internal$timing_list <- list(
     init_time = init_time,
@@ -256,27 +152,40 @@ setup <- function(x_train,
 }
 
 #' @keywords internal
-get_prev_internal <- function(prev_shapr_object,
-                              exclude_parameters = c(
-                                "max_n_coalitions", "iterative_args", "seed", "iterative", "verbose", "testing",
-                                "is_python", "model_class", "type"
-                              )) {
-  cl <- class(prev_shapr_object)[1]
-
-  if (cl == "character") {
+get_prev_internal <- function(prev_shapr_object) {
+  if (is.null(prev_shapr_object)) {
+    return(NULL)
+  } else if (is.character(prev_shapr_object)) {
     internal <- readRDS(file = prev_shapr_object) # Already contains only "parameters" and "iter_list"
-  } else if (cl == "shapr") {
+  } else if (inherits(prev_shapr_object, "shapr")) {
     internal <- prev_shapr_object$internal[c("parameters", "iter_list")]
   } else {
-    cli::cli_abort("Invalid `shapr_object` passed to {.fn shapr::explain}. Please see the documentation.")
+    cli::cli_abort("{.arg prev_shapr_object} must be a {.cls shapr} object or a path to saved intermediate results.")
   }
 
-  if (length(exclude_parameters) > 0) {
-    internal$parameters[exclude_parameters] <- NULL
+  params <- internal$parameters
+  if (is.null(params$data_fingerprint)) {
+    cli::cli_abort(c(
+      "{.arg prev_shapr_object} has no data fingerprint, so the data cannot be checked.",
+      "i" = "Recompute the explanation with the current version of {.pkg shapr}."
+    ))
   }
 
-  iter <- length(internal$iter_list)
-  internal$iter_list[[iter]]$converged <- FALSE # Hard resetting of the convergence parameter
+  if (isTRUE(params$asymmetric) && length(params$causal_ordering) > 1) {
+    cli::cli_abort(c(
+      "Asymmetric explanations cannot be continued with {.arg prev_shapr_object}.",
+      "i" = "They use all valid coalitions. Recompute with {.code prev_shapr_object = NULL}."
+    ))
+  }
+
+  unsupported <- get_non_iterative_approaches(params$approach)
+  if (length(unsupported) > 0) {
+    cli::cli_abort(c(
+      "Explanations using {.val {unsupported}} cannot be continued with {.arg prev_shapr_object}.",
+      "i" = "The model used to estimate v(S) can depend on the coalitions.",
+      "i" = "Recompute with {.code prev_shapr_object = NULL}."
+    ))
+  }
 
   return(internal)
 }
@@ -309,6 +218,7 @@ get_parameters <- function(approach,
                            scope = "local",
                            testing = FALSE,
                            model_class = model_class,
+                           prev_params = NULL,
                            ...) {
   # approach is checked comprehensively later
 
@@ -323,6 +233,36 @@ get_parameters <- function(approach,
   }
   if (!is.list(extra_computation_args)) {
     cli::cli_abort("`extra_computation_args` must be a list.")
+  }
+
+  if (is.null(prev_params)) {
+    approach_args <- list(...)
+  } else {
+    # Estimate new coalitions with the same settings as the saved ones.
+    approach <- prev_params$approach
+    approach_args <- prev_params[intersect(get_approach_arg_names(approach), names(prev_params))]
+    phi0 <- prev_params$phi0
+    asymmetric <- prev_params$asymmetric
+    causal_ordering <- prev_params$causal_ordering
+    confounding <- prev_params$confounding
+    scope <- prev_params$scope
+    # Regression does not use or store n_MC_samples.
+    if (!is.null(prev_params$n_MC_samples)) n_MC_samples <- prev_params$n_MC_samples
+
+    if (type == "forecast") {
+      # Use the original group (possibly NULL), not the groups split by horizon.
+      group <- prev_params$forecast_group
+      group_lags <- prev_params$group_lags
+    } else {
+      group <- prev_params$group
+    }
+
+    extra_settings <- c(
+      "paired_shap_sampling", "semi_deterministic_sampling", "kernelSHAP_reweighting", "global_loss_func"
+    )
+    extra_computation_args[extra_settings] <- prev_params$extra_computation_args[extra_settings]
+    # The new and saved v(S) batches must have the same structure when appended.
+    output_args$keep_samp_for_vS <- prev_params$output_args$keep_samp_for_vS
   }
 
   # scope
@@ -467,8 +407,7 @@ get_parameters <- function(approach,
     parameters$explain_lags <- explain_lags
   }
 
-  # Getting additional parameters from ...
-  parameters <- append(parameters, list(...))
+  parameters <- append(parameters, approach_args)
 
   # Set boolean to represent if a regression approach is used (any in case of several approaches)
   parameters$regression <- any(grepl("regression", parameters$approach))
@@ -2189,7 +2128,7 @@ get_approach_arg_names <- function(approach) {
   return(setdiff(unlist(arg_names), c("internal", "...")))
 }
 
-#' Check that the data match those used for `prev_shapr_object`
+#' Check that the data fingerprint matches that of `prev_shapr_object`
 #'
 #' @inheritParams default_doc_internal
 #' @param prev_params List with the parameters of `prev_shapr_object`.
@@ -2198,12 +2137,7 @@ get_approach_arg_names <- function(approach) {
 check_prev_data <- function(internal, prev_params) {
   params <- internal$parameters
 
-  # Objects saved by earlier versions have no fingerprint, so only their dimensions and feature names are compared
-  same_data <- identical(params$n_train, prev_params$n_train) &&
-    identical(params$n_explain, prev_params$n_explain) &&
-    identical(params$feature_names, prev_params$feature_names) &&
-    (is.null(prev_params$data_fingerprint) || identical(params$data_fingerprint, prev_params$data_fingerprint))
-  if (!same_data) {
+  if (!identical(params$data_fingerprint, prev_params$data_fingerprint)) {
     hint <- if (identical(params$type, "forecast")) {
       paste(
         "Use the same {.arg y}, {.arg xreg}, {.arg train_idx}, {.arg explain_idx}, lags and {.arg horizon}",
@@ -2216,19 +2150,6 @@ check_prev_data <- function(internal, prev_params) {
       )
     }
     cli::cli_abort(c("The data differ from those used for {.arg prev_shapr_object}.", "i" = hint))
-  }
-
-  # Forecast objects saved before forecast_group was stored use the group given in the call, which must give the same
-  # horizon-split groups
-  same_forecast_groups <- !identical(params$type, "forecast") || (
-    identical(params$shap_names, prev_params$shap_names) &&
-      isTRUE(all.equal(params$group, prev_params$group))
-  )
-  if (!same_forecast_groups) {
-    cli::cli_abort(c(
-      "The groups differ from those used for {.arg prev_shapr_object}.",
-      "i" = "Use the same {.arg group} when continuing a forecast explanation."
-    ))
   }
 
   return(invisible(NULL))

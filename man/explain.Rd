@@ -144,23 +144,25 @@ disabled for unsupported model classes.
 Can also be used to override the default function for natively supported model classes.}
 
 \item{prev_shapr_object}{\code{shapr} object or string.
-If an object of class \code{shapr} is provided, or a string with a path to where intermediate results are stored,
-then the function will use the previous object to continue the computation.
-This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
-want to continue the iterative estimation. See the
+Continue an interrupted computation or add coalitions to a previous estimate by passing a \code{shapr} object
+or the path to its saved intermediate results (\code{saving_path}). See the
 \href{https://norskregnesentral.github.io/shapr/articles/general_usage.html}{general usage vignette} for examples.
-The continued estimation uses the settings of \code{prev_shapr_object} that affect the estimates (e.g. \code{approach},
-\code{phi0}, \code{group}, \code{n_MC_samples}, the causal settings, \code{scope}, the approach-specific arguments and the sampling
-options in \code{extra_computation_args}). Other values given in this call for these arguments are ignored with a message.
-\code{max_n_coalitions}, \code{iterative}, \code{iterative_args}, \code{seed}, \code{verbose}, \code{output_args} (except \code{keep_samp_for_vS},
-which is restored) and the other \code{extra_computation_args} are taken from this call. For \code{\link[=explain_forecast]{explain_forecast()}},
-\code{group_lags} and \code{group} are restored as well. With \code{iterative = FALSE}, the continuation adds the coalitions
+
+The saved \code{approach}, approach-specific arguments, \code{phi0}, \code{group}, \code{n_MC_samples}, causal settings and \code{scope}
+are reused, as are the sampling options and \code{global_loss_func} in \code{extra_computation_args},
+\code{output_args$keep_samp_for_vS} and, for \code{\link[=explain_forecast]{explain_forecast()}}, \code{group_lags}.
+Corresponding arguments in this call are ignored. A reminder is printed when \code{verbose} includes \code{"basic"}.
+\code{max_n_coalitions}, \code{iterative}, \code{iterative_args}, \code{seed}, \code{verbose} and the remaining output and computation
+options are taken from this call. With \code{iterative = FALSE}, the continuation adds the coalitions
 needed to reach \code{max_n_coalitions}, regardless of \code{iterative_args$convergence_tol}.
 With \code{iterative = TRUE}, the last iteration of \code{prev_shapr_object} must have computed standard deviations
 to assess convergence. If it did not, continue with \code{iterative = FALSE} or start a new estimation.
+
 \code{model}, \code{x_train}, \code{x_explain} (and \code{y_explain}) must be the same as before, with the rows and columns in the same
 order. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{y}, \code{xreg}, \code{train_idx}, \code{explain_idx}, the lags and \code{horizon} must be the same.
-The data are checked.
+A saved fingerprint is used to check the data, not the model. Older objects and files without a fingerprint
+cannot be continued.
+
 Explanations using \code{"regression_surrogate"} or \code{"vaeac"} (including pretrained models) cannot be continued,
 since the model used to estimate the contribution function can depend on the set of coalitions.
 Asymmetric explanations with two or more causal-ordering components cannot be continued,
