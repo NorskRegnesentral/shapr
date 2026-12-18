@@ -36,8 +36,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 - Classifiers with more than two classes now give an error asking for a `predict_model`. They previously gave
   silently wrong predictions. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- `extra_computation_args["vS_batching_method"]` values other than `"forloop"` now give a warning, as pyshapr
-  always computes the batches one by one. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 - `init_time` and `end_time` in the timing summary are now datetimes, not seconds since 1970.
   ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 

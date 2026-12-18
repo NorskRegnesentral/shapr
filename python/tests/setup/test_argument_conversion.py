@@ -2,8 +2,6 @@
 Tests for the conversion of Python arguments to R, and for the natively supported model types.
 """
 
-import warnings
-
 import numpy as np
 import pandas as pd
 import pytest
@@ -131,22 +129,6 @@ class TestPrebuiltPredictModel:
                 seed=1,
                 verbose=None,
             )
-
-
-def test_vS_batching_method_other_than_forloop_warns(linear_setup):
-    with pytest.warns(UserWarning, match="vS_batching_method"):
-        explain(
-            **linear_setup,
-            approach="independence",
-            extra_computation_args={"vS_batching_method": "future"},
-        )
-    with warnings.catch_warnings():
-        warnings.simplefilter("error", UserWarning)
-        explain(
-            **linear_setup,
-            approach="independence",
-            extra_computation_args={"vS_batching_method": "forloop"},
-        )
 
 
 def test_timing_summary_has_datetimes(linear_setup):
