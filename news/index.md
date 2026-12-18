@@ -15,6 +15,18 @@
 
 #### Bug fixes
 
+- [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  now uses the `phi0` of the right horizon. With `phi0` differing
+  between the horizons and more than one observation to explain, the
+  observations got each other’s `phi0`, which made the Shapley values
+  wrong. ([\#547](https://github.com/NorskRegnesentral/shapr/pull/547))
+- The bootstrapped standard deviations of
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
+  used the v(S) values of the wrong coalitions when not all coalitions
+  were used, and unpaired sampling failed with an index error. The
+  Shapley values in each iteration were correct, but the wrong SDs could
+  make iterative forecasts stop too early or too late.
+  ([\#547](https://github.com/NorskRegnesentral/shapr/pull/547))
 - The checks of `iterative`, `testing`,
   `extra_computation_args$paired_shap_sampling` and
   `extra_computation_args$semi_deterministic_sampling` now reject `NA`

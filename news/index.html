@@ -54,7 +54,10 @@
 </ul></div>
 <div class="section level4">
 <h4 id="bug-fixes-1-1-0-9001">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-0-9001"></a></h4>
-<ul><li>The checks of <code>iterative</code>, <code>testing</code>, <code>extra_computation_args$paired_shap_sampling</code> and <code>extra_computation_args$semi_deterministic_sampling</code> now reject <code>NA</code> and vectors, instead of failing later with unclear errors. (<a href="https://github.com/NorskRegnesentral/shapr/pull/543" class="external-link">#543</a>)</li>
+<ul><li>
+<code><a href="../reference/explain_forecast.html">explain_forecast()</a></code> now uses the <code>phi0</code> of the right horizon. With <code>phi0</code> differing between the horizons and more than one observation to explain, the observations got each other’s <code>phi0</code>, which made the Shapley values wrong. (<a href="https://github.com/NorskRegnesentral/shapr/pull/547" class="external-link">#547</a>)</li>
+<li>The bootstrapped standard deviations of <code><a href="../reference/explain_forecast.html">explain_forecast()</a></code> used the v(S) values of the wrong coalitions when not all coalitions were used, and unpaired sampling failed with an index error. The Shapley values in each iteration were correct, but the wrong SDs could make iterative forecasts stop too early or too late. (<a href="https://github.com/NorskRegnesentral/shapr/pull/547" class="external-link">#547</a>)</li>
+<li>The checks of <code>iterative</code>, <code>testing</code>, <code>extra_computation_args$paired_shap_sampling</code> and <code>extra_computation_args$semi_deterministic_sampling</code> now reject <code>NA</code> and vectors, instead of failing later with unclear errors. (<a href="https://github.com/NorskRegnesentral/shapr/pull/543" class="external-link">#543</a>)</li>
 <li>Explaining a model with a single feature now gives an informative error instead of a misleading <code>initial_n_coalitions</code> error. (<a href="https://github.com/NorskRegnesentral/shapr/pull/543" class="external-link">#543</a>)</li>
 <li>
 <code>y_explain</code> with <code>scope = "local"</code> now gives a warning that it is ignored. (<a href="https://github.com/NorskRegnesentral/shapr/pull/543" class="external-link">#543</a>)</li>
