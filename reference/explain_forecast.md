@@ -653,7 +653,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-18 09:42:24 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-18 10:14:04 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -668,13 +668,13 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/Rtmpa5tVsN/shapr_obj_6b5b5e03b81a.rds
+#> • Computations (temporary) saved at: /tmp/RtmpVFwjMF/shapr_obj_181d30d89cbb.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 4 of 4 coalitions. 
 #> ℹ Coalitions split into 2 batches (mean 2 per batch). 
-#> ✔ `shapr::explain_forecast()` finished in 1.1 second.
+#> ✔ `shapr::explain_forecast()` finished in 0.9 seconds.
 #>    explain_idx horizon  none Temp.1 Temp.2
 #>          <int>   <int> <num>  <num>  <num>
 #> 1:         152       1  77.9 -0.397 -1.391
