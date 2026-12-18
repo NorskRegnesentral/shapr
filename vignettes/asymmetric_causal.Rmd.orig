@@ -220,17 +220,17 @@ We train an `XGBoost` model for 100 rounds with default hyperparameters to act a
 we want to explain.
 
 In the table below, we highlight the Shapley value explanation frameworks introduced above
-and how to access them by changing the arguments `asymmetric`, `ordering`, and `confounding` in `shapr::explain()`.
+and how to access them by changing the arguments `asymmetric`, `causal_ordering`, and `confounding` in `shapr::explain()`.
 Note that symmetric conditional Shapley values are the default version; i.e., by default
-`asymmetric = FALSE`, `ordering = NULL`, `confounding = NULL`.
+`asymmetric = FALSE`, `causal_ordering = NULL`, `confounding = NULL`.
 
-| Framework          | Sampling               | Approaches           | `asymmetric` | `ordering`  | `confounding` |
-|:-------------------|:-----------------------|:---------------------|:-------------|:------------|:--------------|
-| Sym. Conditional   | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `FALSE`      | `NULL`      | `NULL`        |
-| Asym. Conditional  | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `TRUE`       | `list(...)` | `NULL`        |
-| Sym. Causal        | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `FALSE`      | `list(...)` | `c(...)`      |
-| Asym. Causal       | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `TRUE`       | `list(...)` | `c(...)`      |
-| Sym. Marginal      | $P(X_{\bar{\mathcal{S}}})$                                        | `indep.`, `gaussian` | `FALSE`      | `NULL`      | `TRUE`        |
+| Framework          | Sampling               | Approaches           | `asymmetric` | `causal_ordering` | `confounding` |
+|:-------------------|:-----------------------|:---------------------|:-------------|:------------------|:--------------|
+| Sym. Conditional   | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `FALSE`      | `NULL`            | `NULL`        |
+| Asym. Conditional  | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `TRUE`       | `list(...)`       | `NULL`        |
+| Sym. Causal        | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `FALSE`      | `list(...)`       | `c(...)`      |
+| Asym. Causal       | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `TRUE`       | `list(...)`       | `c(...)`      |
+| Sym. Marginal      | $P(X_{\bar{\mathcal{S}}})$                                        | `indep.`, `gaussian` | `FALSE`      | `NULL`            | `TRUE`        |
 
 
 
