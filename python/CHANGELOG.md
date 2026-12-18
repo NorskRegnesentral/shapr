@@ -35,14 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   arguments (e.g. `gaussian_mu`, `gaussian_cov_mat`) are now converted to R vectors and matrices. They previously
   gave an R error or a `NotImplementedError`. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 - `causal_ordering` now accepts a list of lists as well as a dict, with feature names or 1-based feature indices,
-  and `confounding` accepts a single bool, as in R. `confounding` values such as `1`/`0` are converted to bools. Integer indices and lists previously gave an error.
+  and `confounding` accepts a single bool, as in R. Integer indices and lists previously gave an error.
   ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- Natively supported sklearn models fitted on a pandas DataFrame now get the columns in the order they were
-  fitted with, so `x_train` and `x_explain` may have the columns in another order. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
+- Natively supported sklearn models and xgboost Boosters fitted on a pandas DataFrame now get the columns in the
+  order they were fitted with, so `x_train` and `x_explain` may have the columns in another order.
+  ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 - Classifiers with more than two classes now give an error asking for a `predict_model`. They previously gave
   silently wrong predictions. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- `extra_computation_args["vS_batching_method"]` values other than `"forloop"` now give a warning, as pyshapr
-  always computes the batches one by one. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 - `init_time` and `end_time` in the timing summary are now datetimes, not seconds since 1970.
   ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 

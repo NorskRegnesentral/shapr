@@ -1,4 +1,3 @@
-import warnings
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any
@@ -190,10 +189,10 @@ def explain(
       Specifies extra arguments related to the computation of the Shapley values. Any argument accepted by
       shapr's `get_extra_comp_args_default()` may be passed as a dict key, e.g. `"paired_shap_sampling"`,
       `"semi_deterministic_sampling"`, `"kernelSHAP_reweighting"`, `"compute_sd"`, `"n_boot_samps"`,
-      `"vS_batching_method"`, `"max_batch_size"`, `"min_n_batches"` and `"max_batch_cube_size"`; see the R help
-      file for descriptions and default values. Lists and numpy arrays are converted to R vectors and matrices.
-      pyshapr always computes the batches one by one in Python, as with `vS_batching_method = "forloop"` in R, so
-      use that value in R to reproduce results from Python with the same seed. Other values give a warning.
+      `"max_batch_size"`, `"min_n_batches"` and `"max_batch_cube_size"`; see the R help file for descriptions
+      and default values. Lists and numpy arrays are converted to R vectors and matrices. To reproduce pyshapr
+      results in R with the same seed, use `extra_computation_args = list(vS_batching_method = "forloop")` in R,
+      as pyshapr computes the batches one by one.
       When `scope = "global"`, the key `"global_loss_func"` may be
       supplied with a Python callable taking two arguments (the true response and the model prediction, in that
       order) and returning a single numeric loss. If omitted, logistic (cross-entropy) loss is used for binary
@@ -278,8 +277,6 @@ def explain(
     iterative_args = ro.ListVector({}) if iterative_args is None else py2r_arg(iterative_args)
 
     output_args = ro.ListVector({}) if output_args is None else py2r_arg(output_args)
-
-    _warn_vS_batching_method(extra_computation_args)
 
     if extra_computation_args is None:
         extra_computation_args = ro.ListVector({})
@@ -474,45 +471,9 @@ def _causal_ordering_to_r(causal_ordering: Any) -> Any:
     """
     if causal_ordering is None:
         return NULL
-    components = (
-        list(causal_ordering.values())
-        if isinstance(causal_ordering, dict)
-        else list(causal_ordering)
-    )
-    r_components = []
-    for component in components:
-        values = [component] if isinstance(component, (str, int, np.integer)) else list(component)
-        if all(isinstance(v, (int, np.integer)) and not isinstance(v, bool) for v in values):
-            r_components.append(ro.IntVector([int(v) for v in values]))
-        elif all(isinstance(v, str) for v in values):
-            r_components.append(StrVector(values))
-        else:
-            raise TypeError(
-                "Each component of `causal_ordering` must contain only feature names (str) or only feature "
-                f"indices (int), got {component!r}."
-            )
-    return ro.r.list(*r_components)
-
-
-def _warn_vS_batching_method(extra_computation_args: dict[str, Any] | None) -> None:
-    """
-    Warn that pyshapr ignores `vS_batching_method` values other than "forloop".
-
-    Parameters
-    ----------
-    extra_computation_args : dict or None
-        The user-supplied extra computation arguments.
-    """
-    method = (
-        None if extra_computation_args is None else extra_computation_args.get("vS_batching_method")
-    )
-    if method is not None and method != "forloop":
-        warnings.warn(
-            f'`vS_batching_method = "{method}"` is ignored: pyshapr always computes the batches one by one, as with '
-            '`vS_batching_method = "forloop"` in R.',
-            UserWarning,
-            stacklevel=3,
-        )
+    if isinstance(causal_ordering, dict):
+        causal_ordering = causal_ordering.values()
+    return ro.r.list(*[py2r_arg(component) for component in causal_ordering])
 
 
 def compute_vS(rinternal: Any, model: Any, predict_model: Callable) -> Any:
@@ -738,12 +699,13 @@ def prebuilt_get_model_specs(model: Any) -> Callable | None:
 
 def _order_like_model(model: Any, x: pd.DataFrame) -> pd.DataFrame:
     """
-    Order the columns of `x` as the model was fitted, as sklearn requires the same column order.
+    Order the columns of `x` as the model was fitted, as sklearn and xgboost require the same column order.
 
     Parameters
     ----------
     model : Any
-        A fitted sklearn-compatible model. Models fitted on a pandas DataFrame have `feature_names_in_`.
+        A fitted sklearn model, which has `feature_names_in_` if fitted on a pandas DataFrame, or an xgboost
+        Booster, which has `feature_names`.
     x : pd.DataFrame
         The data to predict on.
 
@@ -753,7 +715,7 @@ def _order_like_model(model: Any, x: pd.DataFrame) -> pd.DataFrame:
         `x` with the columns in the fitted order, or `x` unchanged if the model has no feature names or they
         differ from the columns of `x`.
     """
-    feature_names = getattr(model, "feature_names_in_", None)
+    feature_names = getattr(model, "feature_names_in_", getattr(model, "feature_names", None))
     if feature_names is not None and set(feature_names) == set(x.columns):
         return x[list(feature_names)]
     return x
@@ -783,7 +745,7 @@ def prebuilt_predict_model(model: Any) -> Callable | None:
         import xgboost as xgb
 
         if isinstance(model, xgb.core.Booster):
-            return lambda m, x: m.predict(xgb.DMatrix(x, feature_names=x.columns.tolist()))
+            return lambda m, x: m.predict(xgb.DMatrix(_order_like_model(m, x)))
     except (ImportError, AttributeError):
         pass
 

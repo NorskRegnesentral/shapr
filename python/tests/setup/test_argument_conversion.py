@@ -2,11 +2,10 @@
 Tests for the conversion of Python arguments to R, and for the natively supported model types.
 """
 
-import warnings
-
 import numpy as np
 import pandas as pd
 import pytest
+import xgboost as xgb
 from sklearn.datasets import load_iris
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LinearRegression
@@ -71,10 +70,6 @@ class TestArgumentConversion:
         assert np.allclose(shapley_values(by_index), shapley_values(by_name))
         assert np.allclose(shapley_values(as_dict), shapley_values(by_name))
 
-    def test_causal_ordering_mixed_component_raises_error(self, linear_setup):
-        with pytest.raises(TypeError, match="causal_ordering"):
-            explain(**linear_setup, approach="gaussian", causal_ordering=[["a", 2], ["c", "d"]])
-
     def test_scalar_confounding_applies_to_all_components(self, linear_setup):
         args = dict(**linear_setup, approach="gaussian", causal_ordering=[["a"], ["b", "c"], ["d"]])
         scalar = explain(**args, confounding=True)
@@ -89,7 +84,7 @@ class TestArgumentConversion:
 
 
 class TestPrebuiltPredictModel:
-    """Predictions for the natively supported sklearn models."""
+    """Predictions for the natively supported sklearn and xgboost models."""
 
     def test_columns_in_other_order_than_the_model(self, linear_setup):
         columns = ["b", "a", "c", "d"]
@@ -102,6 +97,23 @@ class TestPrebuiltPredictModel:
             approach="independence",
         )
         expected = linear_setup["model"].predict(linear_setup["x_explain"])
+        assert np.allclose(explanation._explanation_dict["pred_explain"], expected)
+
+    def test_xgboost_booster_with_columns_in_other_order_than_the_model(self, linear_setup):
+        x_train, x_explain = linear_setup["x_train"], linear_setup["x_explain"]
+        label = linear_setup["model"].predict(x_train)
+        booster = xgb.train({"seed": 1}, xgb.DMatrix(x_train, label=label), num_boost_round=5)
+        columns = ["b", "a", "c", "d"]
+        explanation = explain(
+            **{
+                **linear_setup,
+                "model": booster,
+                "x_train": x_train[columns],
+                "x_explain": x_explain[columns],
+            },
+            approach="independence",
+        )
+        expected = booster.predict(xgb.DMatrix(x_explain))
         assert np.allclose(explanation._explanation_dict["pred_explain"], expected)
 
     def test_multiclass_classifier_raises_error(self):
@@ -117,22 +129,6 @@ class TestPrebuiltPredictModel:
                 seed=1,
                 verbose=None,
             )
-
-
-def test_vS_batching_method_other_than_forloop_warns(linear_setup):
-    with pytest.warns(UserWarning, match="vS_batching_method"):
-        explain(
-            **linear_setup,
-            approach="independence",
-            extra_computation_args={"vS_batching_method": "future"},
-        )
-    with warnings.catch_warnings():
-        warnings.simplefilter("error", UserWarning)
-        explain(
-            **linear_setup,
-            approach="independence",
-            extra_computation_args={"vS_batching_method": "forloop"},
-        )
 
 
 def test_timing_summary_has_datetimes(linear_setup):
