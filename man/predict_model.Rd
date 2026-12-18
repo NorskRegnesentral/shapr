@@ -8,9 +8,12 @@
 \alias{predict_model.ar}
 \alias{predict_model.Arima}
 \alias{predict_model.fc_model}
+\alias{predict_model.forecast_ARIMA}
 \alias{predict_model.glm}
+\alias{predict_model.negbin}
 \alias{predict_model.lm}
 \alias{predict_model.gam}
+\alias{predict_model.bam}
 \alias{predict_model.ranger}
 \alias{predict_model.workflow}
 \alias{predict_model.xgboost}
@@ -21,7 +24,16 @@ predict_model(x, newdata, ...)
 
 \method{predict_model}{default}(x, newdata, ...)
 
-\method{predict_model}{ar}(x, newdata, newreg, horizon, ...)
+\method{predict_model}{ar}(
+  x,
+  newdata,
+  newreg,
+  horizon,
+  explain_idx = NULL,
+  y = NULL,
+  explain_lags = NULL,
+  ...
+)
 
 \method{predict_model}{Arima}(
   x,
@@ -37,11 +49,17 @@ predict_model(x, newdata, ...)
 
 \method{predict_model}{fc_model}(x, newdata, newreg, horizon, ...)
 
+\method{predict_model}{forecast_ARIMA}(x, newdata, newreg, horizon, ...)
+
 \method{predict_model}{glm}(x, newdata, ...)
+
+\method{predict_model}{negbin}(x, newdata, ...)
 
 \method{predict_model}{lm}(x, newdata, ...)
 
 \method{predict_model}{gam}(x, newdata, ...)
+
+\method{predict_model}{bam}(x, newdata, ...)
 
 \method{predict_model}{ranger}(x, newdata, ...)
 
@@ -74,7 +92,9 @@ Contains the exogenous variables used to estimate the (conditional) distribution
 needed to properly estimate the conditional expectations in the Shapley formula
 including the observations to be explained.
 As exogenous variables are used contemporaneously when producing a forecast,
-this item should contain nrow(y) + horizon rows.}
+this item should contain nrow(y) + horizon rows.
+The column names of \code{y} and \code{xreg} must be distinct, and none may be another column name followed by \code{.} and a
+number (e.g. \code{Wind} and \code{Wind.1}), as shapr names the lags and forecasts internally from the column names.}
 }
 \value{
 Numeric. Vector of size equal to the number of rows in \code{newdata}.

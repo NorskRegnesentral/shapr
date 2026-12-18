@@ -2120,3 +2120,14 @@ test_that("timeseries approach does not give NaN when all kernel weights underfl
   )
   expect_false(anyNA(e.timeseries$shapley_values_est))
 })
+
+test_that("explain() gives an error when a group has a reserved output name", {
+  expect_error(
+    explain(
+      testing = TRUE, model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      approach = "independence", phi0 = p0, seed = 1,
+      group = list(explain_id = c("Solar.R", "Wind"), other = c("Temp", "Month", "Day"))
+    ),
+    "must not be named"
+  )
+})
