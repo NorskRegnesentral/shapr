@@ -10,7 +10,8 @@ prepare_next_iteration <- function(internal) {
   iter <- length(internal$iter_list)
   converged <- internal$iter_list[[iter]]$converged
   paired_shap_sampling <- internal$parameters$extra_computation_args$paired_shap_sampling
-  semi_deterministic_sampling <- internal$parameters$extra_computation_args$semi_deterministic_sampling
+  compute_sd <- internal$parameters$extra_computation_args$compute_sd
+  iterative_args <- internal$parameters$iterative_args
   type <- internal$parameters$type
 
 
@@ -18,9 +19,8 @@ prepare_next_iteration <- function(internal) {
     next_iter_list <- list()
 
     n_shapley_values <- internal$parameters$n_shapley_values
-    n_coal_next_iter_factor_vec <- internal$parameters$iterative_args$n_coal_next_iter_factor_vec
-    fixed_n_coalitions_per_iter <- internal$parameters$iterative_args$fixed_n_coalitions_per_iter
-    max_n_coalitions <- internal$parameters$iterative_args$max_n_coalitions
+    fixed_n_coalitions_per_iter <- iterative_args$fixed_n_coalitions_per_iter
+    max_n_coalitions <- iterative_args$max_n_coalitions
 
 
     est_remaining_coal_samp <- internal$iter_list[[iter]]$est_remaining_coal_samp
@@ -61,18 +61,10 @@ prepare_next_iteration <- function(internal) {
       # Sample more keeping the current samples
       next_iter_list$exact <- FALSE
       next_iter_list$n_coalitions <- proposal_new_n_coalitions + current_n_coalitions
-      next_iter_list$compute_sd <- TRUE
+      next_iter_list$compute_sd <- compute_sd
     }
 
-    if (!is.null(n_coal_next_iter_factor_vec[1])) {
-      next_iter_list$n_coal_next_iter_factor <- ifelse(
-        length(n_coal_next_iter_factor_vec) > iter,
-        n_coal_next_iter_factor_vec[iter + 1],
-        n_coal_next_iter_factor_vec[length(n_coal_next_iter_factor_vec)]
-      )
-    } else {
-      next_iter_list$n_coal_next_iter_factor <- NULL
-    }
+    next_iter_list$n_coal_next_iter_factor <- get_next_iter_factor(iterative_args, iter + 1)
 
     next_iter_list$new_n_coalitions <- next_iter_list$n_coalitions - current_n_coalitions
 
@@ -95,4 +87,10 @@ prepare_next_iteration <- function(internal) {
 
 
   return(internal)
+}
+
+#' @keywords internal
+get_next_iter_factor <- function(iterative_args, iter) {
+  factors <- iterative_args$n_coal_next_iter_factor_vec
+  return(factors[min(iter, length(factors))])
 }

@@ -52,8 +52,9 @@ probability that they are sampled at least once.
 \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
 Has no effect on asymmetric explanations, which use exact marginal-contribution weights.}
 
-\item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
-whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
+\item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates.
+Defaults to \code{TRUE} when sampling coalitions. Iterative estimation requires these standard deviations.
+With \code{iterative = FALSE}, they can be skipped by setting \code{compute_sd = FALSE}, also when continuing an estimation.
 For asymmetric explanations it is always \code{FALSE}, with a warning if \code{TRUE} is requested.
 The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
 coalition values.}

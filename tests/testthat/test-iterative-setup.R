@@ -617,11 +617,11 @@ test_that("prev_shapr_object checks the forecast histories", {
   expect_error(run(y = y_other, prev_shapr_object = ex_init), "The data differ from those used for")
 })
 
-test_that("prev_shapr_object continues non-iterative estimation up to max_n_coalitions", {
-  run <- function(...) {
+test_that("direct continuation respects the coalition budget and compute_sd", {
+  run <- function(iterative = FALSE, ...) {
     explain(
-      testing = TRUE, model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
-      approach = "gaussian", phi0 = p0, seed = 1, iterative = FALSE, verbose = NULL, ...
+      model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      approach = "gaussian", phi0 = p0, seed = 1, iterative = iterative, verbose = NULL, ...
     )
   }
   n_coalitions_cont <- function(prev, max_n_coalitions) {
@@ -631,11 +631,22 @@ test_that("prev_shapr_object continues non-iterative estimation up to max_n_coal
   ex_init <- run(max_n_coalitions = 10)
   expect_equal(n_coalitions_cont(ex_init, 20), 20)
   expect_equal(n_coalitions_cont(ex_init, 21), 20) # Rounded down to an even number with paired sampling
-  expect_equal(n_coalitions_cont(ex_init, 31), 32) # All coalitions
+  ex_exact <- run(max_n_coalitions = 31, prev_shapr_object = ex_init)
+  expect_equal(nrow(ex_exact$internal$objects$X), 32)
+  expect_error(run(prev_shapr_object = ex_exact, iterative = TRUE), "All coalitions estimated")
   expect_error(n_coalitions_cont(ex_init, 10), "Maximum number of coalitions reached")
 
   ex_unpaired <- run(max_n_coalitions = 11, extra_computation_args = list(paired_shap_sampling = FALSE))
   expect_equal(n_coalitions_cont(ex_unpaired, 15), 15)
+
+  ex_no_sd <- run(max_n_coalitions = 16, prev_shapr_object = ex_init, extra_computation_args = list(compute_sd = FALSE))
+  expect_true(all(ex_no_sd$shapley_values_sd[, -"explain_id"] == 0))
+  expect_error(run(prev_shapr_object = ex_no_sd, iterative = TRUE), "did not compute standard deviations")
+
+  # The previous zeros are not evidence of convergence. A direct step can also turn estimation of SDs back on.
+  ex_cont <- run(max_n_coalitions = 20, prev_shapr_object = ex_no_sd, iterative_args = list(convergence_tol = 1))
+  expect_equal(nrow(ex_cont$internal$objects$X), 20)
+  expect_true(any(ex_cont$shapley_values_sd[, -"explain_id"] > 0))
 })
 
 test_that("prev_shapr_object rejects explanations that do not support iteration", {
@@ -711,25 +722,24 @@ test_that("an odd max_n_coalitions is rounded up if rounding down would go below
   }
 })
 
-test_that("a short n_coal_next_iter_factor_vec reuses its last element", {
-  ex <- explain(
-    testing = TRUE,
-    model = model_lm_numeric,
-    x_explain = x_explain_numeric,
-    x_train = x_train_numeric,
-    approach = "independence",
-    phi0 = p0,
-    seed = 1,
-    iterative_args = list(
-      initial_n_coalitions = 6,
-      convergence_tol = 1e-10,
-      n_coal_next_iter_factor_vec = c(0.1, 0.2),
-      max_iter = 4
-    ),
-    iterative = TRUE,
-    verbose = NULL
-  )
+test_that("short iteration factor vectors reuse the last element, including on continuation", {
+  run <- function(...) {
+    explain(
+      model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric,
+      approach = "independence", phi0 = p0, seed = 1, iterative = TRUE, verbose = NULL, ...
+    )
+  }
+  ex <- run(iterative_args = list(
+    initial_n_coalitions = 6, convergence_tol = 1e-10, n_coal_next_iter_factor_vec = c(0.1, 0.2), max_iter = 4
+  ))
   expect_equal(sapply(ex$internal$iter_list, `[[`, "n_coal_next_iter_factor"), c(0.1, 0.2, 0.2, 0.2))
+
+  # After 16 coalitions, add half of the remaining 16. The initial budget no longer applies.
+  ex_cont <- run(prev_shapr_object = ex, iterative_args = list(
+    initial_n_coalitions = 32, convergence_tol = 1e-10, n_coal_next_iter_factor_vec = c(0.1, 0.5), max_iter = 5
+  ))
+  expect_equal(nrow(ex_cont$internal$objects$X), 24)
+  expect_true(any(ex_cont$shapley_values_sd[, -"explain_id"] > 0))
 })
 
 test_that("compute_sd = FALSE is rejected for iterative estimation", {

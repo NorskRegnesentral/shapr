@@ -206,7 +206,9 @@ options in \code{extra_computation_args}). Other values given in this call for t
 \code{max_n_coalitions}, \code{iterative}, \code{iterative_args}, \code{seed}, \code{verbose}, \code{output_args} (except \code{keep_samp_for_vS},
 which is restored) and the other \code{extra_computation_args} are taken from this call. For \code{\link[=explain_forecast]{explain_forecast()}},
 \code{group_lags} and \code{group} are restored as well. With \code{iterative = FALSE}, the continuation adds the coalitions
-needed to reach \code{max_n_coalitions}.
+needed to reach \code{max_n_coalitions}, regardless of \code{iterative_args$convergence_tol}.
+With \code{iterative = TRUE}, the last iteration of \code{prev_shapr_object} must have computed standard deviations
+to assess convergence. If it did not, continue with \code{iterative = FALSE} or start a new estimation.
 \code{model}, \code{x_train}, \code{x_explain} (and \code{y_explain}) must be the same as before, with the rows and columns in the same
 order. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{y}, \code{xreg}, \code{train_idx}, \code{explain_idx}, the lags and \code{horizon} must be the same.
 The data are checked.

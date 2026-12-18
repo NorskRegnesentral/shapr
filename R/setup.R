@@ -1498,8 +1498,9 @@ check_and_set_sampling_info <- function(internal) {
 #' `'on_all_cond'` is preferred as it performs the best in simulation studies, see
 #' \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
 #' Has no effect on asymmetric explanations, which use exact marginal-contribution weights.
-#' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates. This is TRUE
-#' whenever sampling based kernelSHAP is applied (either iteratively or with a fixed number of coalitions).
+#' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates.
+#' Defaults to `TRUE` when sampling coalitions. Iterative estimation requires these standard deviations.
+#' With `iterative = FALSE`, they can be skipped by setting `compute_sd = FALSE`, also when continuing an estimation.
 #' For asymmetric explanations it is always `FALSE`, with a warning if `TRUE` is requested.
 #' The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
 #' coalition values.
@@ -1992,8 +1993,8 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
     iterative_args$initial_n_coalitions <- initial_n_coalitions_even
   }
 
-  # Update exact if initial_n_coalitions is at least the total number of coalitions (2^n_shapley_values)
-  if (iterative_args$initial_n_coalitions >= 2^internal$parameters$n_shapley_values) {
+  # When resuming iteratively, the initial budget no longer determines whether the next step is exact.
+  if ((!iterative || is.null(prev_iter_list)) && iterative_args$initial_n_coalitions >= 2^n_shapley_values) {
     internal$parameters$exact <- TRUE
     internal$parameters$extra_computation_args$compute_sd <- FALSE
   }
@@ -2006,15 +2007,26 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
   internal$parameters$iterative_args <- iterative_args
 
   if (!is.null(prev_iter_list)) {
-    # Update internal with the iter_list from prev_shapr_object
+    iter <- length(prev_iter_list)
     internal$iter_list <- prev_iter_list
 
-    # Conveniently allow running non-iterative estimation one step further, up to max_n_coalitions
-    if (isFALSE(iterative)) {
-      internal$parameters$iterative_args$max_iter <- length(internal$iter_list) + 1
+    if (iterative) {
+      last_iter <- prev_iter_list[[iter]]
+      if (!last_iter$exact && !last_iter$compute_sd) {
+        cli::cli_abort(c(
+          "The last iteration of {.arg prev_shapr_object} did not compute standard deviations.",
+          "i" = "Iterative estimation needs them to check for convergence.",
+          "i" = "Continue with {.code iterative = FALSE} or start a new estimation without {.arg prev_shapr_object}."
+        ))
+      }
+      # The first step after resuming uses this call's factor at the last completed iteration.
+      internal$iter_list[[iter]]$n_coal_next_iter_factor <- get_next_iter_factor(iterative_args, iter)
+    } else {
+      # Fill the remaining budget in one step, regardless of the convergence tolerance.
+      internal$parameters$iterative_args$max_iter <- iter + 1
+      internal$parameters$iterative_args$fixed_n_coalitions_per_iter <- max_n_coalitions
+      internal$parameters$iterative_args$convergence_tol <- NULL
       internal$parameters$iterative_args$n_coal_next_iter_factor_vec <- NULL
-      iterative_args <- internal$parameters$iterative_args
-      internal$parameters$iterative_args$fixed_n_coalitions_per_iter <- iterative_args$max_n_coalitions
     }
 
     # Update convergence data with NEW iterative arguments
@@ -2032,7 +2044,7 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
       new_n_coalitions = iterative_args$initial_n_coalitions,
       exact = internal$parameters$exact,
       compute_sd = internal$parameters$extra_computation_args$compute_sd,
-      n_coal_next_iter_factor = iterative_args$n_coal_next_iter_factor_vec[1],
+      n_coal_next_iter_factor = get_next_iter_factor(iterative_args, 1),
       n_batches = set_n_batches(iterative_args$initial_n_coalitions, internal)
     )
     if (type != "forecast") {
@@ -2265,7 +2277,7 @@ check_vs_prev_shapr_object <- function(internal) {
     if (isTRUE(converged_sd)) {
       message0 <- c(
         message0,
-        "Convergence tolerance reached. Consider decreasing `iterative_args$tolerance`."
+        "Convergence tolerance reached. Consider decreasing `iterative_args$convergence_tol`."
       )
     }
     if (isTRUE(converged_max_iter)) {
@@ -2293,7 +2305,7 @@ check_vs_prev_shapr_object <- function(internal) {
 #' If the argument `iterative` of [explain()] is FALSE, it sets parameters corresponding to the use of a
 #' non-iterative estimation procedure
 #'
-#' @param max_iter Integer. Maximum number of estimation iterations
+#' @param max_iter Integer. Maximum number of estimation iterations, including any previously completed iterations.
 #' @param initial_n_coalitions Integer. Number of coalitions to use in the first estimation iteration.
 #' @param fixed_n_coalitions_per_iter Integer. Number of `n_coalitions` to use in each iteration.
 #' `NULL` (default) means setting it based on estimates based on a set convergence threshold.
@@ -2303,7 +2315,8 @@ check_vs_prev_shapr_object <- function(internal) {
 #' @param n_coal_next_iter_factor_vec Numeric vector. The number of `n_coalitions` that must be used to reach
 #' convergence in the next iteration is estimated.
 #' The number of `n_coalitions` actually used in the next iteration is set to this estimate multiplied by
-#' `n_coal_next_iter_factor_vec[i]` for iteration `i`.
+#' `n_coal_next_iter_factor_vec[i]` after iteration `i`. If `i` exceeds the length of the vector, its last element
+#' is used. When continuing, `i` includes the previously completed iterations, but the vector is from the current call.
 #' It is wise to start with smaller numbers to avoid using too many `n_coalitions` due to uncertain estimates in
 #' the first iterations.
 #' @inheritParams default_doc_export

@@ -142,7 +142,9 @@
 #' `max_n_coalitions`, `iterative`, `iterative_args`, `seed`, `verbose`, `output_args` (except `keep_samp_for_vS`,
 #' which is restored) and the other `extra_computation_args` are taken from this call. For [explain_forecast()],
 #' `group_lags` and `group` are restored as well. With `iterative = FALSE`, the continuation adds the coalitions
-#' needed to reach `max_n_coalitions`.
+#' needed to reach `max_n_coalitions`, regardless of `iterative_args$convergence_tol`.
+#' With `iterative = TRUE`, the last iteration of `prev_shapr_object` must have computed standard deviations
+#' to assess convergence. If it did not, continue with `iterative = FALSE` or start a new estimation.
 #' `model`, `x_train`, `x_explain` (and `y_explain`) must be the same as before, with the rows and columns in the same
 #' order. For [explain_forecast()], `y`, `xreg`, `train_idx`, `explain_idx`, the lags and `horizon` must be the same.
 #' The data are checked.
@@ -298,7 +300,8 @@
 #'   \item{`shapley_values_sd`}{data.table with the standard deviation of the Shapley values reflecting the uncertainty
 #'   in the coalition sampling part of the kernelSHAP procedure.
 #'   These are, by definition, 0 when all coalitions are used.
-#'   Only present when `extra_computation_args$compute_sd=TRUE`, which is the default when `iterative = TRUE`.
+#'   When sampling with `extra_computation_args$compute_sd = FALSE`, the returned zeros are placeholders,
+#'   not estimates of uncertainty.
 #'   If `scope = "global"`, this contains a single row with the standard deviations of the SAGE values.}
 #'   \item{`internal`}{List with the different parameters, data, functions and other output used internally.}
 #'   \item{`pred_explain`}{Numeric vector with the predictions for the explained observations.}

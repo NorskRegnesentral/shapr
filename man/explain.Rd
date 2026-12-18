@@ -155,7 +155,9 @@ options in \code{extra_computation_args}). Other values given in this call for t
 \code{max_n_coalitions}, \code{iterative}, \code{iterative_args}, \code{seed}, \code{verbose}, \code{output_args} (except \code{keep_samp_for_vS},
 which is restored) and the other \code{extra_computation_args} are taken from this call. For \code{\link[=explain_forecast]{explain_forecast()}},
 \code{group_lags} and \code{group} are restored as well. With \code{iterative = FALSE}, the continuation adds the coalitions
-needed to reach \code{max_n_coalitions}.
+needed to reach \code{max_n_coalitions}, regardless of \code{iterative_args$convergence_tol}.
+With \code{iterative = TRUE}, the last iteration of \code{prev_shapr_object} must have computed standard deviations
+to assess convergence. If it did not, continue with \code{iterative = FALSE} or start a new estimation.
 \code{model}, \code{x_train}, \code{x_explain} (and \code{y_explain}) must be the same as before, with the rows and columns in the same
 order. For \code{\link[=explain_forecast]{explain_forecast()}}, \code{y}, \code{xreg}, \code{train_idx}, \code{explain_idx}, the lags and \code{horizon} must be the same.
 The data are checked.
@@ -399,7 +401,8 @@ gives the baseline model loss \code{-loss(y_explain, phi0)}.}
 \item{\code{shapley_values_sd}}{data.table with the standard deviation of the Shapley values reflecting the uncertainty
 in the coalition sampling part of the kernelSHAP procedure.
 These are, by definition, 0 when all coalitions are used.
-Only present when \code{extra_computation_args$compute_sd=TRUE}, which is the default when \code{iterative = TRUE}.
+When sampling with \code{extra_computation_args$compute_sd = FALSE}, the returned zeros are placeholders,
+not estimates of uncertainty.
 If \code{scope = "global"}, this contains a single row with the standard deviations of the SAGE values.}
 \item{\code{internal}}{List with the different parameters, data, functions and other output used internally.}
 \item{\code{pred_explain}}{Numeric vector with the predictions for the explained observations.}
