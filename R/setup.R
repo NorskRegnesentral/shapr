@@ -770,7 +770,7 @@ check_and_set_parameters <- function(internal, type) {
   # Check the arguments related to asymmetric and causal Shapley
   # Check the causal_ordering, which must happen before checking the causal sampling
   if (type == "regular") internal <- check_and_set_causal_ordering(internal)
-  asymmetric <- internal$parameters$asymmetric
+  asymmetric <- internal$parameters$asymmetric # Re-read, as a single causal component sets it to FALSE
   if (!is.null(confounding)) internal <- check_and_set_confounding(internal)
 
   # Check the causal sampling
@@ -1007,7 +1007,6 @@ get_min_n_coalitions <- function(n) {
 #' @keywords internal
 adjust_max_n_coalitions <- function(internal) {
   verbose <- internal$parameters$verbose
-
   is_groupwise <- internal$parameters$is_groupwise
   max_n_coalitions <- internal$parameters$max_n_coalitions
   n_features <- internal$parameters$n_features
