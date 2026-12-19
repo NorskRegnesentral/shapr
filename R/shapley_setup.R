@@ -17,6 +17,7 @@ shapley_setup <- function(internal) {
   kernelSHAP_reweighting <- internal$parameters$extra_computation_args$kernelSHAP_reweighting
   coal_feature_list <- internal$objects$coal_feature_list
   causal_sampling <- internal$parameters$causal_sampling
+  asymmetric <- internal$parameters$asymmetric
   causal_ordering <- internal$parameters$causal_ordering
   causal_ordering_features <- internal$parameters$causal_ordering_features
   confounding <- internal$parameters$confounding
@@ -54,10 +55,11 @@ shapley_setup <- function(internal) {
   coalition_map <- X[, .(id_coalition, coalitions_str)]
 
   # Get weighted matrix ----------------
-  W <- weight_matrix(
-    X = X,
-    normalize_W_weights = TRUE
-  )
+  W <- if (asymmetric) {
+    weight_matrix_asymmetric(X, causal_ordering)
+  } else {
+    weight_matrix(X = X, normalize_W_weights = TRUE)
+  }
 
   ## Get feature matrix ---------
   S <- coalition_matrix_cpp(
@@ -548,6 +550,52 @@ coal_feature_mapper <- function(x, coal_feature_list) {
   } else {
     integer(0)
   }
+}
+
+#' Calculate the Weight Matrix for Exact Asymmetric Shapley Values
+#'
+#' @description For feature `i` in component `C_k`, let `E_k` contain all earlier components and
+#' let `m_k` be the size of `C_k`. The asymmetric Shapley value is
+#' \deqn{\phi_i = \sum_{T \subseteq C_k \setminus \{i\}}
+#' \frac{1}{m_k {m_k-1 \choose |T|}} [v(E_k \cup T \cup \{i\}) - v(E_k \cup T)].}
+#' This averages marginal contributions over all permissible feature orders without enumerating those orders.
+#'
+#' @param X Coalition table containing all coalitions respecting `causal_ordering`.
+#' @param causal_ordering List of integer vectors specifying the ordered feature/group components.
+#' @return Numeric matrix with one column per coalition and one row per feature/group plus the baseline row.
+#' @keywords internal
+weight_matrix_asymmetric <- function(X, causal_ordering) {
+  coalitions <- X[["coalitions"]]
+  sizes <- lengths(coalitions)
+  m <- sum(lengths(causal_ordering))
+  n <- length(coalitions)
+  if (n != get_max_n_coalitions_causal(causal_ordering) || !any(sizes == 0) || anyDuplicated(coalitions) > 0) {
+    cli::cli_abort("Not all coalitions respecting the causal ordering are present in `X`.")
+  }
+
+  # A valid coalition with `n_earlier + d` members contains all earlier components and `d` features of this one.
+  # Put the empty coalition first for the C++ helper, but keep W in X's order.
+  idx <- order(sizes)
+  S <- coalition_matrix_cpp(coalitions[idx], m)
+  sizes <- sizes[idx]
+  W <- matrix(0, m + 1, n)
+  W[1, idx[1]] <- 1
+
+  n_earlier <- 0
+  for (component in causal_ordering) {
+    m_k <- length(component)
+    rows <- which(sizes >= n_earlier & sizes <= n_earlier + m_k)
+    cols <- idx[rows]
+    d <- sizes[rows] - n_earlier
+    weights <- 1 / (m_k * choose(m_k - 1, seq(0, m_k - 1)))
+    for (i in component) {
+      with_i <- S[rows, i] == 1
+      W[i + 1, cols[with_i]] <- weights[d[with_i]]
+      W[i + 1, cols[!with_i]] <- -weights[d[!with_i] + 1]
+    }
+    n_earlier <- n_earlier + m_k
+  }
+  return(W)
 }
 
 #' Calculate Weighted Matrix

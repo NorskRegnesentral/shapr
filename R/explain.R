@@ -42,6 +42,8 @@
 #' The quantity refers to the number of unique feature coalitions if `group = NULL`,
 #' and group coalitions if `group != NULL`.
 #' `max_n_coalitions = NULL` corresponds to `2^n_features`.
+#' For asymmetric explanations in [explain()], all valid coalitions are required: `NULL` uses all of them, and
+#' smaller limits (also in `iterative_args`) give an error.
 #' With paired sampling (`extra_computation_args$paired_shap_sampling = TRUE`, the default), coalitions are sampled
 #' in pairs, so an odd `max_n_coalitions` is rounded down to an even number
 #' (or up to all `2^n_features` coalitions if only one is missing).
@@ -110,6 +112,7 @@
 #' The `"vaeac"` and `"regression_surrogate"` approaches do not support iterative estimation and always use direct
 #' (non-iterative) estimation: if `approach` contains either of them, `iterative` is set to `FALSE`,
 #' with a warning if `iterative = TRUE`.
+#' Asymmetric explanations in [explain()] also use direct estimation, warning if `iterative = TRUE`.
 #' If `TRUE`, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 #' First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 #' A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
@@ -145,6 +148,8 @@
 #' Shapley values as specified in
 #' \href{https://proceedings.neurips.cc/paper/2020/file/32e54441e6382a7fbacbbbaf3c450059-Paper.pdf}{
 #' Heskes et al. (2020)}.
+#' With one component (including `causal_ordering = NULL`), regular symmetric Shapley values are computed.
+#' Otherwise, all valid coalitions are used, so coalition sampling and iterative estimation are not supported.
 #'
 #' @param causal_ordering List.
 #' Not applicable for (regular) non-causal or asymmetric explanations.
@@ -271,9 +276,10 @@
 #'   If `scope = "global"`, this instead contains a single row with the estimated SAGE values, and the column `none`
 #'   gives the baseline model loss `-loss(y_explain, phi0)`.}
 #'   \item{`shapley_values_sd`}{data.table with the standard deviation of the Shapley values reflecting the uncertainty
-#'   in the coalition sampling part of the kernelSHAP procedure.
-#'   These are, by definition, 0 when all coalitions are used.
-#'   Only present when `extra_computation_args$compute_sd=TRUE`, which is the default when `iterative = TRUE`.
+#'   in the coalition sampling part of the kernelSHAP procedure. This table is always included.
+#'   These are 0 when all coalitions are used.
+#'   If coalition sampling is used with `extra_computation_args$compute_sd = FALSE`, the returned zeros are
+#'   placeholders, not estimated standard deviations.
 #'   If `scope = "global"`, this contains a single row with the standard deviations of the SAGE values.}
 #'   \item{`internal`}{List with the different parameters, data, functions and other output used internally.}
 #'   \item{`pred_explain`}{Numeric vector with the predictions for the explained observations.}

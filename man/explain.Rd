@@ -63,6 +63,7 @@ If \code{NULL} (default), set to \code{TRUE} if there are more than 5 features/g
 The \code{"vaeac"} and \code{"regression_surrogate"} approaches do not support iterative estimation and always use direct
 (non-iterative) estimation: if \code{approach} contains either of them, \code{iterative} is set to \code{FALSE},
 with a warning if \code{iterative = TRUE}.
+Asymmetric explanations in \code{\link[=explain]{explain()}} also use direct estimation, warning if \code{iterative = TRUE}.
 If \code{TRUE}, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
@@ -76,6 +77,8 @@ If \code{iterative = FALSE}, it represents the number of feature/group coalition
 The quantity refers to the number of unique feature coalitions if \code{group = NULL},
 and group coalitions if \code{group != NULL}.
 \code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.
+For asymmetric explanations in \code{\link[=explain]{explain()}}, all valid coalitions are required: \code{NULL} uses all of them, and
+smaller limits (also in \code{iterative_args}) give an error.
 With paired sampling (\code{extra_computation_args$paired_shap_sampling = TRUE}, the default), coalitions are sampled
 in pairs, so an odd \code{max_n_coalitions} is rounded down to an even number
 (or up to all \code{2^n_features} coalitions if only one is missing).}
@@ -157,7 +160,9 @@ respect the causal ordering. If \code{asymmetric} is \code{TRUE} and
 Frye et al. (2020)}. If \code{confounding} is provided, i.e., not \code{NULL}, then \code{explain} computes asymmetric causal
 Shapley values as specified in
 \href{https://proceedings.neurips.cc/paper/2020/file/32e54441e6382a7fbacbbbaf3c450059-Paper.pdf}{
-Heskes et al. (2020)}.}
+Heskes et al. (2020)}.
+With one component (including \code{causal_ordering = NULL}), regular symmetric Shapley values are computed.
+Otherwise, all valid coalitions are used, so coalition sampling and iterative estimation are not supported.}
 
 \item{causal_ordering}{List.
 Not applicable for (regular) non-causal or asymmetric explanations.
@@ -372,9 +377,10 @@ The column \code{none} is the prediction not devoted to any of the features (giv
 If \code{scope = "global"}, this instead contains a single row with the estimated SAGE values, and the column \code{none}
 gives the baseline model loss \code{-loss(y_explain, phi0)}.}
 \item{\code{shapley_values_sd}}{data.table with the standard deviation of the Shapley values reflecting the uncertainty
-in the coalition sampling part of the kernelSHAP procedure.
-These are, by definition, 0 when all coalitions are used.
-Only present when \code{extra_computation_args$compute_sd=TRUE}, which is the default when \code{iterative = TRUE}.
+in the coalition sampling part of the kernelSHAP procedure. This table is always included.
+These are 0 when all coalitions are used.
+If coalition sampling is used with \code{extra_computation_args$compute_sd = FALSE}, the returned zeros are
+placeholders, not estimated standard deviations.
 If \code{scope = "global"}, this contains a single row with the standard deviations of the SAGE values.}
 \item{\code{internal}}{List with the different parameters, data, functions and other output used internally.}
 \item{\code{pred_explain}}{Numeric vector with the predictions for the explained observations.}

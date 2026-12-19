@@ -102,7 +102,7 @@ plot(exp_iter_ctree,
      scatter_features = c("atemp", "windspeed"))
 
 #+ echo=FALSE
-# Produce the pdf used in Figure 3 in the paper
+# Produce the pdf used in Figure 4 in the paper
 ggplot2::ggsave(file.path("paper_figures", "scatter_ctree.pdf"), width = 7, height = 3)
 
 #+
@@ -158,7 +158,7 @@ plot(exp_g_reg_tuned,
      plot_type = "waterfall")
 
 #+ echo=FALSE
-# Produce the pdf used in Figure 3 in the paper
+# Produce the pdf used in Figure 5 in the paper
 ggplot2::ggsave(file.path("paper_figures", "waterfall_group.pdf"), width = 7, height = 4)
 
 #+
@@ -175,7 +175,7 @@ exp_sage <- explain(model = model,
 
 print(exp_sage)
 
-#### Causal and asymmetric Shapley values ####
+#### Example code in Section 4 ####
 
 # Specify the causal ordering and confounding
 causal_order0 <- list("trend",
@@ -219,7 +219,7 @@ patchwork::wrap_plots(plot_list, nrow = 1) +
   patchwork::plot_layout(guides = "collect")
 
 #+ echo=FALSE
-# Produce the pdf used in Figure 6 in the paper
+# Produce the pdf used in Figure 7 in the paper
 ggplot2::ggsave(file.path("paper_figures", "beeswarm_caus_asym.pdf"),
                 scale = 0.9,
                 width = 14,

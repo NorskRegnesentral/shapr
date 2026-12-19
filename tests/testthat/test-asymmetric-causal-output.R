@@ -56,30 +56,6 @@ test_that("output_asym_cond_reg", {
   )
 })
 
-test_that("output_asym_cond_reg_iterative", {
-  skip_if_not_installed("parsnip")
-  skip_if_not_installed("recipes")
-  skip_if_not_installed("workflows")
-
-  expect_snapshot_rds(
-    explain(
-      testing = TRUE,
-      model = model_lm_numeric,
-      x_explain = x_explain_numeric,
-      x_train = x_train_numeric,
-      approach = "regression_separate",
-      regression.model = parsnip::linear_reg(),
-      phi0 = p0,
-      seed = 1,
-      asymmetric = TRUE,
-      causal_ordering = list(1:2, 3, 4:5),
-      confounding = NULL,
-      iterative = TRUE
-    ),
-    "output_asym_cond_reg_iterative"
-  )
-})
-
 test_that("output_symmetric_conditional", {
   expect_snapshot_rds(
     explain(
@@ -196,7 +172,7 @@ test_that("output_asym_caus_conf_mix", {
 })
 
 test_that("output_asym_caus_conf_mix_n_coal", {
-  expect_snapshot_rds(
+  expect_error(
     explain(
       testing = TRUE,
       model = model_lm_numeric,
@@ -211,7 +187,7 @@ test_that("output_asym_caus_conf_mix_n_coal", {
       n_MC_samples = 5, # Just for speed
       max_n_coalitions = 6
     ),
-    "output_asym_caus_conf_mix_n_coal"
+    "require all 8 valid coalitions"
   )
 })
 
@@ -483,8 +459,7 @@ test_that("output_mixed_asym_cond_reg", {
       seed = 1,
       asymmetric = TRUE,
       causal_ordering = list(1:2, 3, 4:5),
-      confounding = NULL,
-      iterative = TRUE
+      confounding = NULL
     ),
     "output_mixed_asym_cond_reg"
   )

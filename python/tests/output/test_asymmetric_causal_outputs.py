@@ -7,8 +7,30 @@ asymmetric mode and confounding.
 """
 
 import pytest
+from rpy2.rinterface_lib.embedded import RRuntimeError
 
 from pyshapr import explain
+
+
+def test_asymmetric_nested_coalition_budget_error(
+    california_housing_data, trained_rf_regressor, causal_ordering_config
+):
+    """A too small nested `iterative_args` budget for asymmetric explanations raises the R error in Python."""
+    x_train, x_explain, y_train, _ = california_housing_data
+    with pytest.raises(RRuntimeError, match="at least 36"):
+        explain(
+            model=trained_rf_regressor,
+            x_train=x_train,
+            x_explain=x_explain.iloc[:1],
+            phi0=y_train.mean().item(),
+            approach="gaussian",
+            asymmetric=True,
+            causal_ordering=causal_ordering_config,
+            iterative_args={"max_n_coalitions": 35},
+            n_MC_samples=5,
+            seed=1,
+            verbose=None,
+        )
 
 
 class TestCausalOrderingOutputs:

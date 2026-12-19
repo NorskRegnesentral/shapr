@@ -44,8 +44,6 @@
     Message
       
       -- Starting `shapr::explain()` -------------------------------------------------
-      i `max_n_coalitions` is `NULL` or larger than the number of coalitions
-        respecting the causal ordering (8), and is therefore set to 8.
     Condition
       Error in `set_extra_comp_params()`:
       ! Set `paired_shap_sampling = FALSE` to compute asymmetric Shapley values. Asymmetric Shapley values do not support paired sampling as the paired coalitions will not necessarily respect the causal ordering.
