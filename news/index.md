@@ -15,6 +15,13 @@
 
 #### Bug fixes
 
+- Corrected asymmetric Shapley and SAGE values when the causal ordering
+  has more than one component. They now use the exact
+  marginal-contribution weights, which require all valid coalitions, so
+  coalition sampling and iterative estimation are no longer supported
+  for them. Setting them up is also faster when a component has many
+  features.
+  ([\#546](https://github.com/NorskRegnesentral/shapr/pull/546))
 - [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
   now uses the `phi0` of the right horizon. With `phi0` differing
   between the horizons and more than one observation to explain, the

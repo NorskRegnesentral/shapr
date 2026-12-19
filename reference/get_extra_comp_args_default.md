@@ -34,8 +34,8 @@ get_extra_comp_args_default(
   coalitions (1,3,5) are sampled, then also coalition (2,4) is used for
   computing the Shapley values. This is done to reduce the variance of
   the Shapley value estimates. `TRUE` is the default and is recommended
-  for highest accuracy. For asymmetric, `FALSE` is the default and the
-  only legal value.
+  for highest accuracy. For asymmetric explanations, `FALSE` is the
+  default and the only legal value.
 
 - semi_deterministic_sampling:
 
@@ -47,6 +47,7 @@ get_extra_comp_args_default(
   This is done to reduce the variance of the Shapley value estimates,
   and corresponds to the PySHAP\* strategy in the paper [Olsen & Jullum
   (2025)](https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf).
+  Not supported for asymmetric explanations.
 
 - kernelSHAP_reweighting:
 
@@ -64,18 +65,22 @@ get_extra_comp_args_default(
   `'on_all_cond'` is preferred as it performs the best in simulation
   studies, see [Olsen & Jullum
   (2025)](https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf).
+  Has no effect on asymmetric explanations, which use exact
+  marginal-contribution weights.
 
 - compute_sd:
 
   Logical. Whether to estimate the standard deviations of the Shapley
-  value estimates. This is TRUE whenever sampling based kernelSHAP is
-  applied (either iteratively or with a fixed number of coalitions).
+  value estimates. For asymmetric explanations, all valid coalitions are
+  used and coalition-sampling standard deviations are 0, so this is set
+  to `FALSE`, with a warning if `TRUE` is requested.
 
 - n_boot_samps:
 
   Integer. The number of bootstrapped samples (i.e. samples with
   replacement) from the set of all coalitions used to estimate the
-  standard deviations of the Shapley value estimates.
+  standard deviations of the Shapley value estimates. Not used for
+  asymmetric explanations.
 
 - vS_batching_method:
 

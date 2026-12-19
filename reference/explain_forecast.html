@@ -184,6 +184,8 @@ If <code>iterative = FALSE</code>, it represents the number of feature/group coa
 The quantity refers to the number of unique feature coalitions if <code>group = NULL</code>,
 and group coalitions if <code>group != NULL</code>.
 <code>max_n_coalitions = NULL</code> corresponds to <code>2^n_features</code>.
+For asymmetric explanations in <code><a href="explain.html">explain()</a></code>, all valid coalitions are required: <code>NULL</code> uses all of them, and
+smaller limits (also in <code>iterative_args</code>) give an error.
 With paired sampling (<code>extra_computation_args$paired_shap_sampling = TRUE</code>, the default), coalitions are sampled
 in pairs, so an odd <code>max_n_coalitions</code> is rounded down to an even number
 (or up to all <code>2^n_features</code> coalitions if only one is missing).</p></dd>
@@ -195,6 +197,7 @@ If <code>NULL</code> (default), set to <code>TRUE</code> if there are more than 
 The <code>"vaeac"</code> and <code>"regression_surrogate"</code> approaches do not support iterative estimation and always use direct
 (non-iterative) estimation: if <code>approach</code> contains either of them, <code>iterative</code> is set to <code>FALSE</code>,
 with a warning if <code>iterative = TRUE</code>.
+Asymmetric explanations in <code><a href="explain.html">explain()</a></code> also use direct estimation, warning if <code>iterative = TRUE</code>.
 If <code>TRUE</code>, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
@@ -495,9 +498,10 @@ gives the baseline model loss <code>-loss(y_explain, phi0)</code>.</p></dd>
 
 <dt><code>shapley_values_sd</code></dt>
 <dd><p>data.table with the standard deviation of the Shapley values reflecting the uncertainty
-in the coalition sampling part of the kernelSHAP procedure.
-These are, by definition, 0 when all coalitions are used.
-Only present when <code>extra_computation_args$compute_sd=TRUE</code>, which is the default when <code>iterative = TRUE</code>.
+in the coalition sampling part of the kernelSHAP procedure. This table is always included.
+These are 0 when all coalitions are used.
+If coalition sampling is used with <code>extra_computation_args$compute_sd = FALSE</code>, the returned zeros are
+placeholders, not estimated standard deviations.
 If <code>scope = "global"</code>, this contains a single row with the standard deviations of the SAGE values.</p></dd>
 
 <dt><code>internal</code></dt>
@@ -603,7 +607,7 @@ In World Conference on Explainable Artificial Intelligence (pp. 194-218). Spring
 <span class="r-in"><span>  group_lags <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting `shapr::explain_forecast()` at </span><span style="color: #0000BB; font-weight: bold;">2026-12-18 10:22:08</span> <span style="color: #00BBBB;">─────────────────</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Starting `shapr::explain_forecast()` at </span><span style="color: #0000BB; font-weight: bold;">2026-12-19 14:40:18</span> <span style="color: #00BBBB;">─────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Feature names extracted from the model contain `NA`.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Consistency checks between model and data are therefore disabled.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is</span>
@@ -618,13 +622,13 @@ In World Conference on Explainable Artificial Intelligence (pp. 194-218). Spring
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of Monte Carlo integration samples: <span style="color: #0000BB;">1000</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of <span style="font-style: italic;">feature-wise</span> Shapley values: <span style="color: #0000BB;">2</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> • Number of observations to explain: <span style="color: #0000BB;">2</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> • Computations (temporary) saved at: <span style="color: #0000BB;">/tmp/RtmplTZPIn/shapr_obj_22a866ee898a.rds</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> • Computations (temporary) saved at: <span style="color: #0000BB;">/tmp/RtmpjZwOyV/shapr_obj_19431805f01f.rds</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #0000BB; font-weight: bold;">Main computation started</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Using <span style="color: #0000BB;">4</span> of <span style="color: #0000BB;">4</span> coalitions. </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Coalitions split into <span style="color: #0000BB;">2</span> batches (mean <span style="color: #0000BB;">2</span> per batch). </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> `shapr::explain_forecast()` finished in 1.5 second.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> `shapr::explain_forecast()` finished in 1.7 second.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    explain_idx horizon  none Temp.1 Temp.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          &lt;int&gt;   &lt;int&gt; &lt;num&gt;  &lt;num&gt;  &lt;num&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1:         152       1  77.9 -0.397 -1.391</span>

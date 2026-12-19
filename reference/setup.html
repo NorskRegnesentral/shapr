@@ -137,6 +137,8 @@ If <code>iterative = FALSE</code>, it represents the number of feature/group coa
 The quantity refers to the number of unique feature coalitions if <code>group = NULL</code>,
 and group coalitions if <code>group != NULL</code>.
 <code>max_n_coalitions = NULL</code> corresponds to <code>2^n_features</code>.
+For asymmetric explanations in <code><a href="explain.html">explain()</a></code>, all valid coalitions are required: <code>NULL</code> uses all of them, and
+smaller limits (also in <code>iterative_args</code>) give an error.
 With paired sampling (<code>extra_computation_args$paired_shap_sampling = TRUE</code>, the default), coalitions are sampled
 in pairs, so an odd <code>max_n_coalitions</code> is rounded down to an even number
 (or up to all <code>2^n_features</code> coalitions if only one is missing).</p></dd>
@@ -265,6 +267,7 @@ If <code>NULL</code> (default), set to <code>TRUE</code> if there are more than 
 The <code>"vaeac"</code> and <code>"regression_surrogate"</code> approaches do not support iterative estimation and always use direct
 (non-iterative) estimation: if <code>approach</code> contains either of them, <code>iterative</code> is set to <code>FALSE</code>,
 with a warning if <code>iterative = TRUE</code>.
+Asymmetric explanations in <code><a href="explain.html">explain()</a></code> also use direct estimation, warning if <code>iterative = TRUE</code>.
 If <code>TRUE</code>, Shapley values are estimated iteratively for faster, sufficiently accurate results.
 First an initial number of coalitions is sampled, then bootstrapping estimates the variance of the Shapley values.
 A convergence criterion determines if the variances are sufficiently small. If not, additional samples are added.
@@ -319,7 +322,9 @@ respect the causal ordering. If <code>asymmetric</code> is <code>TRUE</code> and
 Frye et al. (2020)</a>. If <code>confounding</code> is provided, i.e., not <code>NULL</code>, then <code>explain</code> computes asymmetric causal
 Shapley values as specified in
 <a href="https://proceedings.neurips.cc/paper/2020/file/32e54441e6382a7fbacbbbaf3c450059-Paper.pdf" class="external-link">
-Heskes et al. (2020)</a>.</p></dd>
+Heskes et al. (2020)</a>.
+With one component (including <code>causal_ordering = NULL</code>), regular symmetric Shapley values are computed.
+Otherwise, all valid coalitions are used, so coalition sampling and iterative estimation are not supported.</p></dd>
 
 
 <dt id="arg-causal-ordering">causal_ordering<a class="anchor" aria-label="anchor" href="#arg-causal-ordering"></a></dt>

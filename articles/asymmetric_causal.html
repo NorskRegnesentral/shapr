@@ -103,8 +103,7 @@ asymmetric Shapley value framework works for all the Monte Carlo and
 regression-based approaches. Our generalization is of uttermost
 importance, as many real-world data sets are far from the Gaussian
 distribution, and, compared to <code>CauSHAPley</code>, our
-implementation can utilize all of <code>shapr</code>’s new features,
-such as batch computation, parallelization and iterative computation for
+implementation can utilize batch computation and parallelization for
 both feature-wise and group-wise Shapley values.</p>
 <p>The main differences between the marginal, conditional, and causal
 Shapley value frameworks are that they sample/generate the Monte Carlo
@@ -147,28 +146,38 @@ is the ancestor of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mn>2</mn></msub><annotation encoding="application/x-tex">X_2</annotation></semantics></math>.
 This will skew the explanations towards distal/root causes, see Section
 3.2 in <span class="citation">Frye et al. (2020)</span>.</p>
-<p>We can use all approaches in <code>shapr</code>, both Monte
-Carlo-based and regression-based methods, to compute the asymmetric
-Shapley values. This is because the asymmetric Shapley value explanation
-framework does not change how we compute the contribution functions
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v(S)</annotation></semantics></math>,
-but rather which of the coalitions
+<p>We can use all Monte Carlo-based and regression-based approaches in
+<code>shapr</code> to compute asymmetric conditional Shapley values.
+Asymmetry changes which coalitions
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
-that are used to compute the Shapley value explanations. This means that
-the number of coalitions is no longer
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><mi>M</mi></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(2^M)</annotation></semantics></math>,
-but rather
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><msub><mi>τ</mi><mn>0</mn></msub></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(2^{\tau_0})</annotation></semantics></math>,
-where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\tau_0 = \operatorname{max}_i |\tau_i|</annotation></semantics></math>
-is the number of features
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><msub><mi>τ</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">|\tau_i|</annotation></semantics></math>)
-in the largest component of the causal ordering.</p>
+we use and how we weight their contributions, but not how we estimate
+the contribution function
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><mi>S</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">v(S)</annotation></semantics></math>.</p>
 <p>Furthermore, asymmetric Shapley values support groups of features,
 but then the causal ordering must be given on the group level instead of
-on the feature level. The asymmetric Shapley value framework also
-supports sampling of coalitions where the sampling is done from the set
-of coalitions that respect the causal ordering.</p>
+on the feature level. For ordered components
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>k</mi></msub><annotation encoding="application/x-tex">C_k</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>k</mi></msub><annotation encoding="application/x-tex">E_k</annotation></semantics></math>
+contain all earlier components and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mi>k</mi></msub><mo>=</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>C</mi><mi>k</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">m_k = |C_k|</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>∈</mo><msub><mi>C</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">i \in C_k</annotation></semantics></math>,
+the implementation uses
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ϕ</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>T</mi><mo>⊆</mo><msub><mi>C</mi><mi>k</mi></msub><mo>\</mo><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mo stretchy="false" form="postfix">}</mo></mrow></munder><mfrac><mrow><mi>v</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>∪</mo><mi>T</mi><mo>∪</mo><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mo stretchy="false" form="postfix">}</mo><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>v</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>E</mi><mi>k</mi></msub><mo>∪</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><msub><mi>m</mi><mi>k</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><msub><mi>m</mi><mi>k</mi></msub><mo>−</mo><mn>1</mn></mrow><mrow><mo stretchy="false" form="prefix">|</mo><mi>T</mi><mo stretchy="false" form="prefix">|</mo></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\phi_i = \sum_{T \subseteq C_k \setminus \{i\}}
+\frac{v(E_k \cup T \cup \{i\}) - v(E_k \cup T)}
+{m_k {m_k-1 \choose |T|}}.
+</annotation></semantics></math> This averages marginal contributions
+over all permissible orders without enumerating those orders. It
+requires all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msub><mo>∑</mo><mi>k</mi></msub><mo stretchy="false" form="prefix">(</mo><msup><mn>2</mn><msub><mi>m</mi><mi>k</mi></msub></msup><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1 + \sum_k (2^{m_k} - 1)</annotation></semantics></math>
+valid coalitions, so <code>shapr</code> computes asymmetric Shapley
+values directly, without coalition sampling or iterative estimation
+(<code>iterative = TRUE</code> gives a warning, and a smaller
+<code>max_n_coalitions</code> gives an error). With a single component,
+the ordering is unrestricted, and the ordinary symmetric procedure is
+used.</p>
 <p>Finally, we remark that asymmetric conditional Shapley values are
 equivalent to asymmetric causal Shapley values (see below) when we only
 use the coalitions respecting the causal ordering and assuming that all
@@ -316,18 +325,19 @@ and test/explicand (20%) set. We train an <code>XGBoost</code> model for
 explain.</p>
 <p>In the table below, we highlight the Shapley value explanation
 frameworks introduced above and how to access them by changing the
-arguments <code>asymmetric</code>, <code>ordering</code>, and
+arguments <code>asymmetric</code>, <code>causal_ordering</code>, and
 <code>confounding</code> in <code><a href="../reference/explain.html">shapr::explain()</a></code>. Note that
 symmetric conditional Shapley values are the default version; i.e., by
-default <code>asymmetric = FALSE</code>, <code>ordering = NULL</code>,
+default <code>asymmetric = FALSE</code>,
+<code>causal_ordering = NULL</code>,
 <code>confounding = NULL</code>.</p>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="18%">
-<col width="22%">
-<col width="20%">
+<col width="17%">
+<col width="21%">
+<col width="19%">
 <col width="12%">
-<col width="12%">
+<col width="16%">
 <col width="13%">
 </colgroup>
 <thead><tr class="header">
@@ -335,7 +345,7 @@ default <code>asymmetric = FALSE</code>, <code>ordering = NULL</code>,
 <th align="left">Sampling</th>
 <th align="left">Approaches</th>
 <th align="left"><code>asymmetric</code></th>
-<th align="left"><code>ordering</code></th>
+<th align="left"><code>causal_ordering</code></th>
 <th align="left"><code>confounding</code></th>
 </tr></thead>
 <tbody>
@@ -582,7 +592,7 @@ used.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">NULL</span> <span class="co"># Default value</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:38:44 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:09:43 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -599,7 +609,7 @@ used.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699075aeb0d5.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1e48bb55.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -618,6 +628,7 @@ used.</p>
 <span><span class="co">#&gt; ── Iteration 4 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 70 of 128 coalitions, 24 new.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 24 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 23.3 seconds.</span></span>
 <span></span>
 <span><span class="va">explanation_sym_con</span><span class="op">[[</span><span class="st">"ctree"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">model</span>,</span>
@@ -632,7 +643,7 @@ used.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">NULL</span> <span class="co"># Default value</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:38:55 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:10:07 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -647,7 +658,7 @@ used.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902612c563.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e110cacbe3.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -674,6 +685,7 @@ used.</p>
 <span><span class="co">#&gt; ── Iteration 6 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 108 of 128 coalitions, 14 new.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.4 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2 minutes, 3.1 seconds.</span></span>
 <span></span>
 <span><span class="va">explanation_sym_con</span><span class="op">[[</span><span class="st">"xgboost"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">model</span>,</span>
@@ -688,7 +700,7 @@ used.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">NULL</span> <span class="co"># Default value</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:40:22 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:12:10 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -702,7 +714,7 @@ used.</p>
 <span><span class="co">#&gt; • Procedure: Iterative</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906a4dac8b.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e12cd0bf84.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -732,7 +744,8 @@ used.</p>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iteration 7 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 114 of 128 coalitions, 4 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 4 batches (mean 1 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 4 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 37.6 seconds.</span></span></code></pre></div>
 <p>We can then look at the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mi mathvariant="normal">MSE</mi><mo>⁡</mo></mrow><mi>v</mi></msub><annotation encoding="application/x-tex">\operatorname{MSE}_v</annotation></semantics></math>
 evaluation scores to compare the approaches. All approaches are
@@ -741,9 +754,9 @@ approach.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">print_MSEv_scores_and_time</span><span class="op">(</span><span class="va">explanation_sym_con</span><span class="op">)</span></span>
 <span><span class="co">#&gt;             MSEv MSEv_sd Time (secs)</span></span>
-<span><span class="co">#&gt; gaussian 1093465   71390       11.45</span></span>
-<span><span class="co">#&gt; ctree    1060934   63108       86.60</span></span>
-<span><span class="co">#&gt; xgboost  1090931   58988       16.71</span></span></code></pre></div>
+<span><span class="co">#&gt; gaussian 1093465   71390       23.32</span></span>
+<span><span class="co">#&gt; ctree    1060934   63108      123.14</span></span>
+<span><span class="co">#&gt; xgboost  1090931   58988       37.57</span></span></code></pre></div>
 <p>We can then plot the Shapley values for the six explicands chosen
 above.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
@@ -783,56 +796,9 @@ use <code>causal_ordering = list(1, c(2, 3), c(4:7))</code>.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">NULL</span> <span class="co"># Default value</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:40:41 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:12:51 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (20), and is therefore set to 20.</span></span>
-<span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
-<span><span class="co">#&gt;   `max_batch_cube_size` = 1e+06 elements.</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Explanation overview ──</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
-<span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
-<span><span class="co">#&gt; • Approach: gaussian</span></span>
-<span><span class="co">#&gt; • Procedure: Iterative</span></span>
-<span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
-<span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
-<span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
-<span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
-<span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969904d5cf394.rds'</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iterative computation started ──</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 1 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 13 of 20 coalitions, 13 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 11 batches (mean 1.2 per batch).</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 2 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions, 7 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 7 batches (mean 1 per batch).</span></span>
-<span></span>
-<span><span class="va">explanation_asym_con</span><span class="op">[[</span><span class="st">"gaussian_non_iterative"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
-<span>  model <span class="op">=</span> <span class="va">model</span>,</span>
-<span>  x_train <span class="op">=</span> <span class="va">x_train</span>,</span>
-<span>  x_explain <span class="op">=</span> <span class="va">x_explain</span>,</span>
-<span>  phi0 <span class="op">=</span> <span class="va">phi0</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  n_MC_samples <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  approach <span class="op">=</span> <span class="st">"gaussian"</span>,</span>
-<span>  asymmetric <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  causal_ordering <span class="op">=</span> <span class="va">causal_ordering</span>,</span>
-<span>  confounding <span class="op">=</span> <span class="cn">NULL</span>, <span class="co"># Default value</span></span>
-<span>  iterative <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:40:44 ───────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
-<span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (20), and is therefore set to 20.</span></span>
 <span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
 <span><span class="co">#&gt;   `max_batch_cube_size` = 1e+06 elements.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -847,12 +813,13 @@ use <code>causal_ordering = list(1, c(2, 3), c(4:7))</code>.</p>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699048a11d52.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e13f775992.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 20 of 20 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 18 batches (mean 1.1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 3 seconds.</span></span>
 <span></span>
 <span><span class="va">explanation_asym_con</span><span class="op">[[</span><span class="st">"ctree"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">model</span>,</span>
@@ -867,34 +834,28 @@ use <code>causal_ordering = list(1, c(2, 3), c(4:7))</code>.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">NULL</span> <span class="co"># Default value</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:40:46 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:12:54 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (20), and is therefore set to 20.</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Explanation overview ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
 <span><span class="co">#&gt; • Approach: ctree</span></span>
-<span><span class="co">#&gt; • Procedure: Iterative</span></span>
+<span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906c310757.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e141d95bee.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iterative computation started ──</span></span>
+<span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 1 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 13 of 20 coalitions, 13 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.3 per batch).</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 2 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions, 7 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 7 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions.</span></span>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 18.2 seconds.</span></span>
 <span></span>
 <span><span class="va">explanation_asym_con</span><span class="op">[[</span><span class="st">"xgboost"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">model</span>,</span>
@@ -909,48 +870,44 @@ use <code>causal_ordering = list(1, c(2, 3), c(4:7))</code>.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">NULL</span> <span class="co"># Default value</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:41:04 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:13:12 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (20), and is therefore set to 20.</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Explanation overview ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Regression</span></span>
 <span><span class="co">#&gt; • Approach: regression_separate</span></span>
-<span><span class="co">#&gt; • Procedure: Iterative</span></span>
+<span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990d3293ba.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e122ccb94e.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iterative computation started ──</span></span>
+<span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 1 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 13 of 20 coalitions, 13 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.3 per batch).</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 2 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions, 7 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 7 batches (mean 1 per batch).</span></span></code></pre></div>
-<p>The asymmetric conditional Shapley value framework is faster as we
-only consider
+<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions.</span></span>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2.3 seconds.</span></span></code></pre></div>
+<p>The asymmetric conditional procedure was faster in this example. It
+used all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>20</mn><annotation encoding="application/x-tex">20</annotation></semantics></math>
-coalitions (including the empty and grand coalitions) instead of all
+valid coalitions, including the empty and grand coalitions. The
+symmetric conditional procedure could use up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>128</mn><annotation encoding="application/x-tex">128</annotation></semantics></math>
-coalitions (see code below).</p>
+coalitions but stopped after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>70</mn><annotation encoding="application/x-tex">70</annotation></semantics></math>
+with the <code>gaussian</code> approach.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">print_MSEv_scores_and_time</span><span class="op">(</span><span class="va">explanation_asym_con</span><span class="op">)</span></span>
-<span><span class="co">#&gt;                          MSEv MSEv_sd Time (secs)</span></span>
-<span><span class="co">#&gt; gaussian               338742   38645        3.86</span></span>
-<span><span class="co">#&gt; gaussian_non_iterative 340201   38237        1.78</span></span>
-<span><span class="co">#&gt; ctree                  282686   32264       17.39</span></span>
-<span><span class="co">#&gt; xgboost                321763   39778        3.67</span></span>
+<span><span class="co">#&gt;            MSEv MSEv_sd Time (secs)</span></span>
+<span><span class="co">#&gt; gaussian 340201   38237        3.02</span></span>
+<span><span class="co">#&gt; ctree    283014   32301       18.17</span></span>
+<span><span class="co">#&gt; xgboost  321763   39778        2.34</span></span>
 <span></span>
-<span><span class="co"># Look at the number of coalitions considered. Decreased from 128 to 20.</span></span>
+<span><span class="co"># Compare the coalition limits for the two procedures.</span></span>
 <span><span class="va">explanation_sym_con</span><span class="op">$</span><span class="va">gaussian</span><span class="op">$</span><span class="va">internal</span><span class="op">$</span><span class="va">parameters</span><span class="op">$</span><span class="va">max_n_coalitions</span></span>
 <span><span class="co">#&gt; [1] 128</span></span>
 <span><span class="va">explanation_asym_con</span><span class="op">$</span><span class="va">gaussian</span><span class="op">$</span><span class="va">internal</span><span class="op">$</span><span class="va">parameters</span><span class="op">$</span><span class="va">max_n_coalitions</span></span>
@@ -1083,7 +1040,7 @@ due to different sampling setups/orders.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:41:10 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:13:19 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -1103,7 +1060,7 @@ due to different sampling setups/orders.</p>
 <span><span class="co">#&gt; • Causal ordering: {trend, cosyear, sinyear, temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {trend, cosyear, sinyear, temp, atemp, windspeed,</span></span>
 <span><span class="co">#&gt; hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699051a66930.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e172f60f2f.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1118,6 +1075,7 @@ due to different sampling setups/orders.</p>
 <span><span class="co">#&gt; ── Iteration 3 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 46 of 128 coalitions, 20 new.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 20 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 17.3 seconds.</span></span>
 <span></span>
 <span><span class="co"># Here we sample from the marginals of the training data</span></span>
 <span><span class="va">explanation_sym_marg</span><span class="op">[[</span><span class="st">"independence_marg"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -1133,7 +1091,7 @@ due to different sampling setups/orders.</p>
 <span>  confounding <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:41:20 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:13:36 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -1151,7 +1109,7 @@ due to different sampling setups/orders.</p>
 <span><span class="co">#&gt; • Causal ordering: {trend, cosyear, sinyear, temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {trend, cosyear, sinyear, temp, atemp, windspeed,</span></span>
 <span><span class="co">#&gt; hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699074979cd3.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e175590b14.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1166,6 +1124,7 @@ due to different sampling setups/orders.</p>
 <span><span class="co">#&gt; ── Iteration 3 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 46 of 128 coalitions, 20 new.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 15.7 seconds.</span></span>
 <span></span>
 <span><span class="co"># Here we use the conditional Shapley value framework with the `independence`</span></span>
 <span><span class="co"># approach</span></span>
@@ -1179,7 +1138,7 @@ due to different sampling setups/orders.</p>
 <span>  approach <span class="op">=</span> <span class="st">"independence"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:41:29 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:13:52 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -1194,7 +1153,7 @@ due to different sampling setups/orders.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699065710e47.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e157053997.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1208,14 +1167,15 @@ due to different sampling setups/orders.</p>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iteration 3 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 46 of 128 coalitions, 20 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 2 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 21.5 seconds.</span></span></code></pre></div>
 <p>We can look at the beeswarm plots</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">print_MSEv_scores_and_time</span><span class="op">(</span><span class="va">explanation_sym_marg</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                      MSEv MSEv_sd Time (secs)</span></span>
-<span><span class="co">#&gt; gaussian          1396383  109134       10.16</span></span>
-<span><span class="co">#&gt; independence_marg 1390794  107977        8.88</span></span>
-<span><span class="co">#&gt; independence_con  1390287  107899       14.51</span></span>
+<span><span class="co">#&gt; gaussian          1396383  109134       17.30</span></span>
+<span><span class="co">#&gt; independence_marg 1390794  107977       15.69</span></span>
+<span><span class="co">#&gt; independence_con  1390287  107899       21.55</span></span>
 <span></span>
 <span><span class="fu">plot_beeswarms</span><span class="op">(</span><span class="va">explanation_sym_marg</span>, title <span class="op">=</span> <span class="st">"Symmetric marginal Shapley values"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figure_asymmetric_causal/explanation_sym_mar_beeswarm-1.webp"></p>
@@ -1272,7 +1232,7 @@ applicable.</p>
 <span>  exact <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:41:45 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:14:16 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -1291,12 +1251,13 @@ applicable.</p>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907d080a94.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e113580f28.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 128 of 128 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 126 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 56.8 seconds.</span></span>
 <span></span>
 <span><span class="co"># Look at the sampling steps for the third coalition (S = {2})</span></span>
 <span><span class="va">explanation_sym_cau</span><span class="op">$</span><span class="va">gaussian</span><span class="op">$</span><span class="va">internal</span><span class="op">$</span><span class="va">iter_list</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">S_causal_steps_strings</span><span class="op">$</span><span class="va">id_coalition_3</span></span>
@@ -1316,7 +1277,7 @@ applicable.</p>
 <span>  confounding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:42:15 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:15:12 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore</span></span>
@@ -1335,7 +1296,7 @@ applicable.</p>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969905e43d85f.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e17fad8b99.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1349,12 +1310,13 @@ applicable.</p>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iteration 3 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 46 of 128 coalitions, 20 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 20 batches (mean 1 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 20 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 52 seconds.</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">print_MSEv_scores_and_time</span><span class="op">(</span><span class="va">explanation_sym_cau</span><span class="op">)</span></span>
 <span><span class="co">#&gt;             MSEv MSEv_sd Time (secs)</span></span>
-<span><span class="co">#&gt; gaussian 1147000   83388       29.92</span></span>
-<span><span class="co">#&gt; copula   1164823   86140       31.41</span></span>
+<span><span class="co">#&gt; gaussian 1147000   83388       56.75</span></span>
+<span><span class="co">#&gt; copula   1164823   86140       51.95</span></span>
 <span><span class="fu">plot_beeswarms</span><span class="op">(</span><span class="va">explanation_sym_cau</span>, title <span class="op">=</span> <span class="st">"Symmetric causal Shapley values"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figure_asymmetric_causal/explanation_sym_cau_beeswarm-1.webp"></p>
 </div>
@@ -1380,11 +1342,9 @@ are faster as the number of coalitions is reduced.</p>
 <span>  confounding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:42:47 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:16:06 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (20), and is therefore set to 20.</span></span>
 <span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
 <span><span class="co">#&gt;   `max_batch_cube_size` = 1e+06 elements.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1393,24 +1353,20 @@ are faster as the number of coalitions is reduced.</p>
 <span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
 <span><span class="co">#&gt; • Approach: gaussian</span></span>
-<span><span class="co">#&gt; • Procedure: Iterative</span></span>
+<span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901b44eccf.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e12530fbd8.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iterative computation started ──</span></span>
+<span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 1 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 13 of 20 coalitions, 13 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 11 batches (mean 1.2 per batch).</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 2 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions, 7 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 7 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions.</span></span>
+<span><span class="co">#&gt; ℹ Coalitions split into 18 batches (mean 1.1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 4 seconds.</span></span>
 <span></span>
 <span><span class="co"># Use the copula approach</span></span>
 <span><span class="va">explanation_asym_cau</span><span class="op">[[</span><span class="st">"copula"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -1426,11 +1382,9 @@ are faster as the number of coalitions is reduced.</p>
 <span>  confounding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:42:51 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:16:10 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (20), and is therefore set to 20.</span></span>
 <span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
 <span><span class="co">#&gt;   `max_batch_cube_size` = 1e+06 elements.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1439,24 +1393,20 @@ are faster as the number of coalitions is reduced.</p>
 <span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
 <span><span class="co">#&gt; • Approach: copula</span></span>
-<span><span class="co">#&gt; • Procedure: Iterative</span></span>
+<span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906795996b.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e129462a0e.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iterative computation started ──</span></span>
+<span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 1 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 13 of 20 coalitions, 13 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 11 batches (mean 1.2 per batch).</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Iteration 2 ──────────────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions, 7 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 7 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ℹ Using 20 of 20 coalitions.</span></span>
+<span><span class="co">#&gt; ℹ Coalitions split into 18 batches (mean 1.1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 6 seconds.</span></span>
 <span></span>
 <span><span class="co"># Use the vaeac approach</span></span>
 <span><span class="va">explanation_asym_cau</span><span class="op">[[</span><span class="st">"vaeac"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -1473,11 +1423,9 @@ are faster as the number of coalitions is reduced.</p>
 <span>  confounding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span></span>
 <span> <span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:42:58 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:16:16 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (20), and is therefore set to 20.</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Explanation overview ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1491,18 +1439,19 @@ are faster as the number of coalitions is reduced.</p>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902b7ee4da.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1fabdae2.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 20 of 20 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 2 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 9 minutes, 41.1 seconds.</span></span></code></pre></div>
 <p>We can look at the elapsed time. See the <a href="#Implementation_details">implementation details</a> for an
 explanation.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">print_time</span><span class="op">(</span><span class="va">explanation_asym_cau</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      gaussian copula  vaeac</span></span>
-<span><span class="co">#&gt; [1,]    4.311 6.2075 410.11</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,]   4.0138 6.0179 581.08</span></span></code></pre></div>
 <p>We can then plot the beeswarm plots.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Plot the beeswarm plots</span></span>
@@ -1688,8 +1637,8 @@ Figure 3 in <span class="citation">Heskes et al. (2020)</span>.</p>
 </h3>
 <p>We investigate the difference between symmetric/asymmetric
 conditional, symmetric/asymmetric causal, and marginal Shapley values
-for two days: October 10 and December 3, 2012. They have more or less
-the same temperature of 13 and 13.27 degrees Celsius, and predicted bike
+for two days: October 9 and December 3, 2012. They have more or less the
+same temperature of 13 and 13.27 degrees Celsius, and predicted bike
 counts of 6117 and 6241, respectively. The figure below is an extension
 of Figure 4 in <span class="citation">Heskes et al. (2020)</span>, as
 they only included asymmetric conditional, symmetric causal, and
@@ -1699,8 +1648,9 @@ marginal Shapley values.</p>
 marginal Shapley value explanation framework provides similar
 explanations for both days. I.e., it only considers the direct effect of
 <code>temp</code>. The asymmetric conditional and causal Shapley values
-are almost indistinguishable and put the most weight on the ‘root’ cause
-<code>cosyear</code>. <span class="citation">Heskes et al. (2020)</span>
+are almost indistinguishable. For October 9, they put almost all the
+weight on the ‘root’ cause <code>cosyear</code> and none on
+<code>temp</code>. <span class="citation">Heskes et al. (2020)</span>
 states that the symmetric causal Shapley values provide a sensible
 balance between the two extremes and gives credit to both season and
 temperature, but still different explanations for the two days.</p>
@@ -1800,15 +1750,14 @@ overview.</p>
 <h3 id="sampling-of-coalitions">Sampling of coalitions<a class="anchor" aria-label="anchor" href="#sampling-of-coalitions"></a>
 </h3>
 <p>We can use <code>max_n_coalitions</code> to specify/reduce the number
-of coalitions to use when computing the Shapley value explanation
-framework. This applies to marginal, conditional, and causal Shapley
-values, both the symmetric and asymmetric versions. However, recall that
-the asymmetric versions already have fewer valid coalitions due to the
-causal ordering.</p>
+of coalitions to use when computing symmetric marginal, conditional, and
+causal Shapley values. Asymmetric explanations already use only
+coalitions that respect the causal ordering, and all of those valid
+coalitions must be used.</p>
 <p>In the example below, we demonstrate the sampling of coalitions for
-the asymmetric and symmetric causal Shapley value explanation
-frameworks. We half the number of coalitions for both versions and see
-that the elapsed times are approximately halved, too.</p>
+the symmetric causal Shapley values, using 64 instead of 128 coalitions.
+The asymmetric causal explanation is included for comparison and uses
+all 20 valid coalitions.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">explanation_n_coal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -1825,7 +1774,7 @@ that the elapsed times are approximately halved, too.</p>
 <span>  max_n_coalitions <span class="op">=</span> <span class="fl">64</span> <span class="co"># Instead of 128</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:49:53 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:26:06 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
@@ -1842,7 +1791,7 @@ that the elapsed times are approximately halved, too.</p>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902a5fab1.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e13562f22c.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1869,96 +1818,22 @@ that the elapsed times are approximately halved, too.</p>
 <span><span class="co">#&gt; ── Iteration 6 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 64 of 128 coalitions, 6 new.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 6 batches (mean 1 per batch).</span></span>
-<span></span>
-<span><span class="va">explanation_n_coal</span><span class="op">[[</span><span class="st">"asym_cau_gaussian_10"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
-<span>  model <span class="op">=</span> <span class="va">model</span>,</span>
-<span>  x_train <span class="op">=</span> <span class="va">x_train</span>,</span>
-<span>  x_explain <span class="op">=</span> <span class="va">x_explain</span>,</span>
-<span>  approach <span class="op">=</span> <span class="st">"gaussian"</span>,</span>
-<span>  phi0 <span class="op">=</span> <span class="va">phi0</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  asymmetric <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  causal_ordering <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">7</span><span class="op">)</span>,</span>
-<span>  confounding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"basic"</span>, <span class="st">"convergence"</span>, <span class="st">"shapley"</span><span class="op">)</span>,</span>
-<span>  max_n_coalitions <span class="op">=</span> <span class="fl">10</span>, <span class="co"># Instead of 20</span></span>
-<span>  iterative <span class="op">=</span> <span class="cn">FALSE</span> <span class="co"># Due to small number of coalitions</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:50:15 ───────────────────────────────</span></span>
-<span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
-<span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
-<span><span class="co">#&gt;   `max_batch_cube_size` = 1e+06 elements.</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Explanation overview ──</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
-<span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
-<span><span class="co">#&gt; • Approach: gaussian</span></span>
-<span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
-<span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
-<span><span class="co">#&gt; • Number of feature-wise Shapley values: 7</span></span>
-<span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
-<span><span class="co">#&gt; • Number of asymmetric coalitions: 20</span></span>
-<span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}</span></span>
-<span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990397a6a71.rds'</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Main computation started ──</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ℹ Using 10 of 10 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 8 batches (mean 1.2 per batch).</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Convergence info</span></span>
-<span><span class="co">#&gt; ✔ Iterative Shapley value estimation stopped at 10 coalitions after 1 iterations, due to:</span></span>
-<span><span class="co">#&gt; Maximum number of iterations (1) reached!</span></span>
-<span><span class="co">#&gt; Maximum number of coalitions (10) reached!</span></span>
-<span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; Final estimated Shapley values (sd)</span></span>
-<span><span class="co">#&gt;      explain_id   none              trend            cosyear          sinyear</span></span>
-<span><span class="co">#&gt;           &lt;int&gt; &lt;char&gt;             &lt;char&gt;             &lt;char&gt;           &lt;char&gt;</span></span>
-<span><span class="co">#&gt;   1:          1  0 (0) -1973.19 ( 298.81)  -974.81 ( 310.79) -335.07 (250.87)</span></span>
-<span><span class="co">#&gt;   2:          2  0 (0) -1975.59 ( 302.82)  -967.43 ( 319.35) -290.53 (264.71)</span></span>
-<span><span class="co">#&gt;   3:          3  0 (0) -1930.76 ( 296.16)  -973.40 ( 322.03) -186.42 (261.74)</span></span>
-<span><span class="co">#&gt;   4:          4  0 (0) -1932.90 ( 301.60)  -958.90 ( 330.38) -149.19 (274.88)</span></span>
-<span><span class="co">#&gt;   5:          5  0 (0) -1877.93 ( 305.06)  -852.85 ( 314.05) -207.57 (239.95)</span></span>
-<span><span class="co">#&gt;  ---</span></span>
-<span><span class="co">#&gt; 140:        140  0 (0)   995.51 ( 362.01)  -479.45 ( 325.45)  187.74 (253.89)</span></span>
-<span><span class="co">#&gt; 141:        141  0 (0)  1012.39 ( 381.91)  -530.82 ( 333.78)   42.14 (135.80)</span></span>
-<span><span class="co">#&gt; 142:        142  0 (0)  1012.41 ( 425.56)  -702.60 ( 371.05)  -97.43 (159.67)</span></span>
-<span><span class="co">#&gt; 143:        143  0 (0)  1019.65 ( 731.08) -2022.93 ( 676.61) -304.02 (368.61)</span></span>
-<span><span class="co">#&gt; 144:        144  0 (0)  1016.02 (1025.42) -3328.06 (1003.39) -268.07 (635.13)</span></span>
-<span><span class="co">#&gt;                  temp            atemp         windspeed               hum</span></span>
-<span><span class="co">#&gt;                &lt;char&gt;           &lt;char&gt;            &lt;char&gt;            &lt;char&gt;</span></span>
-<span><span class="co">#&gt;   1:  -37.48 ( 65.72)  -20.18 ( 55.05)   121.97 ( 73.83)    11.33 ( 94.52)</span></span>
-<span><span class="co">#&gt;   2:  -28.41 ( 60.78)   -3.86 ( 29.06)    17.47 ( 46.76)   205.18 ( 94.06)</span></span>
-<span><span class="co">#&gt;   3:  -31.78 ( 69.57)   -4.72 ( 32.51)    21.73 ( 28.34)  -331.86 ( 72.67)</span></span>
-<span><span class="co">#&gt;   4:   65.18 ( 43.48)   16.32 ( 28.82)  -112.62 ( 30.50)   -88.37 ( 56.64)</span></span>
-<span><span class="co">#&gt;   5:   40.33 ( 48.58)   12.35 ( 22.21)   110.09 ( 29.35)  -137.02 ( 54.02)</span></span>
-<span><span class="co">#&gt;  ---</span></span>
-<span><span class="co">#&gt; 140:   61.56 (168.08)   98.78 (168.21)   594.81 (147.78)   533.16 (210.24)</span></span>
-<span><span class="co">#&gt; 141:  -21.32 ( 43.50)   26.16 ( 22.80)   176.34 ( 22.24)  -190.41 ( 53.27)</span></span>
-<span><span class="co">#&gt; 142:  -26.81 ( 68.60)   87.47 ( 26.02)   -32.60 ( 31.01)   279.85 ( 87.32)</span></span>
-<span><span class="co">#&gt; 143:  -16.21 ( 54.12)  -18.45 ( 41.76)   -72.97 ( 53.34)   -65.21 ( 97.54)</span></span>
-<span><span class="co">#&gt; 144:   14.35 (131.34)  -28.08 ( 67.88)  -145.59 ( 68.02)  -528.08 (161.40)</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 48.2 seconds.</span></span>
 <span></span>
 <span><span class="co"># Look at the times</span></span>
 <span><span class="va">explanation_n_coal</span><span class="op">[[</span><span class="st">"sym_cau_gaussian_all_128"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">explanation_sym_cau</span><span class="op">$</span><span class="va">gaussian</span></span>
 <span><span class="va">explanation_n_coal</span><span class="op">[[</span><span class="st">"asym_cau_gaussian_all_20"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">explanation_asym_cau</span><span class="op">$</span><span class="va">gaussian</span></span>
-<span><span class="va">explanation_n_coal</span> <span class="op">&lt;-</span> <span class="va">explanation_n_coal</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu">print_time</span><span class="op">(</span><span class="va">explanation_n_coal</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      sym_cau_gaussian_64 sym_cau_gaussian_all_128 asym_cau_gaussian_10</span></span>
-<span><span class="co">#&gt; [1,]              22.162                   29.919               2.2186</span></span>
-<span><span class="co">#&gt;      asym_cau_gaussian_all_20</span></span>
-<span><span class="co">#&gt; [1,]                    4.311</span></span></code></pre></div>
+<span><span class="co">#&gt;      sym_cau_gaussian_64 sym_cau_gaussian_all_128 asym_cau_gaussian_all_20</span></span>
+<span><span class="co">#&gt; [1,]              48.181                   56.751                   4.0138</span></span></code></pre></div>
 <p>We can then plot the beeswarm plots and the Shapley values for the
-six selected explicands. We see that there are only minuscule
-differences between the Shapley values we obtain when we use all the
-coalitions and those we obtain when we use half of the valid
-coalitions.</p>
+six selected explicands. There are only minuscule differences between
+the symmetric causal Shapley values that use all 128 coalitions and
+those that use 64. The asymmetric causal Shapley values differ more, as
+they give more of the contribution to <code>trend</code> and
+<code>cosyear</code>, which come first in the causal ordering.</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">plot_beeswarms</span><span class="op">(</span><span class="va">explanation_n_coal</span>, title <span class="op">=</span> <span class="st">"Shapley values (gaussian) exact vs. approximation"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">plot_beeswarms</span><span class="op">(</span><span class="va">explanation_n_coal</span>, title <span class="op">=</span> <span class="st">"Symmetric sampling vs. asymmetric attribution"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figure_asymmetric_causal/n_coalitions_plot_beeswarm-1.webp"></p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_SV_several_approaches.html">plot_SV_several_approaches</a></span><span class="op">(</span><span class="va">explanation_n_coal</span>, <span class="va">index_x_explain</span>, print_ggplot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
@@ -2017,7 +1892,7 @@ Shapley value frameworks.</p>
 <span>    iterative <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:50:21 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:27:00 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 64`, and is therefore</span></span>
@@ -2038,12 +1913,13 @@ Shapley value frameworks.</p>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend, cosyear, sinyear, temp_group, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {trend, cosyear, sinyear, temp_group, windspeed, hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990319f3d1e.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e16528c9b8.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 64 of 64 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 62 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 14.3 seconds.</span></span>
 <span></span>
 <span><span class="va">explanation_group_gaussian</span><span class="op">[[</span><span class="st">"symmetric_conditional"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -2061,7 +1937,7 @@ Shapley value frameworks.</p>
 <span>    iterative <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:50:30 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:27:14 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 64`, and is therefore</span></span>
@@ -2080,12 +1956,13 @@ Shapley value frameworks.</p>
 <span><span class="co">#&gt; • Feature groups: trend: {"trend"}; cosyear: {"cosyear"}; sinyear: {"sinyear"};</span></span>
 <span><span class="co">#&gt; temp_group: {"temp", "atemp"}; windspeed: {"windspeed"}; hum: {"hum"}</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907eb870.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1f38b8db.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 64 of 64 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 62 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 8.5 seconds.</span></span>
 <span></span>
 <span><span class="va">explanation_group_gaussian</span><span class="op">[[</span><span class="st">"asymmetric_conditional"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -2103,11 +1980,9 @@ Shapley value frameworks.</p>
 <span>    iterative <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:50:35 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:27:23 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (12), and is therefore set to 12.</span></span>
 <span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
 <span><span class="co">#&gt;   `max_batch_cube_size` = 1e+06 elements.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2124,12 +1999,13 @@ Shapley value frameworks.</p>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 12</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp_group, windspeed, hum}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969905a5e20ec.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1aa70d84.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 12 of 12 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 1.7 second.</span></span>
 <span></span>
 <span><span class="va">explanation_group_gaussian</span><span class="op">[[</span><span class="st">"symmetric_causal"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -2147,7 +2023,7 @@ Shapley value frameworks.</p>
 <span>    iterative <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:50:36 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:27:25 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 64`, and is therefore</span></span>
@@ -2168,12 +2044,13 @@ Shapley value frameworks.</p>
 <span><span class="co">#&gt; • Number of observations to explain: 144</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp_group, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699065bcc3d6.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e153cbfb3e.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 64 of 64 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 62 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 27.4 seconds.</span></span>
 <span></span>
 <span><span class="va">explanation_group_gaussian</span><span class="op">[[</span><span class="st">"asymmetric_causal"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span></span>
 <span>  <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -2191,11 +2068,9 @@ Shapley value frameworks.</p>
 <span>    iterative <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:50:50 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-18 12:27:52 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature classes extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Assuming feature classes from the data are correct.</span></span>
-<span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than the number of coalitions respecting</span></span>
-<span><span class="co">#&gt;   the causal ordering (12), and is therefore set to 12.</span></span>
 <span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
 <span><span class="co">#&gt;   `max_batch_cube_size` = 1e+06 elements.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2213,19 +2088,20 @@ Shapley value frameworks.</p>
 <span><span class="co">#&gt; • Number of asymmetric coalitions: 12</span></span>
 <span><span class="co">#&gt; • Causal ordering: {trend}, {cosyear, sinyear}, {temp_group, windspeed, hum}</span></span>
 <span><span class="co">#&gt; • Components with confounding: {cosyear, sinyear}</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990153d4b7f.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e15313d857.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 12 of 12 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2.6 seconds.</span></span>
 <span></span>
 <span><span class="co"># Look at the elapsed times (symmetric takes the longest time)</span></span>
 <span><span class="fu">print_time</span><span class="op">(</span><span class="va">explanation_group_gaussian</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      symmetric_marginal symmetric_conditional asymmetric_conditional</span></span>
-<span><span class="co">#&gt; [1,]             8.6392                5.2876                 1.1202</span></span>
+<span><span class="co">#&gt; [1,]             14.269                 8.521                 1.6697</span></span>
 <span><span class="co">#&gt;      symmetric_causal asymmetric_causal</span></span>
-<span><span class="co">#&gt; [1,]           14.017            1.6073</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,]           27.384            2.5569</span></span></code></pre></div>
 <p>We can then make the beeswarm plots and Shapley value plots for the
 six selected explicands. For the beeswarm plots, we set
 <code>include_group_feature_means = TRUE</code> to make the plots. This

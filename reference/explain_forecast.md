@@ -122,11 +122,14 @@ explain_forecast(
   coalitions to use directly. The quantity refers to the number of
   unique feature coalitions if `group = NULL`, and group coalitions if
   `group != NULL`. `max_n_coalitions = NULL` corresponds to
-  `2^n_features`. With paired sampling
-  (`extra_computation_args$paired_shap_sampling = TRUE`, the default),
-  coalitions are sampled in pairs, so an odd `max_n_coalitions` is
-  rounded down to an even number (or up to all `2^n_features` coalitions
-  if only one is missing).
+  `2^n_features`. For asymmetric explanations in
+  [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md),
+  all valid coalitions are required: `NULL` uses all of them, and
+  smaller limits (also in `iterative_args`) give an error. With paired
+  sampling (`extra_computation_args$paired_shap_sampling = TRUE`, the
+  default), coalitions are sampled in pairs, so an odd
+  `max_n_coalitions` is rounded down to an even number (or up to all
+  `2^n_features` coalitions if only one is missing).
 
 - iterative:
 
@@ -135,14 +138,16 @@ explain_forecast(
   `"regression_surrogate"` approaches do not support iterative
   estimation and always use direct (non-iterative) estimation: if
   `approach` contains either of them, `iterative` is set to `FALSE`,
-  with a warning if `iterative = TRUE`. If `TRUE`, Shapley values are
-  estimated iteratively for faster, sufficiently accurate results. First
-  an initial number of coalitions is sampled, then bootstrapping
-  estimates the variance of the Shapley values. A convergence criterion
-  determines if the variances are sufficiently small. If not, additional
-  samples are added. The process repeats until the variances are below
-  the threshold. Specifics for the iterative process and convergence
-  criterion are set via `iterative_args`.
+  with a warning if `iterative = TRUE`. Asymmetric explanations in
+  [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
+  also use direct estimation, warning if `iterative = TRUE`. If `TRUE`,
+  Shapley values are estimated iteratively for faster, sufficiently
+  accurate results. First an initial number of coalitions is sampled,
+  then bootstrapping estimates the variance of the Shapley values. A
+  convergence criterion determines if the variances are sufficiently
+  small. If not, additional samples are added. The process repeats until
+  the variances are below the threshold. Specifics for the iterative
+  process and convergence criterion are set via `iterative_args`.
 
 - group_lags:
 
@@ -515,11 +520,12 @@ Object of class `c("shapr", "list")`. Contains the following items:
 
   data.table with the standard deviation of the Shapley values
   reflecting the uncertainty in the coalition sampling part of the
-  kernelSHAP procedure. These are, by definition, 0 when all coalitions
-  are used. Only present when `extra_computation_args$compute_sd=TRUE`,
-  which is the default when `iterative = TRUE`. If `scope = "global"`,
-  this contains a single row with the standard deviations of the SAGE
-  values.
+  kernelSHAP procedure. This table is always included. These are 0 when
+  all coalitions are used. If coalition sampling is used with
+  `extra_computation_args$compute_sd = FALSE`, the returned zeros are
+  placeholders, not estimated standard deviations. If
+  `scope = "global"`, this contains a single row with the standard
+  deviations of the SAGE values.
 
 - `internal`:
 
@@ -657,7 +663,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-18 10:22:08 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-19 14:40:18 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -672,13 +678,13 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/RtmplTZPIn/shapr_obj_22a866ee898a.rds
+#> • Computations (temporary) saved at: /tmp/RtmpjZwOyV/shapr_obj_19431805f01f.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 4 of 4 coalitions. 
 #> ℹ Coalitions split into 2 batches (mean 2 per batch). 
-#> ✔ `shapr::explain_forecast()` finished in 1.5 second.
+#> ✔ `shapr::explain_forecast()` finished in 1.7 second.
 #>    explain_idx horizon  none Temp.1 Temp.2
 #>          <int>   <int> <num>  <num>  <num>
 #> 1:         152       1  77.9 -0.397 -1.391

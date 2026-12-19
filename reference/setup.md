@@ -87,11 +87,14 @@ setup(
   coalitions to use directly. The quantity refers to the number of
   unique feature coalitions if `group = NULL`, and group coalitions if
   `group != NULL`. `max_n_coalitions = NULL` corresponds to
-  `2^n_features`. With paired sampling
-  (`extra_computation_args$paired_shap_sampling = TRUE`, the default),
-  coalitions are sampled in pairs, so an odd `max_n_coalitions` is
-  rounded down to an even number (or up to all `2^n_features` coalitions
-  if only one is missing).
+  `2^n_features`. For asymmetric explanations in
+  [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md),
+  all valid coalitions are required: `NULL` uses all of them, and
+  smaller limits (also in `iterative_args`) give an error. With paired
+  sampling (`extra_computation_args$paired_shap_sampling = TRUE`, the
+  default), coalitions are sampled in pairs, so an odd
+  `max_n_coalitions` is rounded down to an even number (or up to all
+  `2^n_features` coalitions if only one is missing).
 
 - group:
 
@@ -226,14 +229,16 @@ setup(
   `"regression_surrogate"` approaches do not support iterative
   estimation and always use direct (non-iterative) estimation: if
   `approach` contains either of them, `iterative` is set to `FALSE`,
-  with a warning if `iterative = TRUE`. If `TRUE`, Shapley values are
-  estimated iteratively for faster, sufficiently accurate results. First
-  an initial number of coalitions is sampled, then bootstrapping
-  estimates the variance of the Shapley values. A convergence criterion
-  determines if the variances are sufficiently small. If not, additional
-  samples are added. The process repeats until the variances are below
-  the threshold. Specifics for the iterative process and convergence
-  criterion are set via `iterative_args`.
+  with a warning if `iterative = TRUE`. Asymmetric explanations in
+  [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
+  also use direct estimation, warning if `iterative = TRUE`. If `TRUE`,
+  Shapley values are estimated iteratively for faster, sufficiently
+  accurate results. First an initial number of coalitions is sampled,
+  then bootstrapping estimates the variance of the Shapley values. A
+  convergence criterion determines if the variances are sufficiently
+  small. If not, additional samples are added. The process repeats until
+  the variances are below the threshold. Specifics for the iterative
+  process and convergence criterion are set via `iterative_args`.
 
 - iterative_args:
 
@@ -293,6 +298,10 @@ setup(
   computes asymmetric causal Shapley values as specified in [Heskes et
   al.
   (2020)](https://proceedings.neurips.cc/paper/2020/file/32e54441e6382a7fbacbbbaf3c450059-Paper.pdf).
+  With one component (including `causal_ordering = NULL`), regular
+  symmetric Shapley values are computed. Otherwise, all valid coalitions
+  are used, so coalition sampling and iterative estimation are not
+  supported.
 
 - causal_ordering:
 

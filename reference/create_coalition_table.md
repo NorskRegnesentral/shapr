@@ -96,6 +96,8 @@ create_coalition_table(
   `'on_all_cond'` is preferred as it performs the best in simulation
   studies, see [Olsen & Jullum
   (2025)](https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf).
+  Has no effect on asymmetric explanations, which use exact
+  marginal-contribution weights.
 
 - semi_deterministic_sampling:
 
@@ -107,6 +109,7 @@ create_coalition_table(
   This is done to reduce the variance of the Shapley value estimates,
   and corresponds to the PySHAP\* strategy in the paper [Olsen & Jullum
   (2025)](https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf).
+  Not supported for asymmetric explanations.
 
 - dt_coal_samp_info:
 

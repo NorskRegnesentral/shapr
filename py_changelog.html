@@ -67,7 +67,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="fixed">Fixed<a class="anchor" aria-label="anchor" href="#fixed"></a></h3>
-<ul><li>The timing output now includes the <code>test_prediction</code> and <code>setup_approach</code> steps, as in R. The test prediction timestamp was previously lost, and setting up the approach was never recorded. (<a href="https://github.com/NorskRegnesentral/shapr/pull/543" class="external-link">#543</a>)</li>
+<ul><li>With the updated R backend, asymmetric Shapley and SAGE values with more than one causal-ordering component use the exact marginal-contribution weights, which require all valid coalitions, so coalition sampling and iterative estimation are no longer supported for them. (<a href="https://github.com/NorskRegnesentral/shapr/pull/546" class="external-link">#546</a>)</li>
+<li>The timing output now includes the <code>test_prediction</code> and <code>setup_approach</code> steps, as in R. The test prediction timestamp was previously lost, and setting up the approach was never recorded. (<a href="https://github.com/NorskRegnesentral/shapr/pull/543" class="external-link">#543</a>)</li>
 <li>Lists, tuples and numpy arrays in <code>iterative_args</code>, <code>output_args</code>, <code>extra_computation_args</code> and approach arguments (e.g. <code>gaussian_mu</code>, <code>gaussian_cov_mat</code>) are now converted to R vectors and matrices. They previously gave an R error or a <code>NotImplementedError</code>. (<a href="https://github.com/NorskRegnesentral/shapr/pull/545" class="external-link">#545</a>)</li>
 <li>
 <code>causal_ordering</code> now accepts a list of lists as well as a dict, with feature names or 1-based feature indices, and <code>confounding</code> accepts a single bool, as in R. Integer indices and lists previously gave an error. (<a href="https://github.com/NorskRegnesentral/shapr/pull/545" class="external-link">#545</a>)</li>

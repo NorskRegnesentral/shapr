@@ -34,6 +34,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- With the updated R backend, asymmetric Shapley and SAGE values with
+  more than one causal-ordering component use the exact
+  marginal-contribution weights, which require all valid coalitions, so
+  coalition sampling and iterative estimation are no longer supported
+  for them.
+  ([\#546](https://github.com/NorskRegnesentral/shapr/pull/546))
 - The timing output now includes the `test_prediction` and
   `setup_approach` steps, as in R. The test prediction timestamp was
   previously lost, and setting up the approach was never recorded.

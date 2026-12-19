@@ -141,7 +141,8 @@ probabilities.
 <code>'on_all_cond'</code> means the original sampling probabilities are used for all coalitions, while adjusting for the
 probability that they are sampled at least once.
 <code>'on_all_cond'</code> is preferred as it performs the best in simulation studies, see
-<a href="https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf" class="external-link">Olsen &amp; Jullum (2025)</a>.</p></dd>
+<a href="https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf" class="external-link">Olsen &amp; Jullum (2025)</a>.
+Has no effect on asymmetric explanations, which use exact marginal-contribution weights.</p></dd>
 
 
 <dt id="arg-semi-deterministic-sampling">semi_deterministic_sampling<a class="anchor" aria-label="anchor" href="#arg-semi-deterministic-sampling"></a></dt>
@@ -151,7 +152,8 @@ If <code>TRUE</code>, the sampling of coalitions is semi-deterministic, i.e. the
 coalitions that are expected to be sampled based on the number of coalitions are deterministically included such
 that we sample among fewer coalitions. This is done to reduce the variance of the Shapley value estimates,
 and corresponds to the PySHAP* strategy in the paper
-<a href="https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf" class="external-link">Olsen &amp; Jullum (2025)</a>.</p></dd>
+<a href="https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf" class="external-link">Olsen &amp; Jullum (2025)</a>.
+Not supported for asymmetric explanations.</p></dd>
 
 
 <dt id="arg-dt-coal-samp-info">dt_coal_samp_info<a class="anchor" aria-label="anchor" href="#arg-dt-coal-samp-info"></a></dt>
