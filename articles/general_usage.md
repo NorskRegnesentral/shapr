@@ -2582,6 +2582,20 @@ the path to the intermediately saved results. The latter is found at
 after each iteration. This can be particularly handy for long-running
 computations.
 
+Use the same model and data, including the order of the observations and
+features. `shapr` checks the data against a saved fingerprint, so older
+objects and files without one cannot be continued. The original approach
+and estimation settings are reused. Set `iterative = FALSE` to go
+straight to the new coalition budget, as in the example below. To
+continue iteratively instead, the previous step must have computed
+standard deviations.
+
+As with iterative estimation, continuation is not supported for
+`regression_surrogate` or `vaeac`, even with a pretrained model. Adding
+coalitions can change the model used to estimate the contribution
+function. Start a new explanation with the desired number of coalitions
+instead.
+
 ``` r
 
 # First we run the computation with the iterative estimation procedure for a limited
@@ -2671,11 +2685,13 @@ ex_further <- explain(
   phi0 = p0,
   seed = 1,
   max_n_coalitions = 24,
-  iterative_args = list(convergence_tol = 0.005), # Decrease the convergence threshold
+  iterative = FALSE,
   prev_shapr_object = ex_init
 )
 #>
 #> ── Starting `shapr::explain()` at 2026-09-11 16:17:35 ───────────────────────────────
+#> ℹ Continuing with the approach and estimation settings from `prev_shapr_object`.
+#>   Corresponding arguments in this call are ignored.
 #>
 #> ── Explanation overview ──
 #>
@@ -2695,8 +2711,7 @@ ex_further <- explain(
 
 ex_further_path <- get_results(ex_further, what = "saving_path") # Gets path to the saved intermediate estimation object
 
-# Using the ex_init object to continue the computation for the remaining coalition
-# samples but this time using the path to the saved intermediate estimation object
+# Use the saved results from ex_further to add all remaining coalitions
 ex_even_further <- explain(
   model = model,
   x_explain = x_explain,
@@ -2705,10 +2720,13 @@ ex_even_further <- explain(
   phi0 = p0,
   seed = 1,
   max_n_coalitions = NULL,
+  iterative = FALSE,
   prev_shapr_object = ex_further_path
 )
 #>
 #> ── Starting `shapr::explain()` at 2026-09-11 16:17:36 ───────────────────────────────
+#> ℹ Continuing with the approach and estimation settings from `prev_shapr_object`.
+#>   Corresponding arguments in this call are ignored.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 32`, and is therefore
 #>   set to `2^n_features = 32`.
 #>
@@ -2725,8 +2743,8 @@ ex_even_further <- explain(
 #>
 #> ── Main computation started ──
 #>
-#> ℹ Using 26 of 32 coalitions.
-#> ℹ Coalitions split into 2 batches (mean 1 per batch).
+#> ℹ Using 32 of 32 coalitions.
+#> ℹ Coalitions split into 8 batches (mean 1 per batch).
 ```
 
 ## Explaining a forecasting model using `explain_forecast`

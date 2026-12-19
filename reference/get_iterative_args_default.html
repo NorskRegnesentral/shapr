@@ -83,7 +83,7 @@ Not used directly, but passed through from <code><a href="explain.html">explain(
 
 
 <dt id="arg-max-iter">max_iter<a class="anchor" aria-label="anchor" href="#arg-max-iter"></a></dt>
-<dd><p>Integer. Maximum number of estimation iterations</p></dd>
+<dd><p>Integer. Maximum number of estimation iterations, including any previously completed iterations.</p></dd>
 
 
 <dt id="arg-convergence-tol">convergence_tol<a class="anchor" aria-label="anchor" href="#arg-convergence-tol"></a></dt>
@@ -96,7 +96,8 @@ https://arxiv.org/pdf/2012.01536. Smaller values requires more coalitions before
 <dd><p>Numeric vector. The number of <code>n_coalitions</code> that must be used to reach
 convergence in the next iteration is estimated.
 The number of <code>n_coalitions</code> actually used in the next iteration is set to this estimate multiplied by
-<code>n_coal_next_iter_factor_vec[i]</code> for iteration <code>i</code>.
+<code>n_coal_next_iter_factor_vec[i]</code> after iteration <code>i</code>. If <code>i</code> exceeds the length of the vector, its last element
+is used. When continuing, <code>i</code> includes the previously completed iterations, but the vector is from the current call.
 It is wise to start with smaller numbers to avoid using too many <code>n_coalitions</code> due to uncertain estimates in
 the first iterations.</p></dd>
 

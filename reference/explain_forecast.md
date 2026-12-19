@@ -563,6 +563,11 @@ forecast should start for each training sample. In the same way
 `explain_idx` defines the time index (indices) which will precede a
 forecast to be explained.
 
+To continue a forecast explanation, pass `prev_shapr_object` through
+`...` as described in
+[`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md).
+The original `group` and `group_lags` are reused.
+
 As any autoregressive forecast model will require a set of lags to make
 a forecast at an arbitrary point in time, `explain_y_lags` and
 `explain_xreg_lags` define how many lags are required to "refit" the
@@ -663,7 +668,7 @@ explain_forecast(
   group_lags = FALSE
 )
 #> 
-#> ── Starting `shapr::explain_forecast()` at 2026-12-19 14:40:18 ─────────────────
+#> ── Starting `shapr::explain_forecast()` at 2026-12-19 16:14:12 ─────────────────
 #> ℹ Feature names extracted from the model contain `NA`.
 #>   Consistency checks between model and data are therefore disabled.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is
@@ -678,13 +683,13 @@ explain_forecast(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 2
 #> • Number of observations to explain: 2
-#> • Computations (temporary) saved at: /tmp/RtmpjZwOyV/shapr_obj_19431805f01f.rds
+#> • Computations (temporary) saved at: /tmp/RtmpsZI8Gq/shapr_obj_18235d2bcf84.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 4 of 4 coalitions. 
 #> ℹ Coalitions split into 2 batches (mean 2 per batch). 
-#> ✔ `shapr::explain_forecast()` finished in 1.7 second.
+#> ✔ `shapr::explain_forecast()` finished in 1.6 second.
 #>    explain_idx horizon  none Temp.1 Temp.2
 #>          <int>   <int> <num>  <num>  <num>
 #> 1:         152       1  77.9 -0.397 -1.391

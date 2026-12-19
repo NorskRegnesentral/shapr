@@ -15,6 +15,17 @@
 
 #### Bug fixes
 
+- `prev_shapr_object` now reuses the saved estimation settings instead
+  of silently mixing estimates from different settings. Basic verbosity
+  gives a reminder that corresponding arguments are ignored.
+  Continuation requires a matching data fingerprint, so older objects
+  and files without one must be recomputed. Non-iterative continuation
+  now goes up to `max_n_coalitions` and respects `compute_sd`. Iterative
+  continuation uses the current iteration factors and requires standard
+  deviations from the last sampled iteration. Continuation is not
+  supported for `regression_surrogate`, `vaeac` or asymmetric
+  explanations with multiple causal-ordering components.
+  ([\#548](https://github.com/NorskRegnesentral/shapr/pull/548))
 - Corrected asymmetric Shapley and SAGE values when the causal ordering
   has more than one component. They now use the exact
   marginal-contribution weights, which require all valid coalitions, so

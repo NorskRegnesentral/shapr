@@ -115,6 +115,8 @@ Has no effect on asymmetric explanations, which use exact marginal-contribution 
 
 <dt id="arg-compute-sd">compute_sd<a class="anchor" aria-label="anchor" href="#arg-compute-sd"></a></dt>
 <dd><p>Logical. Whether to estimate the standard deviations of the Shapley value estimates.
+Defaults to <code>TRUE</code> when sampling coalitions. Iterative estimation requires these standard deviations.
+With <code>iterative = FALSE</code>, they can be skipped by setting <code>compute_sd = FALSE</code>, also when continuing an estimation.
 For asymmetric explanations, all valid coalitions are used and coalition-sampling standard deviations are 0,
 so this is set to <code>FALSE</code>, with a warning if <code>TRUE</code> is requested.</p></dd>
 

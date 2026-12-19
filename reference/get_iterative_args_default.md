@@ -36,7 +36,8 @@ get_iterative_args_default(
 
 - max_iter:
 
-  Integer. Maximum number of estimation iterations
+  Integer. Maximum number of estimation iterations, including any
+  previously completed iterations.
 
 - convergence_tol:
 
@@ -51,8 +52,11 @@ get_iterative_args_default(
   Numeric vector. The number of `n_coalitions` that must be used to
   reach convergence in the next iteration is estimated. The number of
   `n_coalitions` actually used in the next iteration is set to this
-  estimate multiplied by `n_coal_next_iter_factor_vec[i]` for iteration
-  `i`. It is wise to start with smaller numbers to avoid using too many
+  estimate multiplied by `n_coal_next_iter_factor_vec[i]` after
+  iteration `i`. If `i` exceeds the length of the vector, its last
+  element is used. When continuing, `i` includes the previously
+  completed iterations, but the vector is from the current call. It is
+  wise to start with smaller numbers to avoid using too many
   `n_coalitions` due to uncertain estimates in the first iterations.
 
 ## Value

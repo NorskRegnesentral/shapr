@@ -28,6 +28,7 @@
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_convergence.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_forecast_column_names.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_groups.html</loc></url>
+<url><loc>https://norskregnesentral.github.io/shapr/reference/check_prev_data.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_reserved_shap_names.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/check_verbose.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/cli_compute_vS.html</loc></url>
@@ -67,7 +68,9 @@
 <url><loc>https://norskregnesentral.github.io/shapr/reference/gaussian_transform.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/gaussian_transform_separate.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/get_S_causal_steps.html</loc></url>
+<url><loc>https://norskregnesentral.github.io/shapr/reference/get_approach_arg_names.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/get_cov_mat.html</loc></url>
+<url><loc>https://norskregnesentral.github.io/shapr/reference/get_data_fingerprint.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/get_data_forecast.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/get_data_specs.html</loc></url>
 <url><loc>https://norskregnesentral.github.io/shapr/reference/get_extra_comp_args_default.html</loc></url>

@@ -34,6 +34,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
+  now raises an error if `prev_shapr_object` is given, as continuing an
+  earlier estimation is not supported in pyshapr. Before, it was
+  silently ignored.
+  ([\#548](https://github.com/NorskRegnesentral/shapr/pull/548))
 - With the updated R backend, asymmetric Shapley and SAGE values with
   more than one causal-ordering component use the exact
   marginal-contribution weights, which require all valid coalitions, so

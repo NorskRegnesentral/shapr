@@ -71,9 +71,13 @@ get_extra_comp_args_default(
 - compute_sd:
 
   Logical. Whether to estimate the standard deviations of the Shapley
-  value estimates. For asymmetric explanations, all valid coalitions are
-  used and coalition-sampling standard deviations are 0, so this is set
-  to `FALSE`, with a warning if `TRUE` is requested.
+  value estimates. Defaults to `TRUE` when sampling coalitions.
+  Iterative estimation requires these standard deviations. With
+  `iterative = FALSE`, they can be skipped by setting
+  `compute_sd = FALSE`, also when continuing an estimation. For
+  asymmetric explanations, all valid coalitions are used and
+  coalition-sampling standard deviations are 0, so this is set to
+  `FALSE`, with a warning if `TRUE` is requested.
 
 - n_boot_samps:
 

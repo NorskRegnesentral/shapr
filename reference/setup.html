@@ -303,11 +303,26 @@ Used to calculate the total time of the <code><a href="explain.html">explain()</
 
 <dt id="arg-prev-shapr-object">prev_shapr_object<a class="anchor" aria-label="anchor" href="#arg-prev-shapr-object"></a></dt>
 <dd><p><code>shapr</code> object or string.
-If an object of class <code>shapr</code> is provided, or a string with a path to where intermediate results are stored,
-then the function will use the previous object to continue the computation.
-This is useful if the computation is interrupted or you want higher accuracy than already obtained, and therefore
-want to continue the iterative estimation. See the
-<a href="https://norskregnesentral.github.io/shapr/articles/general_usage.html">general usage vignette</a> for examples.</p></dd>
+Continue an interrupted computation or add coalitions to a previous estimate by passing a <code>shapr</code> object
+or the path to its saved intermediate results (<code>saving_path</code>). See the
+<a href="https://norskregnesentral.github.io/shapr/articles/general_usage.html">general usage vignette</a> for examples.</p>
+<p>The saved <code>approach</code>, approach-specific arguments, <code>phi0</code>, <code>group</code>, <code>n_MC_samples</code>, causal settings and <code>scope</code>
+are reused, as are the sampling options and <code>global_loss_func</code> in <code>extra_computation_args</code>,
+<code>output_args$keep_samp_for_vS</code> and, for <code><a href="explain_forecast.html">explain_forecast()</a></code>, <code>group_lags</code>.
+Corresponding arguments in this call are ignored. A reminder is printed when <code>verbose</code> includes <code>"basic"</code>.
+<code>max_n_coalitions</code>, <code>iterative</code>, <code>iterative_args</code>, <code>seed</code>, <code>verbose</code> and the remaining output and computation
+options are taken from this call. With <code>iterative = FALSE</code>, the continuation adds the coalitions
+needed to reach <code>max_n_coalitions</code>, regardless of <code>iterative_args$convergence_tol</code>.
+With <code>iterative = TRUE</code>, the last iteration of <code>prev_shapr_object</code> must have computed standard deviations
+to assess convergence. If it did not, continue with <code>iterative = FALSE</code> or start a new estimation.</p>
+<p><code>model</code>, <code>x_train</code>, <code>x_explain</code> (and <code>y_explain</code>) must be the same as before, with the rows and columns in the same
+order. For <code><a href="explain_forecast.html">explain_forecast()</a></code>, <code>y</code>, <code>xreg</code>, <code>train_idx</code>, <code>explain_idx</code>, the lags and <code>horizon</code> must be the same.
+A saved fingerprint is used to check the data, not the model. Older objects and files without a fingerprint
+cannot be continued.</p>
+<p>Explanations using <code>"regression_surrogate"</code> or <code>"vaeac"</code> (including pretrained models) cannot be continued,
+since the model used to estimate the contribution function can depend on the set of coalitions.
+Asymmetric explanations with two or more causal-ordering components cannot be continued,
+as they use all valid coalitions.</p></dd>
 
 
 <dt id="arg-asymmetric">asymmetric<a class="anchor" aria-label="anchor" href="#arg-asymmetric"></a></dt>
