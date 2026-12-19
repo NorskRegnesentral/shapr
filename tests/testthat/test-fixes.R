@@ -67,9 +67,17 @@ test_that("asymmetric explanations use all valid coalitions, including groups", 
     )
   }
   ordering <- list(1, 2:3, 4:6)
-  out <- run(causal_ordering = ordering)
+  out <- run(causal_ordering = ordering, iterative = FALSE)
   expect_equal(nrow(out$internal$objects$X), 12)
   expect_equal(as.matrix(out$shapley_values_sd[, -"explain_id"]), matrix(0, 2, 7), ignore_attr = TRUE)
+  expect_warning(
+    iterative <- run(causal_ordering = ordering, iterative = TRUE),
+    "Setting `iterative = FALSE`",
+    fixed = TRUE
+  )
+  expect_equal(iterative$shapley_values_est, out$shapley_values_est)
+  expect_false(iterative$internal$parameters$iterative)
+  expect_length(iterative$internal$iter_list, 1)
   expect_warning(
     run(causal_ordering = ordering, extra_computation_args = list(compute_sd = TRUE)), "Setting `compute_sd = FALSE`",
     fixed = TRUE

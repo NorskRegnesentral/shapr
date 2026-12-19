@@ -55,9 +55,8 @@ Has no effect on asymmetric explanations, which use exact marginal-contribution 
 \item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates.
 Defaults to \code{TRUE} when sampling coalitions. Iterative estimation requires these standard deviations.
 With \code{iterative = FALSE}, they can be skipped by setting \code{compute_sd = FALSE}, also when continuing an estimation.
-For asymmetric explanations it is always \code{FALSE}, with a warning if \code{TRUE} is requested.
-The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
-coalition values.}
+For asymmetric explanations, all valid coalitions are used and coalition-sampling standard deviations are 0,
+so this is set to \code{FALSE}, with a warning if \code{TRUE} is requested.}
 
 \item{n_boot_samps}{Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 coalitions used to estimate the standard deviations of the Shapley value estimates.

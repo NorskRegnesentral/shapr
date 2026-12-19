@@ -149,9 +149,8 @@ def explain(
       The upper limit on the number of unique feature/group coalitions to use in the iterative procedure
       (if `iterative = True`). If `iterative = False` it represents the number of feature/group coalitions to use directly.
       `max_n_coalitions = None` corresponds to `max_n_coalitions=2^n_features`.
-      Asymmetric explanations require all valid coalitions.
-      `None` uses that count, smaller limits raise an error, and larger limits are capped.
-      This also applies to `iterative_args["max_n_coalitions"]`.
+      For asymmetric explanations, all valid coalitions are required: `None` uses all of them, and smaller limits
+      (also in `iterative_args`) raise an error.
     group: dict or None, optional
       If `None` regular feature wise Shapley values are computed.
       If provided, group wise Shapley values are computed. `group` then contains lists of unique feature names with the
@@ -173,11 +172,8 @@ def explain(
     asymmetric: bool, optional
       If `False` (default), `explain` computes regular symmetric Shapley values. If `True`, then `explain` computes asymmetric Shapley values
       based on the (partial) causal ordering given by `causal_ordering`.
-      With one component (including `causal_ordering = None`), the ordering is unrestricted, so regular symmetric
-      Shapley values are computed with the usual sampling options, and the effective `asymmetric` flag is `False`.
-      Otherwise, all valid coalitions are used with exact marginal-contribution weights.
-      Coalition subsampling and iterative estimation are not supported. Coalition-sampling standard deviations
-      are returned as zero; these do not quantify uncertainty in estimated coalition values.
+      With one component (including `causal_ordering = None`), regular symmetric Shapley values are computed.
+      Otherwise, all valid coalitions are used, so coalition sampling and iterative estimation are not supported.
     causal_ordering: list or dict or None, optional
       The components of the partial causal ordering that the coalitions must respect, as a list of lists (or a dict
       of lists, whose keys are ignored). Each component holds feature names (or group names), or feature indices
@@ -197,8 +193,10 @@ def explain(
       supplied with a Python callable taking two arguments (the true response and the model prediction, in that
       order) and returning a single numeric loss. If omitted, logistic (cross-entropy) loss is used for binary
       responses (values in 0/1) and mean squared error loss otherwise.
-      For asymmetric explanations, `"compute_sd"` is forced to `False` (warning if `True` is requested),
-      paired/semi-deterministic sampling is not supported, and reweighting and bootstrap counts have no effect.
+      For asymmetric explanations with multiple components, setting `"paired_shap_sampling"` or
+      `"semi_deterministic_sampling"` to `True` raises an error. `"compute_sd"` is set to `False`,
+      with a warning if `True` is requested.
+      Neither `"kernelSHAP_reweighting"` nor `"n_boot_samps"` is used in the calculation.
     iterative_args: dict or None, optional
       Specifies the arguments for the iterative procedure. Any argument accepted by shapr's
       `get_iterative_args_default()` may be passed as a dict key, i.e. `"initial_n_coalitions"`,

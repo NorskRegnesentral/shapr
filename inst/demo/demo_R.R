@@ -415,7 +415,7 @@ for (i in seq_along(expl_list)) {
     print_ggplot = FALSE
   ) +
     ggplot2::ggtitle(names(expl_list)[i]) +
-    ggplot2::ylim(-3700, 3700)
+    ggplot2::ylim(-3800, 3700)
 }
 
 library(patchwork)

@@ -816,7 +816,7 @@ check_and_set_parameters <- function(internal, type) {
   # Check the arguments related to asymmetric and causal Shapley
   # Check the causal_ordering, which must happen before checking the causal sampling
   if (type == "regular") internal <- check_and_set_causal_ordering(internal)
-  asymmetric <- internal$parameters$asymmetric
+  asymmetric <- internal$parameters$asymmetric # Re-read, as a single causal component sets it to FALSE
   if (!is.null(confounding)) internal <- check_and_set_confounding(internal)
 
   # Check the causal sampling
@@ -1053,7 +1053,6 @@ get_min_n_coalitions <- function(n) {
 #' @keywords internal
 adjust_max_n_coalitions <- function(internal) {
   verbose <- internal$parameters$verbose
-
   is_groupwise <- internal$parameters$is_groupwise
   max_n_coalitions <- internal$parameters$max_n_coalitions
   n_features <- internal$parameters$n_features
@@ -1440,9 +1439,8 @@ check_and_set_sampling_info <- function(internal) {
 #' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates.
 #' Defaults to `TRUE` when sampling coalitions. Iterative estimation requires these standard deviations.
 #' With `iterative = FALSE`, they can be skipped by setting `compute_sd = FALSE`, also when continuing an estimation.
-#' For asymmetric explanations it is always `FALSE`, with a warning if `TRUE` is requested.
-#' The returned zeros represent no coalition-sampling uncertainty, not zero uncertainty in the estimated
-#' coalition values.
+#' For asymmetric explanations, all valid coalitions are used and coalition-sampling standard deviations are 0,
+#' so this is set to `FALSE`, with a warning if `TRUE` is requested.
 #' @param n_boot_samps Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
 #' coalitions used to estimate the standard deviations of the Shapley value estimates.
 #' Not used for asymmetric explanations.

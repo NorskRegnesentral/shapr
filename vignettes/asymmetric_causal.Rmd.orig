@@ -28,6 +28,7 @@ knitr::opts_chunk$set(
   warning = FALSE,
   message = TRUE
 )
+options("digits" = 5)
 ```
 
 
@@ -52,8 +53,6 @@ Shapley value framework works for all the Monte Carlo and regression-based appro
 Our generalization is of uttermost importance, as many real-world data sets
 are far from the Gaussian distribution, and, compared to `CauSHAPley`, our implementation
 can utilize batch computation and parallelization for both feature-wise and group-wise Shapley values.
-Iterative computation is available for symmetric explanations, but not asymmetric explanations with multiple
-causal-ordering components.
 
 The main differences between the marginal, conditional, and causal Shapley value
 frameworks are that they sample/generate the Monte Carlo samples from the
@@ -80,14 +79,10 @@ framework skips the coalitions where $X_2$ is included but \textit{not} $X_1$,
 as $X_1$ is the ancestor of $X_2$. This will skew the explanations towards
 distal/root causes, see Section 3.2 in @frye2020asymmetric.
 
-We can use all approaches in `shapr`, both Monte Carlo-based and
-regression-based methods, to compute the asymmetric Shapley values.
-This is because the asymmetric Shapley value explanation framework does not change
-how we compute the contribution functions $v(S)$, but rather which of
-the coalitions $S$ that are used to compute the Shapley value explanations.
-This means that the number of coalitions is no longer $O(2^M)$, but rather
-$O(2^{\tau_0})$, where $\tau_0 = \operatorname{max}_i |\tau_i|$
-is the number of features ($|\tau_i|$) in the largest component of the causal ordering.
+We can use all Monte Carlo-based and regression-based approaches in `shapr`
+to compute asymmetric conditional Shapley values.
+Asymmetry changes which coalitions $S$ we use and how we weight their
+contributions, but not how we estimate the contribution function $v(S)$.
 
 Furthermore, asymmetric Shapley values support groups of features, but
 then the causal ordering must be given on the group level instead of on the
@@ -100,13 +95,10 @@ $$
 {m_k {m_k-1 \choose |T|}}.
 $$
 This averages marginal contributions over all permissible orders without enumerating those orders.
-It requires all $1 + \sum_k (2^{m_k} - 1)$ valid coalitions.
-For asymmetric Shapley values, `shapr` therefore uses direct, non-iterative computation and does not support coalition subsampling.
-A smaller `max_n_coalitions` (including a limit in `iterative_args`) gives an error; a larger limit is capped at the valid count.
-Explicit `iterative = TRUE` or `extra_computation_args = list(compute_sd = TRUE)` requests give a warning and are disabled.
-The returned coalition-sampling standard deviations are zero, but the estimated coalition values may still have Monte Carlo or other estimation error.
-The cost remains exponential in the component sizes, so large components can be expensive.
-With a single component, the ordering is unrestricted and `shapr` uses its ordinary symmetric procedure, retaining `confounding` and the sampling and uncertainty options.
+It requires all $1 + \sum_k (2^{m_k} - 1)$ valid coalitions, so `shapr` computes asymmetric Shapley values
+directly, without coalition sampling or iterative estimation (`iterative = TRUE` gives a warning, and a smaller
+`max_n_coalitions` gives an error).
+With a single component, the ordering is unrestricted, and the ordinary symmetric procedure is used.
 
 Finally, we remark that asymmetric conditional Shapley values are
 equivalent to asymmetric causal Shapley values (see below) when we only
@@ -228,17 +220,17 @@ We train an `XGBoost` model for 100 rounds with default hyperparameters to act a
 we want to explain.
 
 In the table below, we highlight the Shapley value explanation frameworks introduced above
-and how to access them by changing the arguments `asymmetric`, `ordering`, and `confounding` in `shapr::explain()`.
+and how to access them by changing the arguments `asymmetric`, `causal_ordering`, and `confounding` in `shapr::explain()`.
 Note that symmetric conditional Shapley values are the default version; i.e., by default
-`asymmetric = FALSE`, `ordering = NULL`, `confounding = NULL`.
+`asymmetric = FALSE`, `causal_ordering = NULL`, `confounding = NULL`.
 
-| Framework          | Sampling               | Approaches           | `asymmetric` | `ordering`  | `confounding` |
-|:-------------------|:-----------------------|:---------------------|:-------------|:------------|:--------------|
-| Sym. Conditional   | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `FALSE`      | `NULL`      | `NULL`        |
-| Asym. Conditional  | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `TRUE`       | `list(...)` | `NULL`        |
-| Sym. Causal        | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `FALSE`      | `list(...)` | `c(...)`      |
-| Asym. Causal       | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `TRUE`       | `list(...)` | `c(...)`      |
-| Sym. Marginal      | $P(X_{\bar{\mathcal{S}}})$                                        | `indep.`, `gaussian` | `FALSE`      | `NULL`      | `TRUE`        |
+| Framework          | Sampling               | Approaches           | `asymmetric` | `causal_ordering` | `confounding` |
+|:-------------------|:-----------------------|:---------------------|:-------------|:------------------|:--------------|
+| Sym. Conditional   | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `FALSE`      | `NULL`            | `NULL`        |
+| Asym. Conditional  | $P(X_{\bar{\mathcal{S}}} \mid X_\mathcal{S} = x_\mathcal{S})$    | All                  | `TRUE`       | `list(...)`       | `NULL`        |
+| Sym. Causal        | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `FALSE`      | `list(...)`       | `c(...)`      |
+| Asym. Causal       | $P(X_{\bar{\mathcal{S}}} \mid do(X_\mathcal{S} = x_\mathcal{S}))$ |  All MC-based        | `TRUE`       | `list(...)`       | `c(...)`      |
+| Sym. Marginal      | $P(X_{\bar{\mathcal{S}}})$                                        | `indep.`, `gaussian` | `FALSE`      | `NULL`            | `TRUE`        |
 
 
 
@@ -547,14 +539,15 @@ explanation_asym_con[["xgboost"]] <- explain(
 )
 ```
 
-The asymmetric conditional Shapley value framework is faster as we only
-consider $20$ coalitions (including the empty and grand coalitions)
-instead of all $128$ coalitions (see code below).
+The asymmetric conditional procedure was faster in this example. It used
+all $20$ valid coalitions, including the empty and grand coalitions.
+The symmetric conditional procedure could use up to $128$ coalitions but
+stopped after $70$ with the `gaussian` approach.
 
 ```{r MSEv-print-2, cache = TRUE}
 print_MSEv_scores_and_time(explanation_asym_con)
 
-# Look at the number of coalitions considered. Decreased from 128 to 20.
+# Compare the coalition limits for the two procedures.
 explanation_sym_con$gaussian$internal$parameters$max_n_coalitions
 explanation_asym_con$gaussian$internal$parameters$max_n_coalitions
 
@@ -966,7 +959,7 @@ ggpubr::ggarrange(
 
 We investigate the difference between symmetric/asymmetric conditional,
 symmetric/asymmetric causal, and marginal Shapley values for two days:
-October 10 and December 3, 2012. They have more or less the same
+October 9 and December 3, 2012. They have more or less the same
 temperature of 13 and 13.27 degrees Celsius, and predicted bike counts
 of 6117 and 6241, respectively. The figure below is an extension of
 Figure 4 in @heskes2020causal, as they only included asymmetric
@@ -977,7 +970,8 @@ below. We obtain the same results as @heskes2020causal obtained, namely,
 that the marginal Shapley value explanation framework provides similar
 explanations for both days. I.e., it only considers the direct effect of `temp`.
 The asymmetric conditional and causal Shapley values are almost
-indistinguishable and put the most weight on the ‘root’ cause `cosyear`.
+indistinguishable. For October 9, they put almost all the weight on the
+‘root’ cause `cosyear` and none on `temp`.
 @heskes2020causal states that the symmetric causal Shapley values provide
 a sensible balance between the two extremes and gives credit to both season and temperature,
 but still different explanations for the two days.
@@ -1107,8 +1101,10 @@ print_time(explanation_n_coal)
 ```
 
 We can then plot the beeswarm plots and the Shapley values for the six selected explicands.
-For the symmetric explanations, these compare all coalitions with a sampled subset.
-The asymmetric explanation uses a different attribution rule and is not a sampled approximation to the symmetric explanation.
+There are only minuscule differences between the symmetric causal Shapley values that use all 128 coalitions
+and those that use 64.
+The asymmetric causal Shapley values differ more, as they give more of the contribution to `trend` and `cosyear`,
+which come first in the causal ordering.
 
 ```{r n_coalitions_plot_beeswarm, cache = TRUE, fig.height = 12, cache = TRUE}
 plot_beeswarms(explanation_n_coal, title = "Symmetric sampling vs. asymmetric attribution")

@@ -17,6 +17,7 @@ shapley_setup <- function(internal) {
   kernelSHAP_reweighting <- internal$parameters$extra_computation_args$kernelSHAP_reweighting
   coal_feature_list <- internal$objects$coal_feature_list
   causal_sampling <- internal$parameters$causal_sampling
+  asymmetric <- internal$parameters$asymmetric
   causal_ordering <- internal$parameters$causal_ordering
   causal_ordering_features <- internal$parameters$causal_ordering_features
   confounding <- internal$parameters$confounding
@@ -54,7 +55,7 @@ shapley_setup <- function(internal) {
   coalition_map <- X[, .(id_coalition, coalitions_str)]
 
   # Get weighted matrix ----------------
-  W <- if (!is.null(dt_valid_causal_coalitions)) {
+  W <- if (asymmetric) {
     weight_matrix_asymmetric(X, causal_ordering)
   } else {
     weight_matrix(X = X, normalize_W_weights = TRUE)
@@ -565,31 +566,34 @@ coal_feature_mapper <- function(x, coal_feature_list) {
 #' @keywords internal
 weight_matrix_asymmetric <- function(X, causal_ordering) {
   coalitions <- X[["coalitions"]]
-  m <- length(unlist(causal_ordering))
-  coalition_key <- function(x) paste(sort(x), collapse = " ")
-  keys <- vapply(coalitions, coalition_key, character(1))
-  W <- matrix(0, m + 1, length(coalitions))
-  W[1, which(lengths(coalitions) == 0)] <- 1
+  sizes <- lengths(coalitions)
+  m <- sum(lengths(causal_ordering))
+  n <- length(coalitions)
+  if (n != get_max_n_coalitions_causal(causal_ordering) || !any(sizes == 0) || anyDuplicated(coalitions) > 0) {
+    cli::cli_abort("Not all coalitions respecting the causal ordering are present in `X`.")
+  }
 
-  earlier <- integer(0)
+  # A valid coalition with `n_earlier + d` members contains all earlier components and `d` features of this one.
+  # Put the empty coalition first for the C++ helper, but keep W in X's order.
+  idx <- order(sizes)
+  S <- coalition_matrix_cpp(coalitions[idx], m)
+  sizes <- sizes[idx]
+  W <- matrix(0, m + 1, n)
+  W[1, idx[1]] <- 1
+
+  n_earlier <- 0
   for (component in causal_ordering) {
     m_k <- length(component)
+    rows <- which(sizes >= n_earlier & sizes <= n_earlier + m_k)
+    cols <- idx[rows]
+    d <- sizes[rows] - n_earlier
     weights <- 1 / (m_k * choose(m_k - 1, seq(0, m_k - 1)))
     for (i in component) {
-      others <- component[component != i]
-      for (t_size in seq(0, m_k - 1)) {
-        # Index-based combn avoids its special interpretation of a single numeric feature index.
-        subsets <- lapply(utils::combn(length(others), t_size, simplify = FALSE), function(idx) others[idx])
-        with_i <- match(vapply(subsets, function(s) coalition_key(c(earlier, s, i)), character(1)), keys)
-        without_i <- match(vapply(subsets, function(s) coalition_key(c(earlier, s)), character(1)), keys)
-        if (anyNA(c(with_i, without_i))) {
-          cli::cli_abort("Not all coalitions respecting the causal ordering are present in `X`.")
-        }
-        W[i + 1, with_i] <- W[i + 1, with_i] + weights[t_size + 1]
-        W[i + 1, without_i] <- W[i + 1, without_i] - weights[t_size + 1]
-      }
+      with_i <- S[rows, i] == 1
+      W[i + 1, cols[with_i]] <- weights[d[with_i]]
+      W[i + 1, cols[!with_i]] <- -weights[d[!with_i] + 1]
     }
-    earlier <- c(earlier, component)
+    n_earlier <- n_earlier + m_k
   }
   return(W)
 }

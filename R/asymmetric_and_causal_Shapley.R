@@ -234,8 +234,13 @@ get_valid_causal_coalitions <- function(causal_ordering, sort_features_in_coalit
   # Convert the temporary indices to the correct feature indices
   coalitions <- sapply(coalitions, function(x) unlist(causal_ordering)[x])
 
-  # Sort the coalitions
-  if (sort_features_in_coalitions) coalitions <- sapply(coalitions, sort)
+  # Sort the coalitions, all in one call, as calling sort() for each coalition is slow when there are many
+  if (sort_features_in_coalitions) {
+    id <- rep.int(seq_along(coalitions), lengths(coalitions))
+    features <- unlist(coalitions)
+    o <- order(id, features)
+    coalitions <- unname(split(features[o], factor(id[o], levels = seq_along(coalitions))))
+  }
 
   return(coalitions)
 }

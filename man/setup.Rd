@@ -73,9 +73,8 @@ If \code{iterative = FALSE}, it represents the number of feature/group coalition
 The quantity refers to the number of unique feature coalitions if \code{group = NULL},
 and group coalitions if \code{group != NULL}.
 \code{max_n_coalitions = NULL} corresponds to \code{2^n_features}.
-For asymmetric explanations in \code{\link[=explain]{explain()}}, all \code{1 + sum(2^lengths(causal_ordering) - 1)} valid coalitions
-are required: \code{NULL} uses this count, smaller limits error, and larger limits are capped at this count.
-The same requirement applies to \code{iterative_args$max_n_coalitions} if supplied.
+For asymmetric explanations in \code{\link[=explain]{explain()}}, all valid coalitions are required: \code{NULL} uses all of them, and
+smaller limits (also in \code{iterative_args}) give an error.
 With paired sampling (\code{extra_computation_args$paired_shap_sampling = TRUE}, the default), coalitions are sampled
 in pairs, so an odd \code{max_n_coalitions} is rounded down to an even number
 (or up to all \code{2^n_features} coalitions if only one is missing).}
@@ -231,13 +230,8 @@ Frye et al. (2020)}. If \code{confounding} is provided, i.e., not \code{NULL}, t
 Shapley values as specified in
 \href{https://proceedings.neurips.cc/paper/2020/file/32e54441e6382a7fbacbbbaf3c450059-Paper.pdf}{
 Heskes et al. (2020)}.
-With one component (including \code{causal_ordering = NULL}), the ordering is unrestricted, so regular symmetric
-Shapley values are computed with the usual sampling options, and the returned \code{asymmetric} parameter is \code{FALSE}.
-Otherwise, all valid coalitions are required and their marginal contributions are aggregated
-exactly within each component, with all earlier components present.
-Coalition subsampling and iterative estimation are not supported.
-Coalition-sampling standard deviations are returned as zero; this does not quantify uncertainty in the
-estimated coalition values (e.g., Monte Carlo integration error).}
+With one component (including \code{causal_ordering = NULL}), regular symmetric Shapley values are computed.
+Otherwise, all valid coalitions are used, so coalition sampling and iterative estimation are not supported.}
 
 \item{causal_ordering}{List.
 Not applicable for (regular) non-causal or asymmetric explanations.
