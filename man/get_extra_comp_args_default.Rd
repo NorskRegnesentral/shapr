@@ -53,6 +53,8 @@ probability that they are sampled at least once.
 Has no effect on asymmetric explanations, which use exact marginal-contribution weights.}
 
 \item{compute_sd}{Logical. Whether to estimate the standard deviations of the Shapley value estimates.
+Defaults to \code{TRUE} when sampling coalitions. Iterative estimation requires these standard deviations.
+With \code{iterative = FALSE}, they can be skipped by setting \code{compute_sd = FALSE}, also when continuing an estimation.
 For asymmetric explanations, all valid coalitions are used and coalition-sampling standard deviations are 0,
 so this is set to \code{FALSE}, with a warning if \code{TRUE} is requested.}
 

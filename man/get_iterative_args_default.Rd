@@ -23,7 +23,7 @@ Not used directly, but passed through from \code{\link[=explain]{explain()}}.}
 \item{fixed_n_coalitions_per_iter}{Integer. Number of \code{n_coalitions} to use in each iteration.
 \code{NULL} (default) means setting it based on estimates based on a set convergence threshold.}
 
-\item{max_iter}{Integer. Maximum number of estimation iterations}
+\item{max_iter}{Integer. Maximum number of estimation iterations, including any previously completed iterations.}
 
 \item{convergence_tol}{Numeric. The t variable in the convergence threshold formula on page 6 in the paper
 Covert and Lee (2021), 'Improving KernelSHAP: Practical Shapley Value Estimation via Linear Regression'
@@ -32,7 +32,8 @@ https://arxiv.org/pdf/2012.01536. Smaller values requires more coalitions before
 \item{n_coal_next_iter_factor_vec}{Numeric vector. The number of \code{n_coalitions} that must be used to reach
 convergence in the next iteration is estimated.
 The number of \code{n_coalitions} actually used in the next iteration is set to this estimate multiplied by
-\code{n_coal_next_iter_factor_vec[i]} for iteration \code{i}.
+\code{n_coal_next_iter_factor_vec[i]} after iteration \code{i}. If \code{i} exceeds the length of the vector, its last element
+is used. When continuing, \code{i} includes the previously completed iterations, but the vector is from the current call.
 It is wise to start with smaller numbers to avoid using too many \code{n_coalitions} due to uncertain estimates in
 the first iterations.}
 }

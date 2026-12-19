@@ -84,19 +84,7 @@ setup <- function(x_train,
   )
 
 
-  # Use parameters and iter_list from a previous shapr object to continue estimation
-  if (is.null(prev_shapr_object)) {
-    prev_iter_list <- NULL
-  } else {
-    # Overwrite selected input arguments set in explain() with those from prev_shapr_object
-    # except model, x_explain, x_train, max_n_coalitions, iterative_args, seed
-    prev_internal <- get_prev_internal(prev_shapr_object)
-
-    prev_iter_list <- prev_internal$iter_list
-
-    list2env(prev_internal$parameters)
-  }
-
+  prev_internal <- get_prev_internal(prev_shapr_object)
 
   internal$parameters <- get_parameters(
     approach = approach,
@@ -125,6 +113,7 @@ setup <- function(x_train,
     extra_computation_args = extra_computation_args,
     scope = scope,
     model_class = model_class,
+    prev_params = prev_internal$parameters,
     ...
   )
 
@@ -139,11 +128,20 @@ setup <- function(x_train,
 
   check_data(internal)
 
+  internal$parameters$data_fingerprint <- get_data_fingerprint(internal)
+  if (!is.null(prev_internal)) {
+    check_prev_data(internal, prev_internal$parameters)
+    if ("basic" %in% verbose) {
+      cli::cli_inform(c("i" = paste(
+        "Continuing with the approach and estimation settings from {.arg prev_shapr_object}.",
+        "Corresponding arguments in this call are ignored."
+      )))
+    }
+  }
+
   internal <- get_extra_parameters(internal, type) # This includes both extra parameters and other objects
-
   internal <- check_and_set_parameters(internal, type)
-
-  internal <- set_iterative_parameters(internal, prev_iter_list)
+  internal <- set_iterative_parameters(internal, prev_internal$iter_list)
 
   internal$timing_list <- list(
     init_time = init_time,
@@ -154,24 +152,40 @@ setup <- function(x_train,
 }
 
 #' @keywords internal
-get_prev_internal <- function(prev_shapr_object,
-                              exclude_parameters = c("max_n_coalitions", "iterative_args", "seed")) {
-  cl <- class(prev_shapr_object)[1]
-
-  if (cl == "character") {
+get_prev_internal <- function(prev_shapr_object) {
+  if (is.null(prev_shapr_object)) {
+    return(NULL)
+  } else if (is.character(prev_shapr_object)) {
     internal <- readRDS(file = prev_shapr_object) # Already contains only "parameters" and "iter_list"
-  } else if (cl == "shapr") {
+  } else if (inherits(prev_shapr_object, "shapr")) {
     internal <- prev_shapr_object$internal[c("parameters", "iter_list")]
   } else {
-    cli::cli_abort("Invalid `shapr_object` passed to {.fn shapr::explain}. Please see the documentation.")
+    cli::cli_abort("{.arg prev_shapr_object} must be a {.cls shapr} object or a path to saved intermediate results.")
   }
 
-  if (length(exclude_parameters) > 0) {
-    internal$parameters[exclude_parameters] <- NULL
+  params <- internal$parameters
+  if (is.null(params$data_fingerprint)) {
+    cli::cli_abort(c(
+      "{.arg prev_shapr_object} has no data fingerprint, so the data cannot be checked.",
+      "i" = "Recompute the explanation with the current version of {.pkg shapr}."
+    ))
   }
 
-  iter <- length(internal$iter_list)
-  internal$iter_list[[iter]]$converged <- FALSE # Hard resetting of the convergence parameter
+  if (isTRUE(params$asymmetric) && length(params$causal_ordering) > 1) {
+    cli::cli_abort(c(
+      "Asymmetric explanations cannot be continued with {.arg prev_shapr_object}.",
+      "i" = "They use all valid coalitions. Recompute with {.code prev_shapr_object = NULL}."
+    ))
+  }
+
+  unsupported <- get_non_iterative_approaches(params$approach)
+  if (length(unsupported) > 0) {
+    cli::cli_abort(c(
+      "Explanations using {.val {unsupported}} cannot be continued with {.arg prev_shapr_object}.",
+      "i" = "The model used to estimate v(S) can depend on the coalitions.",
+      "i" = "Recompute with {.code prev_shapr_object = NULL}."
+    ))
+  }
 
   return(internal)
 }
@@ -204,6 +218,7 @@ get_parameters <- function(approach,
                            scope = "local",
                            testing = FALSE,
                            model_class = model_class,
+                           prev_params = NULL,
                            ...) {
   # approach is checked comprehensively later
 
@@ -218,6 +233,36 @@ get_parameters <- function(approach,
   }
   if (!is.list(extra_computation_args)) {
     cli::cli_abort("`extra_computation_args` must be a list.")
+  }
+
+  if (is.null(prev_params)) {
+    approach_args <- list(...)
+  } else {
+    # Estimate new coalitions with the same settings as the saved ones.
+    approach <- prev_params$approach
+    approach_args <- prev_params[intersect(get_approach_arg_names(approach), names(prev_params))]
+    phi0 <- prev_params$phi0
+    asymmetric <- prev_params$asymmetric
+    causal_ordering <- prev_params$causal_ordering
+    confounding <- prev_params$confounding
+    scope <- prev_params$scope
+    # Regression does not use or store n_MC_samples.
+    if (!is.null(prev_params$n_MC_samples)) n_MC_samples <- prev_params$n_MC_samples
+
+    if (type == "forecast") {
+      # Use the original group (possibly NULL), not the groups split by horizon.
+      group <- prev_params$forecast_group
+      group_lags <- prev_params$group_lags
+    } else {
+      group <- prev_params$group
+    }
+
+    extra_settings <- c(
+      "paired_shap_sampling", "semi_deterministic_sampling", "kernelSHAP_reweighting", "global_loss_func"
+    )
+    extra_computation_args[extra_settings] <- prev_params$extra_computation_args[extra_settings]
+    # The new and saved v(S) batches must have the same structure when appended.
+    output_args$keep_samp_for_vS <- prev_params$output_args$keep_samp_for_vS
   }
 
   # scope
@@ -362,8 +407,7 @@ get_parameters <- function(approach,
     parameters$explain_lags <- explain_lags
   }
 
-  # Getting additional parameters from ...
-  parameters <- append(parameters, list(...))
+  parameters <- append(parameters, approach_args)
 
   # Set boolean to represent if a regression approach is used (any in case of several approaches)
   parameters$regression <- any(grepl("regression", parameters$approach))
@@ -631,6 +675,8 @@ get_extra_parameters <- function(internal, type) {
       internal$parameters$group <- internal$data$group
       internal$parameters$horizon_group <- internal$data$horizon_group
     } else if (!is.null(internal$parameters$group)) {
+      # The group as given, which prev_shapr_object restores, before it is split by horizon
+      internal$parameters$forecast_group <- internal$parameters$group
       internal$parameters$shap_names <- names(internal$parameters$group)
       group_setup <- group_forecast_setup(internal$parameters$group, internal$parameters$horizon_features)
       internal$parameters$group <- group_setup$group
@@ -1391,6 +1437,8 @@ check_and_set_sampling_info <- function(internal) {
 #' \href{https://link.springer.com/content/pdf/10.1007/978-3-032-08324-1_9.pdf}{Olsen & Jullum (2025)}.
 #' Has no effect on asymmetric explanations, which use exact marginal-contribution weights.
 #' @param compute_sd Logical. Whether to estimate the standard deviations of the Shapley value estimates.
+#' Defaults to `TRUE` when sampling coalitions. Iterative estimation requires these standard deviations.
+#' With `iterative = FALSE`, they can be skipped by setting `compute_sd = FALSE`, also when continuing an estimation.
 #' For asymmetric explanations, all valid coalitions are used and coalition-sampling standard deviations are 0,
 #' so this is set to `FALSE`, with a warning if `TRUE` is requested.
 #' @param n_boot_samps Integer. The number of bootstrapped samples (i.e. samples with replacement) from the set of all
@@ -1534,12 +1582,16 @@ trans_null_extra_est_args <- function(extra_computation_args) {
 }
 
 #' @keywords internal
+get_non_iterative_approaches <- function(approach) {
+  return(intersect(approach, c("vaeac", "regression_surrogate")))
+}
+
+#' @keywords internal
 check_and_set_iterative <- function(internal) {
   iterative <- internal$parameters$iterative
-  approach <- internal$parameters$approach
+  unsupported <- get_non_iterative_approaches(internal$parameters$approach)
   asymmetric <- internal$parameters$asymmetric
 
-  # Always iterative = FALSE for vaeac and regression_surrogate
   if (isTRUE(asymmetric)) {
     if (isTRUE(iterative)) {
       cli::cli_warn(
@@ -1547,9 +1599,7 @@ check_and_set_iterative <- function(internal) {
       )
     }
     internal$parameters$iterative <- FALSE
-  } else if (any(approach %in% c("vaeac", "regression_surrogate"))) {
-    unsupported <- unique(approach[approach %in% c("vaeac", "regression_surrogate")])
-
+  } else if (length(unsupported) > 0) {
     if (isTRUE(iterative)) {
       msg <- paste0(
         "Iterative estimation of Shapley values is not supported for approach = ",
@@ -1880,8 +1930,8 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
     iterative_args$initial_n_coalitions <- initial_n_coalitions_even
   }
 
-  # Update exact if initial_n_coalitions is at least the total number of coalitions (2^n_shapley_values)
-  if (iterative_args$initial_n_coalitions >= 2^internal$parameters$n_shapley_values) {
+  # When resuming iteratively, the initial budget no longer determines whether the next step is exact.
+  if ((!iterative || is.null(prev_iter_list)) && iterative_args$initial_n_coalitions >= 2^n_shapley_values) {
     internal$parameters$exact <- TRUE
     internal$parameters$extra_computation_args$compute_sd <- FALSE
   }
@@ -1894,12 +1944,25 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
   internal$parameters$iterative_args <- iterative_args
 
   if (!is.null(prev_iter_list)) {
-    # Update internal with the iter_list from prev_shapr_object
+    iter <- length(prev_iter_list)
     internal$iter_list <- prev_iter_list
 
-    # Conveniently allow running non-iterative estimation one step further
-    if (isFALSE(iterative)) {
-      internal$parameters$iterative_args$max_iter <- length(internal$iter_list) + 1
+    if (iterative) {
+      last_iter <- prev_iter_list[[iter]]
+      if (!last_iter$exact && !last_iter$compute_sd) {
+        cli::cli_abort(c(
+          "The last iteration of {.arg prev_shapr_object} did not compute standard deviations.",
+          "i" = "Iterative estimation needs them to check for convergence.",
+          "i" = "Continue with {.code iterative = FALSE} or start a new estimation without {.arg prev_shapr_object}."
+        ))
+      }
+      # The first step after resuming uses this call's factor at the last completed iteration.
+      internal$iter_list[[iter]]$n_coal_next_iter_factor <- get_next_iter_factor(iterative_args, iter)
+    } else {
+      # Fill the remaining budget in one step, regardless of the convergence tolerance.
+      internal$parameters$iterative_args$max_iter <- iter + 1
+      internal$parameters$iterative_args$fixed_n_coalitions_per_iter <- max_n_coalitions
+      internal$parameters$iterative_args$convergence_tol <- NULL
       internal$parameters$iterative_args$n_coal_next_iter_factor_vec <- NULL
     }
 
@@ -1918,7 +1981,7 @@ set_iterative_parameters <- function(internal, prev_iter_list = NULL) {
       new_n_coalitions = iterative_args$initial_n_coalitions,
       exact = internal$parameters$exact,
       compute_sd = internal$parameters$extra_computation_args$compute_sd,
-      n_coal_next_iter_factor = iterative_args$n_coal_next_iter_factor_vec[1],
+      n_coal_next_iter_factor = get_next_iter_factor(iterative_args, 1),
       n_batches = set_n_batches(iterative_args$initial_n_coalitions, internal)
     )
     if (type != "forecast") {
@@ -2053,6 +2116,65 @@ set_n_batches <- function(n_coalitions, internal) {
   return(n_batches)
 }
 
+#' Names of the approach-specific arguments of the given approaches
+#'
+#' @inheritParams explain
+#' @return Character vector.
+#' @keywords internal
+get_approach_arg_names <- function(approach) {
+  arg_names <- lapply(unique(approach), function(x) names(formals(utils::getS3method("setup_approach", x))))
+  return(setdiff(unlist(arg_names), c("internal", "...")))
+}
+
+#' Check that the data fingerprint matches that of `prev_shapr_object`
+#'
+#' @inheritParams default_doc_internal
+#' @param prev_params List with the parameters of `prev_shapr_object`.
+#' @return `NULL` (invisibly). Errors if the data differ.
+#' @keywords internal
+check_prev_data <- function(internal, prev_params) {
+  params <- internal$parameters
+
+  if (!identical(params$data_fingerprint, prev_params$data_fingerprint)) {
+    hint <- if (identical(params$type, "forecast")) {
+      paste(
+        "Use the same {.arg y}, {.arg xreg}, {.arg train_idx}, {.arg explain_idx}, lags and {.arg horizon}",
+        "when continuing the estimation."
+      )
+    } else {
+      paste(
+        "Use the same {.arg x_train} and {.arg x_explain} (and {.arg y_explain}),",
+        "with the rows and columns in the same order, when continuing the estimation."
+      )
+    }
+    cli::cli_abort(c("The data differ from those used for {.arg prev_shapr_object}.", "i" = hint))
+  }
+
+  return(invisible(NULL))
+}
+
+#' Fingerprint of the data, used to check that `prev_shapr_object` is continued with the same data
+#'
+#' A hash of the ordered data. For forecasts, it also covers the `y` and `xreg` histories and the indices, lags and
+#' horizon that the predictions use.
+#'
+#' @inheritParams default_doc_internal
+#' @return Character string.
+#' @keywords internal
+get_data_fingerprint <- function(internal) {
+  data <- internal$data
+  params <- internal$parameters
+
+  # The columns as plain lists, as the attributes of a data.table depend on how it was made
+  fingerprint_data <- list(x_train = as.list(data$x_train), x_explain = as.list(data$x_explain))
+  # y_explain is only used for SAGE values
+  if (identical(params$scope, "global")) fingerprint_data$y_explain <- data$y_explain
+  if (identical(params$type, "forecast")) {
+    fingerprint_data <- c(fingerprint_data, data[c("y", "xreg")], params[c("explain_idx", "explain_lags", "horizon")])
+  }
+  return(rlang::hash(fingerprint_data))
+}
+
 #' @keywords internal
 check_vs_prev_shapr_object <- function(internal) {
   iter <- length(internal$iter_list)
@@ -2074,7 +2196,7 @@ check_vs_prev_shapr_object <- function(internal) {
     if (isTRUE(converged_sd)) {
       message0 <- c(
         message0,
-        "Convergence tolerance reached. Consider decreasing `iterative_args$tolerance`."
+        "Convergence tolerance reached. Consider decreasing `iterative_args$convergence_tol`."
       )
     }
     if (isTRUE(converged_max_iter)) {
@@ -2102,7 +2224,7 @@ check_vs_prev_shapr_object <- function(internal) {
 #' If the argument `iterative` of [explain()] is FALSE, it sets parameters corresponding to the use of a
 #' non-iterative estimation procedure
 #'
-#' @param max_iter Integer. Maximum number of estimation iterations
+#' @param max_iter Integer. Maximum number of estimation iterations, including any previously completed iterations.
 #' @param initial_n_coalitions Integer. Number of coalitions to use in the first estimation iteration.
 #' @param fixed_n_coalitions_per_iter Integer. Number of `n_coalitions` to use in each iteration.
 #' `NULL` (default) means setting it based on estimates based on a set convergence threshold.
@@ -2112,7 +2234,8 @@ check_vs_prev_shapr_object <- function(internal) {
 #' @param n_coal_next_iter_factor_vec Numeric vector. The number of `n_coalitions` that must be used to reach
 #' convergence in the next iteration is estimated.
 #' The number of `n_coalitions` actually used in the next iteration is set to this estimate multiplied by
-#' `n_coal_next_iter_factor_vec[i]` for iteration `i`.
+#' `n_coal_next_iter_factor_vec[i]` after iteration `i`. If `i` exceeds the length of the vector, its last element
+#' is used. When continuing, `i` includes the previously completed iterations, but the vector is from the current call.
 #' It is wise to start with smaller numbers to avoid using too many `n_coalitions` due to uncertain estimates in
 #' the first iterations.
 #' @inheritParams default_doc_export

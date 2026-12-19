@@ -55,6 +55,9 @@
 #' in the data the forecast should start for each training sample. In the same way `explain_idx`
 #' defines the time index (indices) which will precede a forecast to be explained.
 #'
+#' To continue a forecast explanation, pass `prev_shapr_object` through `...` as described in [explain()].
+#' The original `group` and `group_lags` are reused.
+#'
 #' As any autoregressive forecast model will require a set of lags to make a forecast at an
 #' arbitrary point in time, `explain_y_lags` and `explain_xreg_lags` define how many lags
 #' are required to "refit" the model at any given time index. This allows the different
