@@ -82,6 +82,7 @@
       "batch",
       "type",
       "feature_value_factor",
+      "horizon",
       "horizon_id_coalition",
       "tmp_features",
       "Method",

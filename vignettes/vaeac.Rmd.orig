@@ -283,8 +283,7 @@ be masked by $S$ and the second version will be masked by the complement $\bar{S
 This means that if the Shapley value explanations are computed based on a subset of coalitions, then the `vaeac` model might be trained on coalitions which are not used when
 computing the Shapley values. This should not be considered as redundant training as it increases the stability and
 performance of the `vaeac` model as a whole; hence, we recommend using paired sampling (default). Furthermore, the masks
-are randomly selected for each observation in the batch. The training time when using paired sampling is higher in
-comparison to random sampling due to more complex implementation.
+are randomly selected for each observation in the batch.
 
 ```{r paired-sampling-training, cache = TRUE}
 expl_paired_sampling_TRUE <- explain(
@@ -324,8 +323,8 @@ plot_vaeac_eval_crit(explanation_list, plot_type = "criterion")
 plot_MSEv_eval_crit(explanation_list)
 ```
 
-By looking at the time, we see that the paired version takes (a bit) longer time in the `setup_computation`
-phase, that is, in the training phase.
+We can also compare the elapsed times in seconds. For `vaeac`, `main_computation` includes both
+training the model and computing the Shapley values, so these timings do not isolate training time.
 ```{r paired-sampling-timing}
 rbind(
   "Paired" = expl_paired_sampling_TRUE$timing$overall_timing_secs,
