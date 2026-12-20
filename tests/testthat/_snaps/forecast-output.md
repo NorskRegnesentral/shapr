@@ -385,7 +385,7 @@
       3:         149       2 77.88 -2.13279 -9.466
       4:         150       2 77.88  1.60868 -5.643
 
-# forecast_output_forecast_ARIMA_sampled_unpaired_numeric
+# forecast_output_ARIMA_sampled_unpaired_numeric
 
     Code
       print({

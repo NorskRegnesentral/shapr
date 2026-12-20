@@ -1978,7 +1978,7 @@ during the forecasting period.
 
 ```{r forecast-5, cache = TRUE}
 explanation_forecast <- explain_forecast(
-  model = model_ar_temp,
+  model = model_arimax_temp,
   y = data_fit[, "Temp"],
   xreg = data_ts3[, "Wind"],
   train_idx = 2:150,

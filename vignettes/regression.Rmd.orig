@@ -28,6 +28,7 @@ knitr::opts_chunk$set(
   warning = FALSE,
   message = TRUE
 )
+options("digits" = 5)
 ```
 
 
@@ -426,11 +427,12 @@ to specify that we want to use the implementation in the
 `rpart` package, and we use `set_mode("regression")` to
 specify that we are doing regression. The `tidymodels`
 framework uses the default hyperparameter values set in
-`rpart` when we do not specify them. By searching for
-"decision tree" in the [list of tidymodels](https://www.tidymodels.org/find/parsnip/),
-we see that the default hyperparameter values for the
-[`decision_tree_rpart`](https://parsnip.tidymodels.org//reference/details_decision_tree_rpart.html)
-model are `tree_depth = 30`, `min_n = 2`, and `cost_complexity = 0.01`.
+`rpart` when we do not specify them. For the
+[`rpart` engine](https://parsnip.tidymodels.org/reference/details_decision_tree_rpart.html),
+these defaults correspond to `tree_depth = 30`, `min_n = 20`, and
+`cost_complexity = 0.01`. The `min_n` parameter corresponds to
+`minsplit` in `rpart`, the minimum number of observations a node
+must contain before the tree can split it.
 
 ```{r decision-tree, cache=TRUE}
 # Decision tree with specified parameters (stumps)
@@ -486,9 +488,9 @@ To do this, we need to specify three things:
 
 1. In `regression.model`, we need to specify which parameters to tune
 in the model. We do this by setting the parameter equal to `hardhat::tune()`.
-For example, if we want to tune the `tree_depth` parameter in the
+For example, if we want to tune the `min_n` parameter in the
 `parsnip::decision_tree` model while using default parameters for the
-other parameters, then we set `parsnip::decision_tree(tree_depth = hardhat::tune())`.
+other parameters, then we set `parsnip::decision_tree(min_n = hardhat::tune())`.
 2. In `regression.tune_values`, we must provide either a data.frame (can also
 be a data.table or tibble) containing the possible hyperparameter values or a
 function that takes in the training data for each combination/coalition and
@@ -498,11 +500,9 @@ which is essential if a hyperparameter's domain changes with the coalition size.
 For example, see the example below where we want to tune the `mtry` parameter in
 `ranger` (random forest). The column names of `regression.tune_values` (or the
 output if it is a function) must match the tunable hyperparameters specified
-in `regression.model`. For the example above, `regression.tune_values` must be
-a one-column data.frame with the column name `tree_depth`. We can either
-manually specify the hyperparameter values or use the `dials` package, e.g.,
-`dials::grid_regular(dials::tree_depth(), levels = 5)`. Or it can be a function
-that outputs a data.frame on the same form.
+in `regression.model`. For the decision tree above, the grid must have
+a single column named `min_n`. We can specify the values manually or
+generate them with `dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)`.
 3. Specifying the `regression.vfold_cv_para` parameter is optional. If used,
 then `regression.vfold_cv_para` must be a list specifying the parameters to
 send to the cross-validation function `rsample::vfold_cv()`. Use `?rsample::vfold_cv`
@@ -516,26 +516,22 @@ and `dials::grid_latin_hypercube()`.
 
 ```{r echo=TRUE, results='hide'}
 # Possible ways to define the `regression.tune_values` object.
-# function(x) dials::grid_regular(dials::tree_depth(), levels = 4)
-dials::grid_regular(dials::tree_depth(), levels = 4)
-data.table::data.table(tree_depth = c(1, 5, 10, 15)) # Can also use data.frame or tibble
+# function(x) dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)
+dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)
+data.table::data.table(min_n = c(5, 10, 15, 20)) # Can also use data.frame or tibble
 
-# For several features
-# function(x) dials::grid_regular(dials::tree_depth(), dials::cost_complexity(), levels = 3)
-dials::grid_regular(dials::tree_depth(), dials::cost_complexity(), levels = 3)
-expand.grid(tree_depth = c(1, 3, 5), cost_complexity = c(0.001, 0.05, 0.01))
+# For several hyperparameters
+# function(x) dials::grid_regular(dials::min_n(), dials::cost_complexity(), levels = 3)
+dials::grid_regular(dials::min_n(), dials::cost_complexity(), levels = 3)
+expand.grid(min_n = c(5, 10, 20), cost_complexity = c(0.001, 0.01, 0.1))
 ```
 
-We will now demonstrate how to use cross-validation to fine-tune
-the separate decision tree regression method. In the following
-examples, we consider two versions. In the first example, we use
-cross-validation to tune the `tree_depth` parameter using the
-`dials::grid_regular()` function. In the second example, we tune
-both the `tree_depth` and `cost_complexity` parameters, but we
-will manually specify the possible hyperparameter values this time.
+For the decision tree, we first tune `min_n` using a grid generated
+by `dials::grid_regular()`. We then tune `min_n` and `cost_complexity`
+together using a manually specified grid.
 
 ```{r dt-cv, cache=TRUE}
-# Decision tree with cross-validated depth (default values for other parameters)
+# Tune the minimum number of observations needed to split a node
 explanation_list$sep_tree_cv <- explain(
   model = model,
   x_explain = x_explain,
@@ -544,14 +540,13 @@ explanation_list$sep_tree_cv <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = parsnip::decision_tree(
-    tree_depth = hardhat::tune(), engine = "rpart", mode = "regression"
+    min_n = hardhat::tune(), engine = "rpart", mode = "regression"
   ),
-  regression.tune_values = dials::grid_regular(dials::tree_depth(), levels = 4),
+  regression.tune_values = dials::grid_regular(dials::min_n(c(5, 20)), levels = 4),
   regression.vfold_cv_para = list(v = 5)
 )
 
-# Use trees with cross-validation on the depth and cost complexity. Manually set the
-# values.
+# Tune both the minimum split size and cost complexity
 explanation_list$sep_tree_cv_2 <- explain(
   model = model,
   x_explain = x_explain,
@@ -560,26 +555,24 @@ explanation_list$sep_tree_cv_2 <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = parsnip::decision_tree(
-    tree_depth = hardhat::tune(),
+    min_n = hardhat::tune(),
     cost_complexity = hardhat::tune(),
     engine = "rpart",
     mode = "regression"
   ),
   regression.tune_values =
-    expand.grid(tree_depth = c(1, 3, 5), cost_complexity = c(0.001, 0.01, 0.1)),
+    expand.grid(min_n = c(5, 10, 20), cost_complexity = c(0.001, 0.01, 0.1)),
   regression.vfold_cv_para = list(v = 5)
 )
 ```
 
-We also include one example with a random forest model where
-the tunable hyperparameter `mtry` depends on the coalition size.
-Thus, `regression.tune_values` must be a function that returns
-a data.frame where the hyperparameter values for `mtry` will change
-based on the coalition size. If we do not let `regression.tune_values`
-be a function, then `tidymodels` will crash for any `mtry` higher
-than 1. Furthermore, by setting letting `"vS_details" %in% verbose`,
-we receive messages with the results of the cross-validation procedure run within `shapr`.
-Note that the tested hyperparameter value combinations change based on the coalition size.
+For the random forest, we keep the default of 500 trees and tune
+two parameters that control how the trees split: the number of
+features considered at each split (`mtry`) and the minimum node
+size (`min_n`). Since `mtry` cannot exceed the number of features
+in the coalition, we use a function to generate a separate grid
+for each coalition. We include `"vS_details"` in `verbose` to
+display the cross-validation results.
 
 ```{r rf-cv, cache=TRUE}
 # Using random forest with default parameters
@@ -600,41 +593,28 @@ explanation_list$sep_rf_cv <- explain(
   x_train = x_train,
   phi0 = p0,
   seed = 1,
-  verbose = c("basic","vS_details"), # To get printouts
+  verbose = c("basic", "vS_details"), # To get printouts
   approach = "regression_separate",
   regression.model = parsnip::rand_forest(
-    mtry = hardhat::tune(), trees = hardhat::tune(), engine = "ranger", mode = "regression"
+    mtry = hardhat::tune(), min_n = hardhat::tune(), engine = "ranger", mode = "regression"
   ),
   regression.tune_values =
     function(x) {
-      dials::grid_regular(dials::mtry(c(1, ncol(x))), dials::trees(c(50, 750)), levels = 3)
+      expand.grid(mtry = seq_len(ncol(x)), min_n = c(5, 10, 20))
     },
   regression.vfold_cv_para = list(v = 5)
 )
 ```
 
-We can look at the $\operatorname{MSE}_v$ evaluation criterion,
-and we see that cross-validation improves both the decision tree
-and the random forest methods. The two cross-validated decision
-tree methods are comparable, but the second version outperforms
-the first version by a small margin. This comparison is somewhat
-unfair for the `empirical` approach, which also has hyperparameters
-we could potentially tune. However, `shapr` does not currently
-provide a function to do this automatically. In the figure below,
-we include a vertical line at the $\operatorname{MSE}_v$ score of
-the `empirical` method for easier comparison.
+In this example, both tuned decision trees and the tuned random forest
+achieve lower $\operatorname{MSE}_v$ scores than their counterparts
+with default settings, but require more computation time.
+The vertical line marks the $\operatorname{MSE}_v$ score of the
+`empirical` method.
 
 ```{r dt-cv-plot, cache=TRUE}
 plot_MSEv_scores(explanation_list, method_line = "MC_empirical")
 ```
-
-Furthermore, we must consider that cross-validation drastically
-increases the elapsed time (seconds) and determine if the
-increased precision is worth the extra computational time.
-We also see that the complex random forest method performs
-significantly worse than the simple decision tree method.
-This result indicates that even though we do hyperparameter
-tuning, we still overfit the data.
 
 ```{r dt-cv-print, cache=TRUE}
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
@@ -901,15 +881,12 @@ all.equal(
 )
 ```
 
-By looking at the $\operatorname{MSE}_v$ evaluation criterion
-and the elapsed time, we see that the surrogate methods
-(except the linear regression model) outperform `empirical`
-but are not on the same level as the best separate regression
-methods. Furthermore, parallelization (4 cores) decreased the
-elapsed time while obtaining the same $\operatorname{MSE}_v$
-score. The identical scores mean that the separate models are
-identical and independent of whether they were run sequentially
-or in parallel.
+The surrogate random forest methods achieve slightly lower
+$\operatorname{MSE}_v$ scores than the `empirical` approach and
+the best separate regression method, whereas the other surrogate
+methods perform worse. Parallelization reduces the elapsed time
+for the cross-validated random forest without affecting the
+estimated Shapley values.
 
 ```{r surrogate-plot, cache=TRUE}
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
@@ -1204,11 +1181,12 @@ print_MSEv_scores_and_time(explanation_list)
 plot_MSEv_scores(explanation_list, method_line = "MC_empirical")
 ```
 
-The `vaeac` approach is the best-performing method according to the
-$\operatorname{MSE}_v$ evaluation criterion, while the `sep_xgboost_cv_2_par`
-is the best-performing regression-based method. However, we should note that
-the `vaeac` method is much slower and that the difference between the
-$\operatorname{MSE}_v$ values is minuscule and inside the confidence intervals.
+In this example, the surrogate random forest methods achieve the lowest
+$\operatorname{MSE}_v$ scores, closely followed by separate regression
+using tuned decision trees or natural splines. The `empirical` approach
+performs best among the Monte Carlo-based methods. However, the differences between the
+best-performing methods are small relative to the uncertainty in the
+estimated $\operatorname{MSE}_v$ scores.
 
 We can also order the methods to more easily look at the order of the methods
 according to the $\operatorname{MSE}_v$ criterion.
@@ -1684,9 +1662,9 @@ explanation_list_str$sep_tree_cv <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = "parsnip::decision_tree(
-    tree_depth = hardhat::tune(), engine = 'rpart', mode = 'regression'
+    min_n = hardhat::tune(), engine = 'rpart', mode = 'regression'
   )",
-  regression.tune_values = "dials::grid_regular(dials::tree_depth(), levels = 4)",
+  regression.tune_values = "dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)",
   regression.vfold_cv_para = list(v = 5)
 )
 
@@ -1699,11 +1677,11 @@ explanation_list_str$sep_rf_cv <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = "parsnip::rand_forest(
-    mtry = hardhat::tune(), trees = hardhat::tune(), engine = 'ranger', mode = 'regression'
+    mtry = hardhat::tune(), min_n = hardhat::tune(), engine = 'ranger', mode = 'regression'
   )",
   regression.tune_values =
     "function(x) {
-      dials::grid_regular(dials::mtry(c(1, ncol(x))), dials::trees(c(50, 750)), levels = 3)
+      expand.grid(mtry = seq_len(ncol(x)), min_n = c(5, 10, 20))
     }",
   regression.vfold_cv_para = list(v = 5)
 )

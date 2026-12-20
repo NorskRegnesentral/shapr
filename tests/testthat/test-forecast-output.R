@@ -203,7 +203,7 @@ test_that("forecast_output_forecast_ARIMA_manual_group_numeric2", {
   )
 })
 
-test_that("forecast_output_forecast_ARIMA_sampled_unpaired_numeric", {
+test_that("forecast_output_ARIMA_sampled_unpaired_numeric", {
   # Few coalitions, so the standard deviations are bootstrapped. Each horizon numbers its coalitions on its own.
   expect_snapshot_rds(
     explain_forecast(
@@ -224,7 +224,7 @@ test_that("forecast_output_forecast_ARIMA_sampled_unpaired_numeric", {
       iterative = FALSE,
       extra_computation_args = list(paired_shap_sampling = FALSE)
     ),
-    "forecast_output_forecast_ARIMA_sampled_unpaired_numeric"
+    "forecast_output_ARIMA_sampled_unpaired_numeric"
   )
 })
 
