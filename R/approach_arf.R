@@ -145,11 +145,10 @@ prepare_data.arf <- function(internal, index_features = NULL, ...) {
     parallel = parallel_gen
   ))
 
-  dt[, w := 1 / n_MC_samples]
-  dt[, id := rep(rep(seq_len(n_explain), each = n_MC_samples), length(features))]
-  dt[, id_coalition := rep(seq_along(features), each = n_MC_samples * n_explain)]
-  dt[, id_coalition := coalition_ids[id_coalition]]
-  dt[id_coalition %in% c(1, 2^n_features), w := 1.0]
+  data.table::set(dt, j = "w", value = 1 / n_MC_samples)
+  data.table::set(dt, j = "id", value = rep(rep(seq_len(n_explain), each = n_MC_samples), length(features)))
+  data.table::set(dt, j = "id_coalition", value = rep(coalition_ids, each = n_MC_samples * n_explain))
+  data.table::set(dt, i = which(dt[["id_coalition"]] %in% c(1, 2^n_features)), j = "w", value = 1.0)
   data.table::setcolorder(dt, "id_coalition")
 
   # only return unique dt

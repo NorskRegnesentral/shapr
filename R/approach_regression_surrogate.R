@@ -186,20 +186,23 @@ regression.surrogate_aug_data <- function(internal,
   colnames(comb_active) <- names(feature_classes)
 
   # Repeat the feature values as many times as there are active coalitions
-  x_augmented <- x[rep(seq_len(n_obs), each = regression.surrogate_n_comb), ]
+  # Use set() and a plain row index, as a feature named like a local variable would mask it inside x[...]
+  row_idx <- rep(seq_len(n_obs), each = regression.surrogate_n_comb)
+  x_augmented <- x[row_idx, ]
 
   # Mask the categorical features. Add a new level called "level_masked" when value is masked.
-  x_augmented[, (feature_cat) := lapply(seq_along(.SD), function(col) {
-    levels(.SD[[col]]) <- c(levels(.SD[[col]]), "level_masked")
-    .SD[[col]][comb_active[, feature_cat_idx[col]] == 0] <- "level_masked"
-    return(.SD[[col]])
-  }), .SDcols = feature_cat]
+  for (col in seq_along(feature_cat)) {
+    values <- x_augmented[[feature_cat[col]]]
+    levels(values) <- c(levels(values), "level_masked")
+    values[comb_active[, feature_cat_idx[col]] == 0] <- "level_masked"
+    data.table::set(x_augmented, j = feature_cat[col], value = values)
+  }
 
   # Mask the continuous/non-categorical features
-  x_augmented[, (feature_cont) :=
-    lapply(seq_along(.SD), function(col) .SD[[col]] * comb_active[, feature_cont_idx[col]]),
-  .SDcols = feature_cont
-  ]
+  for (col in seq_along(feature_cont)) {
+    values <- x_augmented[[feature_cont[col]]] * comb_active[, feature_cont_idx[col]]
+    data.table::set(x_augmented, j = feature_cont[col], value = values)
+  }
 
   # Add new columns indicating when the continuous features are masked
   if (length(feature_cont) > 0) {
@@ -212,14 +215,15 @@ regression.surrogate_aug_data <- function(internal,
 
   # Add either uniform weights or Shapley kernel weights
   if (!is.null(augment_weights)) {
-    x_augmented[, "weight" := if (augment_weights == "Shapley") X$shapley_weight[id_coal] else 1]
+    weight_values <- if (augment_weights == "Shapley") X$shapley_weight[id_coal] else 1
+    data.table::set(x_augmented, j = "weight", value = weight_values)
   }
 
   # Add the id_coal as a factor
-  if (augment_add_id_coal) x_augmented[, "id_coal" := factor(id_coal)]
+  if (augment_add_id_coal) data.table::set(x_augmented, j = "id_coal", value = factor(id_coal))
 
   # Add repeated responses if provided
-  if (!is.null(y_hat)) x_augmented[, "y_hat" := rep(y_hat, each = regression.surrogate_n_comb)]
+  if (!is.null(y_hat)) data.table::set(x_augmented, j = "y_hat", value = rep(y_hat, each = regression.surrogate_n_comb))
 
   # Return the augmented data
   return(x_augmented)

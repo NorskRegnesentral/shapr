@@ -657,6 +657,49 @@ check_reserved_shap_names <- function(shap_names, type) {
   return(invisible(NULL))
 }
 
+#' Check That No Feature Uses a Name Reserved for Internal Columns
+#'
+#' The Monte Carlo samples are stored together with the internal columns `id`, `id_coalition` and `w`.
+#' The `categorical` approach also uses `N`, `joint_prob`, `id_all`, `prob`, `marg_prob`, `cond_prob` and
+#' `<feature>_conditioned`, the regression approaches use `y_hat`, and the `regression_surrogate` approach uses
+#' `mask_<feature>`. The data.table special symbols `.SD`, `.N` and `.I` cannot be used as column names either.
+#' A feature with one of these names would clash with them.
+#'
+#' @param feature_names Character vector. The names of the features.
+#'
+#' @inheritParams explain
+#'
+#' @return `NULL`, invisibly. Gives an error if a name is reserved.
+#'
+#' @keywords internal
+check_reserved_feature_names <- function(feature_names, approach) {
+  is_regression <- grepl("^regression_", approach)
+  reserved_names <- c(
+    ".SD", ".N", ".I",
+    if (any(!is_regression)) c("id", "id_coalition", "w"),
+    if ("categorical" %in% approach) c("N", "joint_prob", "id_all", "prob", "marg_prob", "cond_prob"),
+    if (any(is_regression)) "y_hat"
+  )
+  # Some internal column names are derived from the feature names
+  derived_names <- c(
+    if ("categorical" %in% approach) paste0(feature_names, "_conditioned"),
+    if ("regression_surrogate" %in% approach) paste0("mask_", feature_names)
+  )
+  used_reserved_names <- intersect(feature_names, c(reserved_names, derived_names))
+  if (length(used_reserved_names) > 0) {
+    reserved_names <- c(
+      reserved_names,
+      if ("categorical" %in% approach) "<feature>_conditioned",
+      if ("regression_surrogate" %in% approach) "mask_<feature>"
+    )
+    cli::cli_abort(c(
+      "With {.arg approach} {.val {unique(approach)}}, features must not be named {.or {.val {reserved_names}}}.",
+      "i" = "These names are used for internal columns. Please rename {.val {used_reserved_names}}."
+    ))
+  }
+  return(invisible(NULL))
+}
+
 #' This includes both extra parameters and other objects
 #' @keywords internal
 get_extra_parameters <- function(internal, type) {
@@ -732,6 +775,7 @@ get_extra_parameters <- function(internal, type) {
   }
   internal$parameters$n_shapley_values <- length(internal$parameters$shap_names)
   check_reserved_shap_names(internal$parameters$shap_names, type)
+  check_reserved_feature_names(internal$parameters$feature_names, internal$parameters$approach)
 
 
   # Get the number of unique approaches

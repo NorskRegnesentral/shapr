@@ -1188,11 +1188,11 @@ vaeac_impute_missing_entries <- function(x_explain_with_NaNs,
   # If user provide `index_features`, then we add columns needed for shapr computations
   if (!is.null(index_features)) {
     # Add id, id_coalition and weights (uniform for the `vaeac` approach) to the result.
-    result[, c("id", "id_coalition", "w") := list(
+    data.table::set(result, j = c("id", "id_coalition", "w"), value = list(
       rep(x = seq(n_explain), each = length(index_features) * n_MC_samples),
       rep(x = index_features, each = n_MC_samples, times = n_explain),
       1 / n_MC_samples
-    )]
+    ))
 
     # Set the key in the data table
     data.table::setkeyv(result, c("id", "id_coalition"))
@@ -2055,11 +2055,12 @@ vaeac_get_x_explain_extended <- function(x_explain, S, index_features) {
   n_explain <- nrow(x_explain) # Get the number of explicands
   mask <- S[index_features, , drop = FALSE] # Get the masks/coalitions we are to generate MC samples for
   mask[mask == 0] <- NaN # Set zeros to `NaN` to indicate that they are missing and to be imputed by `vaeac`
-  x_explain_extended <-
-    x_explain[rep(seq_len(nrow(x_explain)), each = n_coalitions), ] # Extend the explicands `n_coalitions` times
-  mask_extended <- mask[rep(seq(n_coalitions), times = n_explain), ] # Extend the masks `n_expliand` times
+  row_idx <- rep(seq_len(n_explain), each = n_coalitions)
+  # Mask a data.frame, as data.table would look for `mask_extended` among the feature columns first
+  x_explain_extended <- as.data.frame(x_explain[row_idx, ]) # Extend the explicands `n_coalitions` times
+  mask_extended <- mask[rep(seq(n_coalitions), times = n_explain), ] # Extend the masks `n_explain` times
   x_explain_extended[is.na(mask_extended)] <- NaN # Apply the mask. The NaNs are features outside coalition S.
-  return(x_explain_extended)
+  return(data.table::as.data.table(x_explain_extended))
 }
 
 #' Extract the Training VLB and Validation IWAE from a List of Explanations Objects Using the `vaeac` Approach

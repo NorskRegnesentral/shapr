@@ -97,9 +97,7 @@ prepare_data.independence <- function(internal, index_features = NULL, ...) {
     # Add keys
     dt_l[[i]] <- data.table::as.data.table(dt_p)
     data.table::setnames(dt_l[[i]], feature_specs$labels)
-    dt_l[[i]][, id_coalition := index_features[index_s]]
-    dt_l[[i]][, w := w0]
-    dt_l[[i]][, id := i]
+    data.table::set(dt_l[[i]], j = c("id_coalition", "w", "id"), value = list(index_features[index_s], w0, i))
   }
 
   # Combine the list of data.tables together to a single data.table

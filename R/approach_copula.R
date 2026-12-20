@@ -133,10 +133,10 @@ prepare_data.copula <- function(internal, index_features, ...) {
   # Convert to a data.table and add extra identification columns
   dt <- data.table::as.data.table(dt)
   data.table::setnames(dt, feature_names)
-  dt[, id_coalition := rep(seq_len(nrow(S)), each = n_MC_samples * n_explain)]
-  dt[, id := rep(seq(n_explain), each = n_MC_samples, times = nrow(S))]
-  dt[, w := 1 / n_MC_samples]
-  dt[, id_coalition := index_features[id_coalition]]
+  id_coalition_values <- index_features[rep(seq_len(nrow(S)), each = n_MC_samples * n_explain)]
+  data.table::set(dt, j = "id_coalition", value = id_coalition_values)
+  data.table::set(dt, j = "id", value = rep(seq(n_explain), each = n_MC_samples, times = nrow(S)))
+  data.table::set(dt, j = "w", value = 1 / n_MC_samples)
   data.table::setcolorder(dt, c("id_coalition", "id", feature_names))
 
   return(dt)

@@ -293,3 +293,48 @@ test_that("the timing summary includes setting up the approach", {
 
   expect_true("setup_approach" %in% names(explanation$timing$overall_timing_secs))
 })
+
+test_that("features named like internal objects give the same Shapley values", {
+  rename_features <- function(dt, new_names) data.table::setnames(data.table::copy(dt), x_var_numeric, new_names)
+  new_names <- c("model", "w0", "n_MC_samples", "S", "dt_Sbar_now_marginal_values")
+  x_train_renamed <- rename_features(x_train_numeric, new_names)
+  x_explain_renamed <- rename_features(x_explain_numeric, new_names)
+  data_renamed <- rename_features(data_complete[, c(x_var_numeric, "Ozone"), with = FALSE], new_names)
+  model_renamed <- lm(Ozone ~ ., data = data_renamed)
+
+  approach_args <- list(
+    list(approach = "independence"),
+    list(approach = "ctree"),
+    list(approach = "gaussian", causal_ordering = list(1, 2:3, 4:5), confounding = FALSE)
+  )
+  for (args in approach_args) {
+    common_args <- c(args, list(testing = TRUE, phi0 = p0, seed = 1, n_MC_samples = 20, iterative = FALSE))
+    explanation <- do.call(explain, c(
+      list(model = model_lm_numeric, x_explain = x_explain_numeric, x_train = x_train_numeric), common_args
+    ))
+    explanation_renamed <- do.call(explain, c(
+      list(model = model_renamed, x_explain = x_explain_renamed, x_train = x_train_renamed), common_args
+    ))
+    expect_equal(
+      unname(as.matrix(explanation_renamed$shapley_values_est)),
+      unname(as.matrix(explanation$shapley_values_est))
+    )
+  }
+})
+
+test_that("features named like internal columns give an informative error", {
+  rename_features <- function(dt, new_names) data.table::setnames(data.table::copy(dt), x_var_numeric, new_names)
+  for (case in list(c(name = "id", approach = "gaussian"), c(name = "mask_Wind", approach = "regression_surrogate"))) {
+    new_names <- replace(x_var_numeric, 1, case[["name"]])
+    data_renamed <- rename_features(data_complete[, c(x_var_numeric, "Ozone"), with = FALSE], new_names)
+    expect_error(
+      explain(
+        testing = TRUE, model = lm(Ozone ~ ., data = data_renamed),
+        x_explain = rename_features(x_explain_numeric, new_names),
+        x_train = rename_features(x_train_numeric, new_names),
+        approach = case[["approach"]], phi0 = p0, seed = 1
+      ),
+      "must not be named"
+    )
+  }
+})

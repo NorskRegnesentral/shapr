@@ -192,8 +192,8 @@ prepare_data.empirical <- function(internal, index_features = NULL, ...) {
         n_MC_samples = n_MC_samples
       )
 
-      dt_l[[i]][, id := i]
-      if (!is.null(index_features)) dt_l[[i]][, id_coalition := index_features[id_coalition]]
+      id_coalition_values <- index_features[dt_l[[i]][["id_coalition"]]]
+      data.table::set(dt_l[[i]], j = c("id", "id_coalition"), value = list(i, id_coalition_values))
     }
   } else {
     h_optim_mat <- matrix(NA, ncol = n_col, nrow = no_empirical)
@@ -244,8 +244,8 @@ prepare_data.empirical <- function(internal, index_features = NULL, ...) {
         n_MC_samples = n_MC_samples
       )
 
-      dt_l[[i]][, id := i]
-      if (!is.null(index_features)) dt_l[[i]][, id_coalition := index_features[id_coalition]]
+      id_coalition_values <- index_features[dt_l[[i]][["id_coalition"]]]
+      data.table::set(dt_l[[i]], j = c("id", "id_coalition"), value = list(i, id_coalition_values))
     }
   }
 
@@ -312,8 +312,7 @@ observation_impute <- function(W_kernel, S, x_train, x_explain, empirical.eta = 
   # Add keys
   dt_p <- data.table::as.data.table(dt_p)
   data.table::setnames(dt_p, colnames(x_train))
-  dt_p[, id_coalition := dt_melt[["index_s"]]]
-  dt_p[, w := dt_melt[["weight"]]]
+  data.table::set(dt_p, j = c("id_coalition", "w"), value = list(dt_melt[["index_s"]], dt_melt[["weight"]]))
 
   return(dt_p)
 }

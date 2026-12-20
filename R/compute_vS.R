@@ -206,7 +206,8 @@ compute_preds <- function(
       xreg = xreg
     ), .SDcols = feature_names]
   } else {
-    dt[, (pred_cols) := predict_model(model, newdata = .SD), .SDcols = feature_names]
+    # Use set() rather than dt[...], where a feature named like a local variable (e.g. `model`) would mask it
+    data.table::set(dt, j = pred_cols, value = predict_model(model, newdata = dt[, ..feature_names]))
   }
 
   return(dt)
