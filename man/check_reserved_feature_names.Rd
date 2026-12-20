@@ -20,10 +20,13 @@ See details for more information.}
 \code{NULL}, invisibly. Gives an error if a name is reserved.
 }
 \description{
-The Monte Carlo samples are stored together with the internal columns \code{id}, \code{id_coalition} and \code{w}.
-The \code{categorical} approach also uses \code{N}, \code{joint_prob}, \code{id_all}, \code{prob}, \code{marg_prob}, \code{cond_prob} and
-\verb{<feature>_conditioned}, the regression approaches use \code{y_hat}, and the \code{regression_surrogate} approach uses
-\verb{mask_<feature>}. The data.table special symbols \code{.SD}, \code{.N} and \code{.I} cannot be used as column names either.
-A feature with one of these names would clash with them.
+A feature must not have the same name as one of the internal columns, as it would clash with it.
+The reserved names are
+\itemize{
+\item \code{.SD}, \code{.N} and \code{.I} (data.table special symbols),
+\item \code{id}, \code{id_coalition} and \code{w} for the Monte Carlo approaches,
+\item \code{N}, \code{joint_prob}, \code{id_all}, \code{prob}, \code{marg_prob}, \code{cond_prob} and \verb{<feature>_conditioned} for \code{categorical},
+\item \code{y_hat} for the regression approaches, and \verb{mask_<feature>} for \code{regression_surrogate}.
+}
 }
 \keyword{internal}

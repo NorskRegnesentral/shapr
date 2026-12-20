@@ -659,11 +659,12 @@ check_reserved_shap_names <- function(shap_names, type) {
 
 #' Check That No Feature Uses a Name Reserved for Internal Columns
 #'
-#' The Monte Carlo samples are stored together with the internal columns `id`, `id_coalition` and `w`.
-#' The `categorical` approach also uses `N`, `joint_prob`, `id_all`, `prob`, `marg_prob`, `cond_prob` and
-#' `<feature>_conditioned`, the regression approaches use `y_hat`, and the `regression_surrogate` approach uses
-#' `mask_<feature>`. The data.table special symbols `.SD`, `.N` and `.I` cannot be used as column names either.
-#' A feature with one of these names would clash with them.
+#' A feature must not have the same name as one of the internal columns, as it would clash with it.
+#' The reserved names are
+#' - `.SD`, `.N` and `.I` (data.table special symbols),
+#' - `id`, `id_coalition` and `w` for the Monte Carlo approaches,
+#' - `N`, `joint_prob`, `id_all`, `prob`, `marg_prob`, `cond_prob` and `<feature>_conditioned` for `categorical`,
+#' - `y_hat` for the regression approaches, and `mask_<feature>` for `regression_surrogate`.
 #'
 #' @param feature_names Character vector. The names of the features.
 #'
@@ -673,28 +674,30 @@ check_reserved_shap_names <- function(shap_names, type) {
 #'
 #' @keywords internal
 check_reserved_feature_names <- function(feature_names, approach) {
-  is_regression <- grepl("^regression_", approach)
-  reserved_names <- c(
-    ".SD", ".N", ".I",
-    if (any(!is_regression)) c("id", "id_coalition", "w"),
-    if ("categorical" %in% approach) c("N", "joint_prob", "id_all", "prob", "marg_prob", "cond_prob"),
-    if (any(is_regression)) "y_hat"
-  )
-  # Some internal column names are derived from the feature names
-  derived_names <- c(
-    if ("categorical" %in% approach) paste0(feature_names, "_conditioned"),
-    if ("regression_surrogate" %in% approach) paste0("mask_", feature_names)
-  )
-  used_reserved_names <- intersect(feature_names, c(reserved_names, derived_names))
-  if (length(used_reserved_names) > 0) {
+  is_regression <- any(grepl("^regression_", approach))
+
+  reserved_names <- c(".SD", ".N", ".I")
+  if (!is_regression) {
+    reserved_names <- c(reserved_names, "id", "id_coalition", "w")
+  }
+  if ("categorical" %in% approach) {
     reserved_names <- c(
-      reserved_names,
-      if ("categorical" %in% approach) "<feature>_conditioned",
-      if ("regression_surrogate" %in% approach) "mask_<feature>"
+      reserved_names, "N", "joint_prob", "id_all", "prob", "marg_prob", "cond_prob",
+      paste0(feature_names, "_conditioned")
     )
+  }
+  if (is_regression) {
+    reserved_names <- c(reserved_names, "y_hat")
+  }
+  if ("regression_surrogate" %in% approach) {
+    reserved_names <- c(reserved_names, paste0("mask_", feature_names))
+  }
+
+  used_reserved_names <- intersect(feature_names, reserved_names)
+  if (length(used_reserved_names) > 0) {
     cli::cli_abort(c(
-      "With {.arg approach} {.val {unique(approach)}}, features must not be named {.or {.val {reserved_names}}}.",
-      "i" = "These names are used for internal columns. Please rename {.val {used_reserved_names}}."
+      "With {.arg approach} {.val {unique(approach)}}, features must not be named {.or {.val {used_reserved_names}}}.",
+      "i" = "These names are used for internal columns. Please rename the features."
     ))
   }
   return(invisible(NULL))

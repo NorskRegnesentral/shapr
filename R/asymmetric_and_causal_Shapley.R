@@ -183,7 +183,8 @@ create_marginal_data_cat <- function(n_MC_samples,
   dt_valid_coal_marg_prob[, prob := prob / sum(prob), by = id] # Make prob sum to 1 for each explicand
   data.table::setkey(dt_valid_coal_marg_prob, "id") # Set id to key so id is in increasing order
 
-  # Sample n_MC_samples from the valid coalitions using the marginal probabilities and extract the Sbar columns
+  # Sample n_MC_samples from the valid coalitions using the marginal probabilities and extract the Sbar columns.
+  # env inserts the value of n_MC_samples, which a feature with that name would otherwise mask.
   dt_return <-
     dt_valid_coal_marg_prob[, .SD[sample(.N, n_MC_samples, replace = TRUE, prob = prob)],
       by = id, env = list(n_MC_samples = n_MC_samples)
@@ -472,6 +473,7 @@ prepare_data_causal <- function(internal, index_features = NULL, ...) {
           # These approaches produce weighted MC samples; they do not necessarily generate n_MC_samples samples.
           # Ensure n_MC_samples by weighted resampling (with replacement) those ids that do not have n_MC_samples.
           n_samp_now <- internal_copy$parameters$n_MC_samples
+          # env inserts the value of n_samp_now, which a feature with that name would otherwise mask
           dt_new <-
             dt_new[, .SD[if (.N == n_samp_now) seq(.N) else sample(.N, n_samp_now, replace = TRUE, prob = w)],
               by = id, env = list(n_samp_now = n_samp_now)
