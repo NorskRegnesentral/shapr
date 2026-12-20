@@ -443,7 +443,7 @@ explanation_sym_con[["gaussian"]] <- explain(
   confounding = NULL # Default value
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:09:43 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:04:45 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -460,7 +460,7 @@ explanation_sym_con[["gaussian"]] <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 7
 #> • Number of observations to explain: 144
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1e48bb55.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b82dd76b80.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -479,7 +479,7 @@ explanation_sym_con[["gaussian"]] <- explain(
 #> ── Iteration 4 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 70 of 128 coalitions, 24 new.
 #> ℹ Coalitions split into 24 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 23.3 seconds.
+#> ✔ `shapr::explain()` finished in 24.9 seconds.
 
 explanation_sym_con[["ctree"]] <- explain(
   model = model,
@@ -494,7 +494,7 @@ explanation_sym_con[["ctree"]] <- explain(
   confounding = NULL # Default value
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:10:07 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:05:10 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -509,7 +509,7 @@ explanation_sym_con[["ctree"]] <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 7
 #> • Number of observations to explain: 144
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e110cacbe3.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b8184366d3.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -536,7 +536,7 @@ explanation_sym_con[["ctree"]] <- explain(
 #> ── Iteration 6 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 108 of 128 coalitions, 14 new.
 #> ℹ Coalitions split into 10 batches (mean 1.4 per batch).
-#> ✔ `shapr::explain()` finished in 2 minutes, 3.1 seconds.
+#> ✔ `shapr::explain()` finished in 2 minutes, 0.8 seconds.
 
 explanation_sym_con[["xgboost"]] <- explain(
   model = model,
@@ -551,7 +551,7 @@ explanation_sym_con[["xgboost"]] <- explain(
   confounding = NULL # Default value
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:12:10 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:07:11 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -565,7 +565,7 @@ explanation_sym_con[["xgboost"]] <- explain(
 #> • Procedure: Iterative
 #> • Number of feature-wise Shapley values: 7
 #> • Number of observations to explain: 144
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e12cd0bf84.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b81aa5fe1.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -596,7 +596,7 @@ explanation_sym_con[["xgboost"]] <- explain(
 #> ── Iteration 7 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 114 of 128 coalitions, 4 new.
 #> ℹ Coalitions split into 4 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 37.6 seconds.
+#> ✔ `shapr::explain()` finished in 18.9 seconds.
 ```
 
 We can then look at the $`\operatorname{MSE}_v`$ evaluation scores to
@@ -607,9 +607,9 @@ clearly the fastest approach.
 
 print_MSEv_scores_and_time(explanation_sym_con)
 #>             MSEv MSEv_sd Time (secs)
-#> gaussian 1093465   71390       23.32
-#> ctree    1060934   63108      123.14
-#> xgboost  1090931   58988       37.57
+#> gaussian 1093465   71390       24.92
+#> ctree    1060934   63108      120.80
+#> xgboost  1090931   58988       18.92
 ```
 
 We can then plot the Shapley values for the six explicands chosen above.
@@ -659,7 +659,7 @@ explanation_asym_con[["gaussian"]] <- explain(
   confounding = NULL # Default value
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:12:51 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:07:32 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under
@@ -676,13 +676,13 @@ explanation_asym_con[["gaussian"]] <- explain(
 #> • Number of observations to explain: 144
 #> • Number of asymmetric coalitions: 20
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e13f775992.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b867af29ad.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 20 of 20 coalitions.
 #> ℹ Coalitions split into 18 batches (mean 1.1 per batch).
-#> ✔ `shapr::explain()` finished in 3 seconds.
+#> ✔ `shapr::explain()` finished in 5 seconds.
 
 explanation_asym_con[["ctree"]] <- explain(
   model = model,
@@ -697,7 +697,7 @@ explanation_asym_con[["ctree"]] <- explain(
   confounding = NULL # Default value
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:12:54 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:07:37 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #>
@@ -712,13 +712,13 @@ explanation_asym_con[["ctree"]] <- explain(
 #> • Number of observations to explain: 144
 #> • Number of asymmetric coalitions: 20
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e141d95bee.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b8284c92ac.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 20 of 20 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 2 per batch).
-#> ✔ `shapr::explain()` finished in 18.2 seconds.
+#> ✔ `shapr::explain()` finished in 15.8 seconds.
 
 explanation_asym_con[["xgboost"]] <- explain(
   model = model,
@@ -733,7 +733,7 @@ explanation_asym_con[["xgboost"]] <- explain(
   confounding = NULL # Default value
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:13:12 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:07:53 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #>
@@ -747,13 +747,13 @@ explanation_asym_con[["xgboost"]] <- explain(
 #> • Number of observations to explain: 144
 #> • Number of asymmetric coalitions: 20
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e122ccb94e.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b82ef7cf2a.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 20 of 20 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 2 per batch).
-#> ✔ `shapr::explain()` finished in 2.3 seconds.
+#> ✔ `shapr::explain()` finished in 1.3 second.
 ```
 
 The asymmetric conditional procedure was faster in this example. It used
@@ -765,9 +765,9 @@ but stopped after $`70`$ with the `gaussian` approach.
 
 print_MSEv_scores_and_time(explanation_asym_con)
 #>            MSEv MSEv_sd Time (secs)
-#> gaussian 340201   38237        3.02
-#> ctree    283014   32301       18.17
-#> xgboost  321763   39778        2.34
+#> gaussian 340201   38237        4.95
+#> ctree    283014   32301       15.80
+#> xgboost  321763   39778        1.32
 
 # Compare the coalition limits for the two procedures.
 explanation_sym_con$gaussian$internal$parameters$max_n_coalitions
@@ -911,7 +911,7 @@ explanation_sym_marg[["gaussian"]] <- explain(
   confounding = TRUE
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:13:19 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:07:56 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -931,7 +931,7 @@ explanation_sym_marg[["gaussian"]] <- explain(
 #> • Causal ordering: {trend, cosyear, sinyear, temp, atemp, windspeed, hum}
 #> • Components with confounding: {trend, cosyear, sinyear, temp, atemp, windspeed,
 #> hum}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e172f60f2f.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b8c8db89.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -946,7 +946,7 @@ explanation_sym_marg[["gaussian"]] <- explain(
 #> ── Iteration 3 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 46 of 128 coalitions, 20 new.
 #> ℹ Coalitions split into 20 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 17.3 seconds.
+#> ✔ `shapr::explain()` finished in 18.7 seconds.
 
 # Here we sample from the marginals of the training data
 explanation_sym_marg[["independence_marg"]] <- explain(
@@ -962,7 +962,7 @@ explanation_sym_marg[["independence_marg"]] <- explain(
   confounding = TRUE
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:13:36 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:08:15 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -980,7 +980,7 @@ explanation_sym_marg[["independence_marg"]] <- explain(
 #> • Causal ordering: {trend, cosyear, sinyear, temp, atemp, windspeed, hum}
 #> • Components with confounding: {trend, cosyear, sinyear, temp, atemp, windspeed,
 #> hum}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e175590b14.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b861e8a496.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -995,7 +995,7 @@ explanation_sym_marg[["independence_marg"]] <- explain(
 #> ── Iteration 3 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 46 of 128 coalitions, 20 new.
 #> ℹ Coalitions split into 10 batches (mean 2 per batch).
-#> ✔ `shapr::explain()` finished in 15.7 seconds.
+#> ✔ `shapr::explain()` finished in 18.7 seconds.
 
 # Here we use the conditional Shapley value framework with the `independence`
 # approach
@@ -1009,7 +1009,7 @@ explanation_sym_marg[["independence_con"]] <- explain(
   approach = "independence"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:13:52 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:08:34 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -1024,7 +1024,7 @@ explanation_sym_marg[["independence_con"]] <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 7
 #> • Number of observations to explain: 144
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e157053997.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b8710e9258.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -1039,7 +1039,7 @@ explanation_sym_marg[["independence_con"]] <- explain(
 #> ── Iteration 3 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 46 of 128 coalitions, 20 new.
 #> ℹ Coalitions split into 10 batches (mean 2 per batch).
-#> ✔ `shapr::explain()` finished in 21.5 seconds.
+#> ✔ `shapr::explain()` finished in 19 seconds.
 ```
 
 We can look at the beeswarm plots
@@ -1048,9 +1048,9 @@ We can look at the beeswarm plots
 
 print_MSEv_scores_and_time(explanation_sym_marg)
 #>                      MSEv MSEv_sd Time (secs)
-#> gaussian          1396383  109134       17.30
-#> independence_marg 1390794  107977       15.69
-#> independence_con  1390287  107899       21.55
+#> gaussian          1396383  109134       18.73
+#> independence_marg 1390794  107977       18.73
+#> independence_con  1390287  107899       19.03
 
 plot_beeswarms(explanation_sym_marg, title = "Symmetric marginal Shapley values")
 ```
@@ -1102,7 +1102,7 @@ explanation_sym_cau[["gaussian"]] <- explain(
   exact = TRUE
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:14:16 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:08:54 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -1121,13 +1121,13 @@ explanation_sym_cau[["gaussian"]] <- explain(
 #> • Number of observations to explain: 144
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e113580f28.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b87e407359.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 128 of 128 coalitions.
 #> ℹ Coalitions split into 126 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 56.8 seconds.
+#> ✔ `shapr::explain()` finished in 56.7 seconds.
 
 # Look at the sampling steps for the third coalition (S = {2})
 explanation_sym_cau$gaussian$internal$iter_list[[1]]$S_causal_steps_strings$id_coalition_3
@@ -1147,7 +1147,7 @@ explanation_sym_cau[["copula"]] <- explain(
   confounding = c(FALSE, TRUE, FALSE)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:15:12 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:09:51 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 128`, and is therefore
@@ -1166,7 +1166,7 @@ explanation_sym_cau[["copula"]] <- explain(
 #> • Number of observations to explain: 144
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e17fad8b99.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b85a9e00a.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -1181,15 +1181,15 @@ explanation_sym_cau[["copula"]] <- explain(
 #> ── Iteration 3 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 46 of 128 coalitions, 20 new.
 #> ℹ Coalitions split into 20 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 52 seconds.
+#> ✔ `shapr::explain()` finished in 44.7 seconds.
 ```
 
 ``` r
 
 print_MSEv_scores_and_time(explanation_sym_cau)
 #>             MSEv MSEv_sd Time (secs)
-#> gaussian 1147000   83388       56.75
-#> copula   1164823   86140       51.95
+#> gaussian 1147000   83388       56.72
+#> copula   1164823   86140       44.70
 plot_beeswarms(explanation_sym_cau, title = "Symmetric causal Shapley values")
 ```
 
@@ -1218,7 +1218,7 @@ explanation_asym_cau[["gaussian"]] <- explain(
   confounding = c(FALSE, TRUE, FALSE)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:16:06 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:10:37 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under
@@ -1236,13 +1236,13 @@ explanation_asym_cau[["gaussian"]] <- explain(
 #> • Number of asymmetric coalitions: 20
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e12530fbd8.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b82a202b2d.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 20 of 20 coalitions.
 #> ℹ Coalitions split into 18 batches (mean 1.1 per batch).
-#> ✔ `shapr::explain()` finished in 4 seconds.
+#> ✔ `shapr::explain()` finished in 5.8 seconds.
 
 # Use the copula approach
 explanation_asym_cau[["copula"]] <- explain(
@@ -1258,7 +1258,7 @@ explanation_asym_cau[["copula"]] <- explain(
   confounding = c(FALSE, TRUE, FALSE)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:16:10 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:10:43 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under
@@ -1276,13 +1276,13 @@ explanation_asym_cau[["copula"]] <- explain(
 #> • Number of asymmetric coalitions: 20
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e129462a0e.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b834b6dae7.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 20 of 20 coalitions.
 #> ℹ Coalitions split into 18 batches (mean 1.1 per batch).
-#> ✔ `shapr::explain()` finished in 6 seconds.
+#> ✔ `shapr::explain()` finished in 7.4 seconds.
 
 # Use the vaeac approach
 explanation_asym_cau[["vaeac"]] <- explain(
@@ -1299,7 +1299,7 @@ explanation_asym_cau[["vaeac"]] <- explain(
   confounding = c(FALSE, TRUE, FALSE)
  )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:16:16 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:10:50 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #>
@@ -1315,13 +1315,13 @@ explanation_asym_cau[["vaeac"]] <- explain(
 #> • Number of asymmetric coalitions: 20
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1fabdae2.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b842a3786b.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 20 of 20 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 2 per batch).
-#> ✔ `shapr::explain()` finished in 9 minutes, 41.1 seconds.
+#> ✔ `shapr::explain()` finished in 6 minutes, 52.1 seconds.
 ```
 
 We can look at the elapsed time. See the [implementation
@@ -1331,7 +1331,7 @@ details](#Implementation_details) for an explanation.
 
 print_time(explanation_asym_cau)
 #>      gaussian copula  vaeac
-#> [1,]   4.0138 6.0179 581.08
+#> [1,]   5.8048 7.3534 412.05
 ```
 
 We can then plot the beeswarm plots.
@@ -1684,7 +1684,7 @@ explanation_n_coal[["sym_cau_gaussian_64"]] <- explain(
   max_n_coalitions = 64 # Instead of 128
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:26:06 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:17:48 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under
@@ -1701,7 +1701,7 @@ explanation_n_coal[["sym_cau_gaussian_64"]] <- explain(
 #> • Number of observations to explain: 144
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp, atemp, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e13562f22c.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b85424415e.rds'
 #>
 #> ── Iterative computation started ──
 #>
@@ -1728,14 +1728,14 @@ explanation_n_coal[["sym_cau_gaussian_64"]] <- explain(
 #> ── Iteration 6 ──────────────────────────────────────────────────────────────────────
 #> ℹ Using 64 of 128 coalitions, 6 new.
 #> ℹ Coalitions split into 6 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 48.2 seconds.
+#> ✔ `shapr::explain()` finished in 37.3 seconds.
 
 # Look at the times
 explanation_n_coal[["sym_cau_gaussian_all_128"]] <- explanation_sym_cau$gaussian
 explanation_n_coal[["asym_cau_gaussian_all_20"]] <- explanation_asym_cau$gaussian
 print_time(explanation_n_coal)
 #>      sym_cau_gaussian_64 sym_cau_gaussian_all_128 asym_cau_gaussian_all_20
-#> [1,]              48.181                   56.751                   4.0138
+#> [1,]              37.256                   56.725                   5.8048
 ```
 
 We can then plot the beeswarm plots and the Shapley values for the six
@@ -1822,7 +1822,7 @@ explanation_group_gaussian[["symmetric_marginal"]] <-
     iterative = FALSE
   )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:27:00 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:18:28 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 64`, and is therefore
@@ -1843,13 +1843,13 @@ explanation_group_gaussian[["symmetric_marginal"]] <-
 #> • Number of observations to explain: 144
 #> • Causal ordering: {trend, cosyear, sinyear, temp_group, windspeed, hum}
 #> • Components with confounding: {trend, cosyear, sinyear, temp_group, windspeed, hum}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e16528c9b8.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b8374b7e96.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 64 of 64 coalitions.
 #> ℹ Coalitions split into 62 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 14.3 seconds.
+#> ✔ `shapr::explain()` finished in 17.9 seconds.
 
 explanation_group_gaussian[["symmetric_conditional"]] <-
   explain(
@@ -1867,7 +1867,7 @@ explanation_group_gaussian[["symmetric_conditional"]] <-
     iterative = FALSE
   )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:27:14 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:18:46 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 64`, and is therefore
@@ -1886,13 +1886,13 @@ explanation_group_gaussian[["symmetric_conditional"]] <-
 #> • Feature groups: trend: {"trend"}; cosyear: {"cosyear"}; sinyear: {"sinyear"};
 #> temp_group: {"temp", "atemp"}; windspeed: {"windspeed"}; hum: {"hum"}
 #> • Number of observations to explain: 144
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1f38b8db.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b82ddfc3e5.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 64 of 64 coalitions.
 #> ℹ Coalitions split into 62 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 8.5 seconds.
+#> ✔ `shapr::explain()` finished in 15.3 seconds.
 
 explanation_group_gaussian[["asymmetric_conditional"]] <-
   explain(
@@ -1910,7 +1910,7 @@ explanation_group_gaussian[["asymmetric_conditional"]] <-
     iterative = FALSE
   )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:27:23 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:19:01 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under
@@ -1929,13 +1929,13 @@ explanation_group_gaussian[["asymmetric_conditional"]] <-
 #> • Number of observations to explain: 144
 #> • Number of asymmetric coalitions: 12
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp_group, windspeed, hum}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e1aa70d84.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b8607000cb.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 12 of 12 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.2 per batch).
-#> ✔ `shapr::explain()` finished in 1.7 second.
+#> ✔ `shapr::explain()` finished in 2.8 seconds.
 
 explanation_group_gaussian[["symmetric_causal"]] <-
   explain(
@@ -1953,7 +1953,7 @@ explanation_group_gaussian[["symmetric_causal"]] <-
     iterative = FALSE
   )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:27:25 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:19:04 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 64`, and is therefore
@@ -1974,13 +1974,13 @@ explanation_group_gaussian[["symmetric_causal"]] <-
 #> • Number of observations to explain: 144
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp_group, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e153cbfb3e.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b8296b081d.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 64 of 64 coalitions.
 #> ℹ Coalitions split into 62 batches (mean 1 per batch).
-#> ✔ `shapr::explain()` finished in 27.4 seconds.
+#> ✔ `shapr::explain()` finished in 24.9 seconds.
 
 explanation_group_gaussian[["asymmetric_causal"]] <-
   explain(
@@ -1998,7 +1998,7 @@ explanation_group_gaussian[["asymmetric_causal"]] <-
     iterative = FALSE
   )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-18 12:27:52 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 19:19:28 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under
@@ -2018,20 +2018,20 @@ explanation_group_gaussian[["asymmetric_causal"]] <-
 #> • Number of asymmetric coalitions: 12
 #> • Causal ordering: {trend}, {cosyear, sinyear}, {temp_group, windspeed, hum}
 #> • Components with confounding: {cosyear, sinyear}
-#> • Computations (temporary) saved at: '/tmp/RtmpAFPW2q/shapr_obj_2f52e15313d857.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpPrjTfh/shapr_obj_c33b82d95753b.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 12 of 12 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.2 per batch).
-#> ✔ `shapr::explain()` finished in 2.6 seconds.
+#> ✔ `shapr::explain()` finished in 3.6 seconds.
 
 # Look at the elapsed times (symmetric takes the longest time)
 print_time(explanation_group_gaussian)
 #>      symmetric_marginal symmetric_conditional asymmetric_conditional
-#> [1,]             14.269                 8.521                 1.6697
+#> [1,]              17.88                15.259                 2.7853
 #>      symmetric_causal asymmetric_causal
-#> [1,]           27.384            2.5569
+#> [1,]           24.902            3.5545
 ```
 
 We can then make the beeswarm plots and Shapley value plots for the six

@@ -231,7 +231,7 @@ explanation_list$MC_empirical <- explain(
   seed = 1
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:46 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:11 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -244,12 +244,13 @@ explanation_list$MC_empirical <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699026725e82.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b626011ea.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 3.7 seconds.
 ```
 
 #### Linear regression model
@@ -268,7 +269,7 @@ explanation_list$sep_lm <- explain(
   regression.model = parsnip::linear_reg()
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:52 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:15 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -280,12 +281,13 @@ explanation_list$sep_lm <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906398e879.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b1be1cf43.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 ```
 
 A linear model is often not flexible enough to properly model the
@@ -349,7 +351,7 @@ explanation_list$sep_pcr <- explain(
   }
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:53 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:28 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -361,12 +363,13 @@ explanation_list$sep_pcr <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990562cd5d9.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4cab4af2.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.8 seconds.
 ```
 
 Second, we apply a pre-processing step that computes the basis
@@ -387,7 +390,7 @@ explanation_list$sep_splines <- explain(
   }
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:54 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:29 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -399,12 +402,13 @@ explanation_list$sep_splines <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907779ce83.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b776cfd92.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.8 seconds.
 ```
 
 Finally, we provide an example where we include interactions between the
@@ -461,7 +465,7 @@ explanation_list$sep_recipe_example <- explain(
   regression.recipe_func = regression.recipe_func
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:55 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:30 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -473,12 +477,13 @@ explanation_list$sep_recipe_example <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990728ad604.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4a930331.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 1.2 second.
 ```
 
 We can examine the $`\operatorname{MSE}_v`$ evaluation scores, and we
@@ -500,11 +505,11 @@ plot_MSEv_scores(explanation_list, method_line = "MC_empirical")
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list)
 #>                      MSEv Time
-#> MC_empirical       188.54 6.38
-#> sep_lm             715.79 0.69
-#> sep_pcr            761.31 0.89
-#> sep_splines        179.15 0.91
-#> sep_recipe_example 680.72 1.35
+#> MC_empirical       188.54 3.69
+#> sep_lm             715.79 0.73
+#> sep_pcr            761.31 0.82
+#> sep_splines        179.15 0.84
+#> sep_recipe_example 680.72 1.25
 ```
 
 #### Other regression models
@@ -517,11 +522,12 @@ decision tree model. We use `set_engine("rpart")` to specify that we
 want to use the implementation in the `rpart` package, and we use
 `set_mode("regression")` to specify that we are doing regression. The
 `tidymodels` framework uses the default hyperparameter values set in
-`rpart` when we do not specify them. By searching for “decision tree” in
-the [list of tidymodels](https://www.tidymodels.org/find/parsnip/), we
-see that the default hyperparameter values for the
-[`decision_tree_rpart`](https://parsnip.tidymodels.org//reference/details_decision_tree_rpart.html)
-model are `tree_depth = 30`, `min_n = 2`, and `cost_complexity = 0.01`.
+`rpart` when we do not specify them. For the [`rpart`
+engine](https://parsnip.tidymodels.org/reference/details_decision_tree_rpart.html),
+these defaults correspond to `tree_depth = 30`, `min_n = 20`, and
+`cost_complexity = 0.01`. The `min_n` parameter corresponds to
+`minsplit` in `rpart`, the minimum number of observations a node must
+contain before the tree can split it.
 
 ``` r
 
@@ -542,7 +548,7 @@ explanation_list$sep_tree_stump <- explain(
   )
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:57 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:32 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -554,12 +560,13 @@ explanation_list$sep_tree_stump <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990366f368a.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b53543959.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 
 # Decision tree with default parameters
 explanation_list$sep_tree_default <- explain(
@@ -572,7 +579,7 @@ explanation_list$sep_tree_default <- explain(
   regression.model = parsnip::decision_tree(engine = "rpart", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:57 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:32 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -584,12 +591,13 @@ explanation_list$sep_tree_default <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699010f0423a.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b65fad448.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 ```
 
 We can also set
@@ -616,13 +624,13 @@ plot_MSEv_scores(explanation_list, method_line = "MC_empirical")
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list)
 #>                      MSEv Time
-#> MC_empirical       188.54 6.38
-#> sep_lm             715.79 0.69
-#> sep_pcr            761.31 0.89
-#> sep_splines        179.15 0.91
-#> sep_recipe_example 680.72 1.35
-#> sep_tree_stump     196.95 0.77
-#> sep_tree_default   190.77 0.79
+#> MC_empirical       188.54 3.69
+#> sep_lm             715.79 0.73
+#> sep_pcr            761.31 0.82
+#> sep_splines        179.15 0.84
+#> sep_recipe_example 680.72 1.25
+#> sep_tree_stump     196.95 0.72
+#> sep_tree_default   190.77 0.71
 ```
 
 #### Cross-validation
@@ -633,10 +641,10 @@ To do this, we need to specify three things:
 1.  In `regression.model`, we need to specify which parameters to tune
     in the model. We do this by setting the parameter equal to
     [`hardhat::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
-    For example, if we want to tune the `tree_depth` parameter in the
+    For example, if we want to tune the `min_n` parameter in the
     [`parsnip::decision_tree`](https://parsnip.tidymodels.org/reference/decision_tree.html)
     model while using default parameters for the other parameters, then
-    we set `parsnip::decision_tree(tree_depth = hardhat::tune())`.
+    we set `parsnip::decision_tree(min_n = hardhat::tune())`.
 2.  In `regression.tune_values`, we must provide either a data.frame
     (can also be a data.table or tibble) containing the possible
     hyperparameter values or a function that takes in the training data
@@ -648,11 +656,9 @@ To do this, we need to specify three things:
     `mtry` parameter in `ranger` (random forest). The column names of
     `regression.tune_values` (or the output if it is a function) must
     match the tunable hyperparameters specified in `regression.model`.
-    For the example above, `regression.tune_values` must be a one-column
-    data.frame with the column name `tree_depth`. We can either manually
-    specify the hyperparameter values or use the `dials` package, e.g.,
-    `dials::grid_regular(dials::tree_depth(), levels = 5)`. Or it can be
-    a function that outputs a data.frame on the same form.
+    For the decision tree above, the grid must have a single column
+    named `min_n`. We can specify the values manually or generate them
+    with `dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)`.
 3.  Specifying the `regression.vfold_cv_para` parameter is optional. If
     used, then `regression.vfold_cv_para` must be a list specifying the
     parameters to send to the cross-validation function
@@ -674,28 +680,24 @@ and
 ``` r
 
 # Possible ways to define the `regression.tune_values` object.
-# function(x) dials::grid_regular(dials::tree_depth(), levels = 4)
-dials::grid_regular(dials::tree_depth(), levels = 4)
-data.table::data.table(tree_depth = c(1, 5, 10, 15)) # Can also use data.frame or tibble
+# function(x) dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)
+dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)
+data.table::data.table(min_n = c(5, 10, 15, 20)) # Can also use data.frame or tibble
 
-# For several features
-# function(x) dials::grid_regular(dials::tree_depth(), dials::cost_complexity(), levels = 3)
-dials::grid_regular(dials::tree_depth(), dials::cost_complexity(), levels = 3)
-expand.grid(tree_depth = c(1, 3, 5), cost_complexity = c(0.001, 0.05, 0.01))
+# For several hyperparameters
+# function(x) dials::grid_regular(dials::min_n(), dials::cost_complexity(), levels = 3)
+dials::grid_regular(dials::min_n(), dials::cost_complexity(), levels = 3)
+expand.grid(min_n = c(5, 10, 20), cost_complexity = c(0.001, 0.01, 0.1))
 ```
 
-We will now demonstrate how to use cross-validation to fine-tune the
-separate decision tree regression method. In the following examples, we
-consider two versions. In the first example, we use cross-validation to
-tune the `tree_depth` parameter using the
-[`dials::grid_regular()`](https://dials.tidymodels.org/reference/grid_regular.html)
-function. In the second example, we tune both the `tree_depth` and
-`cost_complexity` parameters, but we will manually specify the possible
-hyperparameter values this time.
+For the decision tree, we first tune `min_n` using a grid generated by
+[`dials::grid_regular()`](https://dials.tidymodels.org/reference/grid_regular.html).
+We then tune `min_n` and `cost_complexity` together using a manually
+specified grid.
 
 ``` r
 
-# Decision tree with cross-validated depth (default values for other parameters)
+# Tune the minimum number of observations needed to split a node
 explanation_list$sep_tree_cv <- explain(
   model = model,
   x_explain = x_explain,
@@ -704,13 +706,13 @@ explanation_list$sep_tree_cv <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = parsnip::decision_tree(
-    tree_depth = hardhat::tune(), engine = "rpart", mode = "regression"
+    min_n = hardhat::tune(), engine = "rpart", mode = "regression"
   ),
-  regression.tune_values = dials::grid_regular(dials::tree_depth(), levels = 4),
+  regression.tune_values = dials::grid_regular(dials::min_n(c(5, 20)), levels = 4),
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:24:59 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:34 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -722,15 +724,15 @@ explanation_list$sep_tree_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906c6b5abd.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4f32140d.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 19.1 seconds.
 
-# Use trees with cross-validation on the depth and cost complexity. Manually set the
-# values.
+# Tune both the minimum split size and cost complexity
 explanation_list$sep_tree_cv_2 <- explain(
   model = model,
   x_explain = x_explain,
@@ -739,17 +741,17 @@ explanation_list$sep_tree_cv_2 <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = parsnip::decision_tree(
-    tree_depth = hardhat::tune(),
+    min_n = hardhat::tune(),
     cost_complexity = hardhat::tune(),
     engine = "rpart",
     mode = "regression"
   ),
   regression.tune_values =
-    expand.grid(tree_depth = c(1, 3, 5), cost_complexity = c(0.001, 0.01, 0.1)),
+    expand.grid(min_n = c(5, 10, 20), cost_complexity = c(0.001, 0.01, 0.1)),
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:25:19 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:01:53 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -761,24 +763,22 @@ explanation_list$sep_tree_cv_2 <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699031dd899.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b7c077f9c.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 35.9 seconds.
 ```
 
-We also include one example with a random forest model where the tunable
-hyperparameter `mtry` depends on the coalition size. Thus,
-`regression.tune_values` must be a function that returns a data.frame
-where the hyperparameter values for `mtry` will change based on the
-coalition size. If we do not let `regression.tune_values` be a function,
-then `tidymodels` will crash for any `mtry` higher than 1. Furthermore,
-by setting letting `"vS_details" %in% verbose`, we receive messages with
-the results of the cross-validation procedure run within `shapr`. Note
-that the tested hyperparameter value combinations change based on the
-coalition size.
+For the random forest, we keep the default of 500 trees and tune two
+parameters that control how the trees split: the number of features
+considered at each split (`mtry`) and the minimum node size (`min_n`).
+Since `mtry` cannot exceed the number of features in the coalition, we
+use a function to generate a separate grid for each coalition. We
+include `"vS_details"` in `verbose` to display the cross-validation
+results.
 
 ``` r
 
@@ -793,7 +793,7 @@ explanation_list$sep_rf <- explain(
   regression.model = parsnip::rand_forest(engine = "ranger", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:25:57 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:02:28 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -805,12 +805,13 @@ explanation_list$sep_rf <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902990371b.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b5e679186.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 1.2 second.
 
 # Using random forest with parameters tuned by cross-validation
 explanation_list$sep_rf_cv <- explain(
@@ -819,19 +820,19 @@ explanation_list$sep_rf_cv <- explain(
   x_train = x_train,
   phi0 = p0,
   seed = 1,
-  verbose = c("basic","vS_details"), # To get printouts
+  verbose = c("basic", "vS_details"), # To get printouts
   approach = "regression_separate",
   regression.model = parsnip::rand_forest(
-    mtry = hardhat::tune(), trees = hardhat::tune(), engine = "ranger", mode = "regression"
+    mtry = hardhat::tune(), min_n = hardhat::tune(), engine = "ranger", mode = "regression"
   ),
   regression.tune_values =
     function(x) {
-      dials::grid_regular(dials::mtry(c(1, ncol(x))), dials::trees(c(50, 750)), levels = 3)
+      expand.grid(mtry = seq_len(ncol(x)), min_n = c(5, 10, 20))
     },
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:25:58 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:02:30 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -843,12 +844,12 @@ explanation_list$sep_rf_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969905d2d4365.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b7855eb28.rds'
 #>
 #> ── Additional details about the regression model
 #> Random Forest Model Specification (regression)
 #>
-#> Main Arguments: mtry = hardhat::tune() trees = hardhat::tune()
+#> Main Arguments: mtry = hardhat::tune() min_n = hardhat::tune()
 #>
 #> Computational engine: ranger
 #>
@@ -860,128 +861,123 @@ explanation_list$sep_rf_cv <- explain(
 #> ── Extra info about the tuning of the regression model ──
 #>
 #> ── Top 6 best configs for  v(1 4) (using 5-fold CV)
-#> #1: mtry = 1 trees = 750 rmse = 28.79 rmse_std_err = 2.62
-#> #2: mtry = 1 trees = 400 rmse = 28.95 rmse_std_err = 2.52
-#> #3: mtry = 2 trees = 50 rmse = 29.00 rmse_std_err = 2.20
-#> #4: mtry = 1 trees = 50 rmse = 29.07 rmse_std_err = 2.67
-#> #5: mtry = 2 trees = 400 rmse = 29.44 rmse_std_err = 2.38
-#> #6: mtry = 2 trees = 750 rmse = 29.47 rmse_std_err = 2.37
+#> #1: mtry = 1 min_n = 20 rmse = 28.09 rmse_std_err = 2.54
+#> #2: mtry = 2 min_n = 20 rmse = 28.49 rmse_std_err = 2.12
+#> #3: mtry = 1 min_n = 10 rmse = 28.60 rmse_std_err = 2.68
+#> #4: mtry = 1 min_n = 5 rmse = 28.86 rmse_std_err = 2.62
+#> #5: mtry = 2 min_n = 10 rmse = 29.03 rmse_std_err = 2.45
+#> #6: mtry = 2 min_n = 5 rmse = 29.37 rmse_std_err = 2.47
 #>
 #> ── Top 6 best configs for  v(2 4) (using 5-fold CV)
-#> #1: mtry = 2 trees = 50 rmse = 21.43 rmse_std_err = 0.93
-#> #2: mtry = 1 trees = 750 rmse = 21.49 rmse_std_err = 0.54
-#> #3: mtry = 2 trees = 400 rmse = 21.55 rmse_std_err = 1.03
-#> #4: mtry = 1 trees = 400 rmse = 21.60 rmse_std_err = 0.57
-#> #5: mtry = 2 trees = 750 rmse = 21.62 rmse_std_err = 1.05
-#> #6: mtry = 1 trees = 50 rmse = 21.70 rmse_std_err = 0.57
+#> #1: mtry = 2 min_n = 5 rmse = 21.34 rmse_std_err = 1.03
+#> #2: mtry = 1 min_n = 5 rmse = 21.60 rmse_std_err = 0.51
+#> #3: mtry = 2 min_n = 10 rmse = 22.35 rmse_std_err = 1.00
+#> #4: mtry = 1 min_n = 10 rmse = 22.51 rmse_std_err = 0.67
+#> #5: mtry = 1 min_n = 20 rmse = 23.42 rmse_std_err = 0.85
+#> #6: mtry = 2 min_n = 20 rmse = 23.62 rmse_std_err = 1.24
 #>
 #> ── Top 6 best configs for  v(1 3) (using 5-fold CV)
-#> #1: mtry = 1 trees = 750 rmse = 22.10 rmse_std_err = 3.09
-#> #2: mtry = 1 trees = 400 rmse = 22.12 rmse_std_err = 3.10
-#> #3: mtry = 2 trees = 50 rmse = 22.20 rmse_std_err = 2.88
-#> #4: mtry = 2 trees = 750 rmse = 22.28 rmse_std_err = 2.86
-#> #5: mtry = 2 trees = 400 rmse = 22.36 rmse_std_err = 2.95
-#> #6: mtry = 1 trees = 50 rmse = 22.40 rmse_std_err = 3.09
+#> #1: mtry = 1 min_n = 10 rmse = 21.84 rmse_std_err = 3.10
+#> #2: mtry = 2 min_n = 10 rmse = 21.95 rmse_std_err = 2.95
+#> #3: mtry = 2 min_n = 20 rmse = 22.06 rmse_std_err = 2.81
+#> #4: mtry = 1 min_n = 20 rmse = 22.11 rmse_std_err = 2.99
+#> #5: mtry = 1 min_n = 5 rmse = 22.11 rmse_std_err = 3.10
+#> #6: mtry = 2 min_n = 5 rmse = 22.25 rmse_std_err = 2.90
 #>
 #> ── Top 6 best configs for  v(3 4) (using 5-fold CV)
-#> #1: mtry = 1 trees = 50 rmse = 22.54 rmse_std_err = 4.16
-#> #2: mtry = 1 trees = 400 rmse = 22.61 rmse_std_err = 4.27
-#> #3: mtry = 1 trees = 750 rmse = 22.63 rmse_std_err = 4.28
-#> #4: mtry = 2 trees = 400 rmse = 23.90 rmse_std_err = 4.12
-#> #5: mtry = 2 trees = 750 rmse = 24.03 rmse_std_err = 4.10
-#> #6: mtry = 2 trees = 50 rmse = 24.74 rmse_std_err = 4.04
+#> #1: mtry = 2 min_n = 20 rmse = 21.32 rmse_std_err = 4.54
+#> #2: mtry = 1 min_n = 20 rmse = 21.90 rmse_std_err = 4.48
+#> #3: mtry = 1 min_n = 10 rmse = 22.04 rmse_std_err = 4.34
+#> #4: mtry = 2 min_n = 10 rmse = 22.35 rmse_std_err = 4.24
+#> #5: mtry = 1 min_n = 5 rmse = 22.69 rmse_std_err = 4.19
+#> #6: mtry = 2 min_n = 5 rmse = 23.97 rmse_std_err = 4.12
 #>
 #> ── Top 6 best configs for  v(2 3) (using 5-fold CV)
-#> #1: mtry = 1 trees = 50 rmse = 17.91 rmse_std_err = 2.19
-#> #2: mtry = 2 trees = 750 rmse = 17.94 rmse_std_err = 2.37
-#> #3: mtry = 1 trees = 400 rmse = 17.98 rmse_std_err = 2.02
-#> #4: mtry = 2 trees = 50 rmse = 18.10 rmse_std_err = 2.46
-#> #5: mtry = 1 trees = 750 rmse = 18.21 rmse_std_err = 2.07
-#> #6: mtry = 2 trees = 400 rmse = 18.25 rmse_std_err = 2.47
+#> #1: mtry = 2 min_n = 5 rmse = 17.96 rmse_std_err = 2.35
+#> #2: mtry = 1 min_n = 5 rmse = 18.13 rmse_std_err = 2.09
+#> #3: mtry = 1 min_n = 10 rmse = 18.20 rmse_std_err = 2.13
+#> #4: mtry = 2 min_n = 10 rmse = 18.51 rmse_std_err = 2.68
+#> #5: mtry = 1 min_n = 20 rmse = 18.96 rmse_std_err = 1.98
+#> #6: mtry = 2 min_n = 20 rmse = 19.05 rmse_std_err = 2.35
 #>
 #> ── Top 3 best configs for  v(3) (using 5-fold CV)
-#> #1: mtry = 1 trees = 50 rmse = 22.88 rmse_std_err = 4.69
-#> #2: mtry = 1 trees = 400 rmse = 22.94 rmse_std_err = 4.72
-#> #3: mtry = 1 trees = 750 rmse = 23.01 rmse_std_err = 4.70
+#> #1: mtry = 1 min_n = 20 rmse = 21.57 rmse_std_err = 5.22
+#> #2: mtry = 1 min_n = 10 rmse = 22.29 rmse_std_err = 4.84
+#> #3: mtry = 1 min_n = 5 rmse = 23.01 rmse_std_err = 4.75
 #>
 #> ── Top 6 best configs for  v(1 2) (using 5-fold CV)
-#> #1: mtry = 1 trees = 400 rmse = 22.40 rmse_std_err = 2.54
-#> #2: mtry = 1 trees = 750 rmse = 22.64 rmse_std_err = 2.65
-#> #3: mtry = 1 trees = 50 rmse = 22.95 rmse_std_err = 2.46
-#> #4: mtry = 2 trees = 50 rmse = 23.38 rmse_std_err = 2.26
-#> #5: mtry = 2 trees = 750 rmse = 23.41 rmse_std_err = 2.53
-#> #6: mtry = 2 trees = 400 rmse = 23.41 rmse_std_err = 2.47
+#> #1: mtry = 1 min_n = 10 rmse = 22.30 rmse_std_err = 2.59
+#> #2: mtry = 1 min_n = 20 rmse = 22.43 rmse_std_err = 2.74
+#> #3: mtry = 2 min_n = 20 rmse = 22.55 rmse_std_err = 2.47
+#> #4: mtry = 1 min_n = 5 rmse = 22.65 rmse_std_err = 2.47
+#> #5: mtry = 2 min_n = 10 rmse = 22.93 rmse_std_err = 2.43
+#> #6: mtry = 2 min_n = 5 rmse = 23.37 rmse_std_err = 2.54
 #>
 #> ── Top 3 best configs for  v(4) (using 5-fold CV)
-#> #1: mtry = 1 trees = 400 rmse = 32.32 rmse_std_err = 4.28
-#> #2: mtry = 1 trees = 750 rmse = 32.39 rmse_std_err = 4.26
-#> #3: mtry = 1 trees = 50 rmse = 32.52 rmse_std_err = 4.35
+#> #1: mtry = 1 min_n = 10 rmse = 32.37 rmse_std_err = 4.26
+#> #2: mtry = 1 min_n = 5 rmse = 32.37 rmse_std_err = 4.35
+#> #3: mtry = 1 min_n = 20 rmse = 32.46 rmse_std_err = 4.21
 #>
 #> ── Top 3 best configs for  v(1) (using 5-fold CV)
-#> #1: mtry = 1 trees = 400 rmse = 30.45 rmse_std_err = 3.36
-#> #2: mtry = 1 trees = 50 rmse = 30.62 rmse_std_err = 3.51
-#> #3: mtry = 1 trees = 750 rmse = 30.64 rmse_std_err = 3.41
+#> #1: mtry = 1 min_n = 20 rmse = 30.29 rmse_std_err = 2.69
+#> #2: mtry = 1 min_n = 10 rmse = 30.38 rmse_std_err = 3.02
+#> #3: mtry = 1 min_n = 5 rmse = 30.59 rmse_std_err = 3.34
 #>
 #> ── Top 3 best configs for  v(2) (using 5-fold CV)
-#> #1: mtry = 1 trees = 750 rmse = 27.04 rmse_std_err = 2.20
-#> #2: mtry = 1 trees = 400 rmse = 27.25 rmse_std_err = 2.17
-#> #3: mtry = 1 trees = 50 rmse = 27.35 rmse_std_err = 2.06
+#> #1: mtry = 1 min_n = 20 rmse = 25.75 rmse_std_err = 2.30
+#> #2: mtry = 1 min_n = 10 rmse = 26.65 rmse_std_err = 2.20
+#> #3: mtry = 1 min_n = 5 rmse = 27.00 rmse_std_err = 2.20
 #>
 #> ── Top 9 best configs for  v(1 2 4) (using 5-fold CV)
-#> #1: mtry = 2 trees = 750 rmse = 20.57 rmse_std_err = 2.48
-#> #2: mtry = 2 trees = 400 rmse = 20.66 rmse_std_err = 2.52
-#> #3: mtry = 1 trees = 750 rmse = 20.68 rmse_std_err = 2.90
-#> #4: mtry = 1 trees = 400 rmse = 20.84 rmse_std_err = 2.98
-#> #5: mtry = 2 trees = 50 rmse = 21.02 rmse_std_err = 2.41
-#> #6: mtry = 1 trees = 50 rmse = 21.09 rmse_std_err = 2.64
-#> #7: mtry = 3 trees = 50 rmse = 21.17 rmse_std_err = 2.46
-#> #8: mtry = 3 trees = 400 rmse = 21.18 rmse_std_err = 2.41
-#> #9: mtry = 3 trees = 750 rmse = 21.37 rmse_std_err = 2.51
+#> #1: mtry = 1 min_n = 5 rmse = 20.64 rmse_std_err = 2.84
+#> #2: mtry = 2 min_n = 5 rmse = 20.65 rmse_std_err = 2.49
+#> #3: mtry = 2 min_n = 10 rmse = 20.74 rmse_std_err = 2.64
+#> #4: mtry = 2 min_n = 20 rmse = 21.09 rmse_std_err = 2.69
+#> #5: mtry = 1 min_n = 10 rmse = 21.20 rmse_std_err = 3.12
+#> #6: mtry = 3 min_n = 5 rmse = 21.26 rmse_std_err = 2.49
+#> #7: mtry = 3 min_n = 10 rmse = 21.27 rmse_std_err = 2.51
+#> #8: mtry = 3 min_n = 20 rmse = 21.57 rmse_std_err = 2.64
+#> #9: mtry = 1 min_n = 20 rmse = 21.69 rmse_std_err = 3.22
 #>
 #> ── Top 9 best configs for  v(1 2 3) (using 5-fold CV)
-#> #1: mtry = 2 trees = 400 rmse = 16.72 rmse_std_err = 2.67
-#> #2: mtry = 2 trees = 750 rmse = 16.75 rmse_std_err = 2.64
-#> #3: mtry = 3 trees = 750 rmse = 16.78 rmse_std_err = 2.76
-#> #4: mtry = 3 trees = 400 rmse = 16.79 rmse_std_err = 2.74
-#> #5: mtry = 1 trees = 400 rmse = 17.17 rmse_std_err = 3.03
-#> #6: mtry = 1 trees = 750 rmse = 17.29 rmse_std_err = 3.08
-#> #7: mtry = 2 trees = 50 rmse = 17.37 rmse_std_err = 2.81
-#> #8: mtry = 3 trees = 50 rmse = 17.56 rmse_std_err = 2.73
-#> #9: mtry = 1 trees = 50 rmse = 17.65 rmse_std_err = 3.20
+#> #1: mtry = 2 min_n = 5 rmse = 16.62 rmse_std_err = 2.73
+#> #2: mtry = 3 min_n = 5 rmse = 16.90 rmse_std_err = 2.66
+#> #3: mtry = 1 min_n = 5 rmse = 16.96 rmse_std_err = 3.10
+#> #4: mtry = 3 min_n = 10 rmse = 17.01 rmse_std_err = 2.76
+#> #5: mtry = 2 min_n = 10 rmse = 17.04 rmse_std_err = 2.79
+#> #6: mtry = 1 min_n = 10 rmse = 17.51 rmse_std_err = 3.19
+#> #7: mtry = 3 min_n = 20 rmse = 17.58 rmse_std_err = 2.87
+#> #8: mtry = 2 min_n = 20 rmse = 17.71 rmse_std_err = 2.98
+#> #9: mtry = 1 min_n = 20 rmse = 18.36 rmse_std_err = 3.14
 #>
 #> ── Top 9 best configs for  v(1 3 4) (using 5-fold CV)
-#> #1: mtry = 1 trees = 50 rmse = 21.96 rmse_std_err = 4.30
-#> #2: mtry = 1 trees = 750 rmse = 22.21 rmse_std_err = 4.43
-#> #3: mtry = 1 trees = 400 rmse = 22.32 rmse_std_err = 4.22
-#> #4: mtry = 2 trees = 50 rmse = 22.83 rmse_std_err = 4.54
-#> #5: mtry = 2 trees = 400 rmse = 22.88 rmse_std_err = 4.20
-#> #6: mtry = 2 trees = 750 rmse = 23.23 rmse_std_err = 4.08
-#> #7: mtry = 3 trees = 750 rmse = 23.71 rmse_std_err = 3.88
-#> #8: mtry = 3 trees = 400 rmse = 23.79 rmse_std_err = 3.87
-#> #9: mtry = 3 trees = 50 rmse = 23.90 rmse_std_err = 3.85
+#> #1: mtry = 2 min_n = 20 rmse = 21.61 rmse_std_err = 4.52
+#> #2: mtry = 1 min_n = 10 rmse = 22.00 rmse_std_err = 4.34
+#> #3: mtry = 2 min_n = 10 rmse = 22.11 rmse_std_err = 4.33
+#> #4: mtry = 1 min_n = 20 rmse = 22.17 rmse_std_err = 4.39
+#> #5: mtry = 1 min_n = 5 rmse = 22.21 rmse_std_err = 4.42
+#> #6: mtry = 3 min_n = 20 rmse = 22.22 rmse_std_err = 4.27
+#> #7: mtry = 2 min_n = 5 rmse = 22.83 rmse_std_err = 4.21
+#> #8: mtry = 3 min_n = 10 rmse = 22.93 rmse_std_err = 4.05
+#> #9: mtry = 3 min_n = 5 rmse = 23.79 rmse_std_err = 3.87
 #>
 #> ── Top 9 best configs for  v(2 3 4) (using 5-fold CV)
-#> #1: mtry = 1 trees = 50 rmse = 18.14 rmse_std_err = 3.39
-#> #2: mtry = 3 trees = 400 rmse = 18.24 rmse_std_err = 3.47
-#> #3: mtry = 3 trees = 750 rmse = 18.28 rmse_std_err = 3.44
-#> #4: mtry = 2 trees = 400 rmse = 18.32 rmse_std_err = 3.53
-#> #5: mtry = 2 trees = 750 rmse = 18.34 rmse_std_err = 3.55
-#> #6: mtry = 2 trees = 50 rmse = 18.36 rmse_std_err = 3.44
-#> #7: mtry = 3 trees = 50 rmse = 18.38 rmse_std_err = 3.33
-#> #8: mtry = 1 trees = 400 rmse = 18.46 rmse_std_err = 3.61
-#> #9: mtry = 1 trees = 750 rmse = 18.47 rmse_std_err = 3.61
+#> #1: mtry = 3 min_n = 5 rmse = 18.23 rmse_std_err = 3.46
+#> #2: mtry = 1 min_n = 5 rmse = 18.30 rmse_std_err = 3.44
+#> #3: mtry = 3 min_n = 20 rmse = 18.31 rmse_std_err = 3.18
+#> #4: mtry = 2 min_n = 5 rmse = 18.34 rmse_std_err = 3.54
+#> #5: mtry = 3 min_n = 10 rmse = 18.41 rmse_std_err = 3.35
+#> #6: mtry = 2 min_n = 10 rmse = 18.44 rmse_std_err = 3.44
+#> #7: mtry = 2 min_n = 20 rmse = 18.48 rmse_std_err = 3.55
+#> #8: mtry = 1 min_n = 10 rmse = 18.58 rmse_std_err = 3.54
+#> #9: mtry = 1 min_n = 20 rmse = 19.29 rmse_std_err = 3.64
+#> ✔ `shapr::explain()` finished in 38.5 seconds.
 ```
 
-We can look at the $`\operatorname{MSE}_v`$ evaluation criterion, and we
-see that cross-validation improves both the decision tree and the random
-forest methods. The two cross-validated decision tree methods are
-comparable, but the second version outperforms the first version by a
-small margin. This comparison is somewhat unfair for the `empirical`
-approach, which also has hyperparameters we could potentially tune.
-However, `shapr` does not currently provide a function to do this
-automatically. In the figure below, we include a vertical line at the
-$`\operatorname{MSE}_v`$ score of the `empirical` method for easier
-comparison.
+In this example, both tuned decision trees and the tuned random forest
+achieve lower $`\operatorname{MSE}_v`$ scores than their counterparts
+with default settings, but require more computation time. The vertical
+line marks the $`\operatorname{MSE}_v`$ score of the `empirical` method.
 
 ``` r
 
@@ -991,29 +987,22 @@ plot_MSEv_scores(explanation_list, method_line = "MC_empirical")
 
 ![](figure_regression/dt-cv-plot-1.webp)
 
-Furthermore, we must consider that cross-validation drastically
-increases the elapsed time (seconds) and determine if the increased
-precision is worth the extra computational time. We also see that the
-complex random forest method performs significantly worse than the
-simple decision tree method. This result indicates that even though we
-do hyperparameter tuning, we still overfit the data.
-
 ``` r
 
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list)
 #>                      MSEv  Time
-#> MC_empirical       188.54  6.38
-#> sep_lm             715.79  0.69
-#> sep_pcr            761.31  0.89
-#> sep_splines        179.15  0.91
-#> sep_recipe_example 680.72  1.35
-#> sep_tree_stump     196.95  0.77
-#> sep_tree_default   190.77  0.79
-#> sep_tree_cv        232.46 20.03
-#> sep_tree_cv_2      241.85 38.31
-#> sep_rf             218.68  1.24
-#> sep_rf_cv          222.80 38.77
+#> MC_empirical       188.54  3.69
+#> sep_lm             715.79  0.73
+#> sep_pcr            761.31  0.82
+#> sep_splines        179.15  0.84
+#> sep_recipe_example 680.72  1.25
+#> sep_tree_stump     196.95  0.72
+#> sep_tree_default   190.77  0.71
+#> sep_tree_cv        180.18 19.05
+#> sep_tree_cv_2      178.70 35.88
+#> sep_rf             218.68  1.16
+#> sep_rf_cv          189.75 38.47
 ```
 
 #### Parallelization
@@ -1052,7 +1041,7 @@ explanation_list$sep_xgboost <- explain(
   regression.model = parsnip::boost_tree(engine = "xgboost", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:26:37 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:03:08 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1064,12 +1053,13 @@ explanation_list$sep_xgboost <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699010f726bc.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4e9ab577.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.9 seconds.
 
 # Cross validate the number of trees
 explanation_list$sep_xgboost_cv <- explain(
@@ -1085,7 +1075,7 @@ explanation_list$sep_xgboost_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:26:38 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:03:09 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1097,12 +1087,13 @@ explanation_list$sep_xgboost_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969905caa64c5.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b1839c36e.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 20.2 seconds.
 
 # Cross validate the number of trees in parallel on two threads
 future::plan(future::multisession, workers = 2)
@@ -1119,7 +1110,7 @@ explanation_list$sep_xgboost_cv_par <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:27:02 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:03:30 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1131,12 +1122,13 @@ explanation_list$sep_xgboost_cv_par <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906a0ad5b6.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b6fcdcd05.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 12.8 seconds.
 
 # Use a finer grid of low values for `trees` and also tune `tree_depth`
 future::plan(future::multisession, workers = 4) # Change to 4 threads due to more complex CV
@@ -1157,7 +1149,7 @@ explanation_list$sep_xgboost_cv_2_par <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:27:16 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:03:44 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1169,12 +1161,13 @@ explanation_list$sep_xgboost_cv_2_par <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902a90766f.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b2d506134.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 13.1 seconds.
 future::plan(future::sequential) # To return to non-parallel computation
 ```
 
@@ -1197,21 +1190,21 @@ whether we run the cross-validation in parallel or sequentially.
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list)
 #>                        MSEv  Time
-#> MC_empirical         188.54  6.38
-#> sep_lm               715.79  0.69
-#> sep_pcr              761.31  0.89
-#> sep_splines          179.15  0.91
-#> sep_recipe_example   680.72  1.35
-#> sep_tree_stump       196.95  0.77
-#> sep_tree_default     190.77  0.79
-#> sep_tree_cv          232.46 20.03
-#> sep_tree_cv_2        241.85 38.31
-#> sep_rf               218.68  1.24
-#> sep_rf_cv            222.80 38.77
-#> sep_xgboost          256.64  1.08
-#> sep_xgboost_cv       228.70 23.35
-#> sep_xgboost_cv_par   228.70 12.88
-#> sep_xgboost_cv_2_par 221.63 13.12
+#> MC_empirical         188.54  3.69
+#> sep_lm               715.79  0.73
+#> sep_pcr              761.31  0.82
+#> sep_splines          179.15  0.84
+#> sep_recipe_example   680.72  1.25
+#> sep_tree_stump       196.95  0.72
+#> sep_tree_default     190.77  0.71
+#> sep_tree_cv          180.18 19.05
+#> sep_tree_cv_2        178.70 35.88
+#> sep_rf               218.68  1.16
+#> sep_rf_cv            189.75 38.47
+#> sep_xgboost          256.64  0.88
+#> sep_xgboost_cv       228.70 20.23
+#> sep_xgboost_cv_par   228.70 12.80
+#> sep_xgboost_cv_2_par 221.63 13.10
 ```
 
 ## The surrogate regression method class
@@ -1254,7 +1247,7 @@ explanation_list$sur_lm <- explain(
   regression.model = parsnip::linear_reg()
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:27:30 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:03:57 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1266,12 +1259,13 @@ explanation_list$sur_lm <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907c62627.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b3d370f74.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.5 seconds.
 
 # Using xgboost with default parameters as the surrogate model
 explanation_list$sur_xgboost <- explain(
@@ -1284,7 +1278,7 @@ explanation_list$sur_xgboost <- explain(
   regression.model = parsnip::boost_tree(engine = "xgboost", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:27:30 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:03:58 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1296,12 +1290,13 @@ explanation_list$sur_xgboost <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901eb12544.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b6da9e719.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.6 seconds.
 
 # Using xgboost with parameters tuned by cross-validation as the surrogate model
 explanation_list$sur_xgboost_cv <- explain(
@@ -1321,7 +1316,7 @@ explanation_list$sur_xgboost_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:27:31 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:03:59 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1333,12 +1328,13 @@ explanation_list$sur_xgboost_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990443b395e.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b7602024a.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 2.8 seconds.
 
 # Using random forest with default parameters as the surrogate model
 explanation_list$sur_rf <- explain(
@@ -1351,7 +1347,7 @@ explanation_list$sur_rf <- explain(
   regression.model = parsnip::rand_forest(engine = "ranger", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:27:34 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:04:01 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1363,12 +1359,13 @@ explanation_list$sur_rf <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990270c022f.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b7e887d7c.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.9 seconds.
 
 # Using random forest with parameters tuned by cross-validation as the surrogate
 # model
@@ -1390,7 +1387,7 @@ explanation_list$sur_rf_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:27:35 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:04:02 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1402,12 +1399,13 @@ explanation_list$sur_rf_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990514ad8a4.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447be65a3fa.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 30.6 seconds.
 ```
 
 #### Parallelization
@@ -1447,7 +1445,7 @@ explanation_list$sur_rf_cv_par <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:07 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:04:33 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1459,12 +1457,13 @@ explanation_list$sur_rf_cv_par <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699026546330.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b110eceb3.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 16.5 seconds.
 future::plan(future::sequential) # To return to non-parallel computation
 
 # Check that we get identical Shapley value explanations
@@ -1475,41 +1474,39 @@ all.equal(
 #> [1] TRUE
 ```
 
-By looking at the $`\operatorname{MSE}_v`$ evaluation criterion and the
-elapsed time, we see that the surrogate methods (except the linear
-regression model) outperform `empirical` but are not on the same level
-as the best separate regression methods. Furthermore, parallelization (4
-cores) decreased the elapsed time while obtaining the same
-$`\operatorname{MSE}_v`$ score. The identical scores mean that the
-separate models are identical and independent of whether they were run
-sequentially or in parallel.
+The surrogate random forest methods achieve slightly lower
+$`\operatorname{MSE}_v`$ scores than the `empirical` approach and the
+best separate regression method, whereas the other surrogate methods
+perform worse. Parallelization reduces the elapsed time for the
+cross-validated random forest without affecting the estimated Shapley
+values.
 
 ``` r
 
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list)
 #>                        MSEv  Time
-#> MC_empirical         188.54  6.38
-#> sep_lm               715.79  0.69
-#> sep_pcr              761.31  0.89
-#> sep_splines          179.15  0.91
-#> sep_recipe_example   680.72  1.35
-#> sep_tree_stump       196.95  0.77
-#> sep_tree_default     190.77  0.79
-#> sep_tree_cv          232.46 20.03
-#> sep_tree_cv_2        241.85 38.31
-#> sep_rf               218.68  1.24
-#> sep_rf_cv            222.80 38.77
-#> sep_xgboost          256.64  1.08
-#> sep_xgboost_cv       228.70 23.35
-#> sep_xgboost_cv_par   228.70 12.88
-#> sep_xgboost_cv_2_par 221.63 13.12
-#> sur_lm               615.22  0.59
-#> sur_xgboost          282.86  0.63
-#> sur_xgboost_cv       232.34  3.11
-#> sur_rf               176.26  0.95
-#> sur_rf_cv            177.16 31.14
-#> sur_rf_cv_par        177.16 16.50
+#> MC_empirical         188.54  3.69
+#> sep_lm               715.79  0.73
+#> sep_pcr              761.31  0.82
+#> sep_splines          179.15  0.84
+#> sep_recipe_example   680.72  1.25
+#> sep_tree_stump       196.95  0.72
+#> sep_tree_default     190.77  0.71
+#> sep_tree_cv          180.18 19.05
+#> sep_tree_cv_2        178.70 35.88
+#> sep_rf               218.68  1.16
+#> sep_rf_cv            189.75 38.47
+#> sep_xgboost          256.64  0.88
+#> sep_xgboost_cv       228.70 20.23
+#> sep_xgboost_cv_par   228.70 12.80
+#> sep_xgboost_cv_2_par 221.63 13.10
+#> sur_lm               615.22  0.54
+#> sur_xgboost          282.86  0.55
+#> sur_xgboost_cv       232.34  2.78
+#> sur_rf               176.26  0.87
+#> sur_rf_cv            177.16 30.65
+#> sur_rf_cv_par        177.16 16.46
 
 # Compare the MSEv criterion of the different explanation methods.
 # Include vertical line corresponding to the MSEv of the empirical method.
@@ -1667,7 +1664,7 @@ explanation_list$sep_ppr <- explain(
   regression.model = ppr_reg(num_terms = 2)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:24 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:04:50 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1679,12 +1676,13 @@ explanation_list$sep_ppr <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699053a1e18a.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b8aac282.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 
 # PPR separate with cross-validated number of terms
 explanation_list$sep_ppr_cv <- explain(
@@ -1699,7 +1697,7 @@ explanation_list$sep_ppr_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:25 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:04:51 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1711,12 +1709,13 @@ explanation_list$sep_ppr_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907b374f15.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b2f199d35.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 15.8 seconds.
 
 # PPR surrogate with specified number of terms
 explanation_list$sur_ppr <- explain(
@@ -1729,7 +1728,7 @@ explanation_list$sur_ppr <- explain(
   regression.model = ppr_reg(num_terms = 3)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:41 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:05:07 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1741,12 +1740,13 @@ explanation_list$sur_ppr <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907a86d010.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b27a0a1ba.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.5 seconds.
 
 # PPR surrogate with cross-validated number of terms
 explanation_list$sur_ppr_cv <- explain(
@@ -1761,7 +1761,7 @@ explanation_list$sur_ppr_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:42 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:05:08 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1773,12 +1773,13 @@ explanation_list$sur_ppr_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969903dacb740.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b78788f87.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 2.1 seconds.
 ```
 
 We can then compare the $`\operatorname{MSE}_v`$ and some of the Shapley
@@ -1790,31 +1791,31 @@ evaluation criterion, but also increase the running time.
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list)
 #>                        MSEv  Time
-#> MC_empirical         188.54  6.38
-#> sep_lm               715.79  0.69
-#> sep_pcr              761.31  0.89
-#> sep_splines          179.15  0.91
-#> sep_recipe_example   680.72  1.35
-#> sep_tree_stump       196.95  0.77
-#> sep_tree_default     190.77  0.79
-#> sep_tree_cv          232.46 20.03
-#> sep_tree_cv_2        241.85 38.31
-#> sep_rf               218.68  1.24
-#> sep_rf_cv            222.80 38.77
-#> sep_xgboost          256.64  1.08
-#> sep_xgboost_cv       228.70 23.35
-#> sep_xgboost_cv_par   228.70 12.88
-#> sep_xgboost_cv_2_par 221.63 13.12
-#> sur_lm               615.22  0.59
-#> sur_xgboost          282.86  0.63
-#> sur_xgboost_cv       232.34  3.11
-#> sur_rf               176.26  0.95
-#> sur_rf_cv            177.16 31.14
-#> sur_rf_cv_par        177.16 16.50
-#> sep_ppr              316.06  0.75
-#> sep_ppr_cv           274.25 16.35
-#> sur_ppr              429.73  0.57
-#> sur_ppr_cv           429.73  2.24
+#> MC_empirical         188.54  3.69
+#> sep_lm               715.79  0.73
+#> sep_pcr              761.31  0.82
+#> sep_splines          179.15  0.84
+#> sep_recipe_example   680.72  1.25
+#> sep_tree_stump       196.95  0.72
+#> sep_tree_default     190.77  0.71
+#> sep_tree_cv          180.18 19.05
+#> sep_tree_cv_2        178.70 35.88
+#> sep_rf               218.68  1.16
+#> sep_rf_cv            189.75 38.47
+#> sep_xgboost          256.64  0.88
+#> sep_xgboost_cv       228.70 20.23
+#> sep_xgboost_cv_par   228.70 12.80
+#> sep_xgboost_cv_2_par 221.63 13.10
+#> sur_lm               615.22  0.54
+#> sur_xgboost          282.86  0.55
+#> sur_xgboost_cv       232.34  2.78
+#> sur_rf               176.26  0.87
+#> sur_rf_cv            177.16 30.65
+#> sur_rf_cv_par        177.16 16.46
+#> sep_ppr              316.06  0.67
+#> sep_ppr_cv           274.25 15.83
+#> sur_ppr              429.73  0.51
+#> sur_ppr_cv           429.73  2.14
 
 # Compare the MSEv criterion of the different explanation methods
 plot_MSEv_scores(explanation_list, method_line = "MC_empirical")
@@ -1848,7 +1849,7 @@ explanation_list_MC$MC_independence <- explain(
   seed = 1
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:44 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:05:10 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1861,12 +1862,13 @@ explanation_list_MC$MC_independence <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990201311c3.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b658bb929.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 
 # Copy the Shapley value explanations for the empirical method
 explanation_list_MC$MC_empirical <- explanation_list$MC_empirical
@@ -1881,7 +1883,7 @@ explanation_list_MC$MC_gaussian <- explain(
   seed = 1
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:45 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:05:11 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1894,12 +1896,13 @@ explanation_list_MC$MC_gaussian <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699023df1a8b.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4dc19737.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.5 seconds.
 
 # Compute the Shapley value explanations using the copula method
 explanation_list_MC$MC_copula <- explain(
@@ -1911,7 +1914,7 @@ explanation_list_MC$MC_copula <- explain(
   seed = 1
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:46 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:05:11 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1924,12 +1927,13 @@ explanation_list_MC$MC_copula <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990263e007a.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b7ba562e9.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.5 seconds.
 
 # Compute the Shapley value explanations using the ctree method
 explanation_list_MC$MC_ctree <- explain(
@@ -1941,7 +1945,7 @@ explanation_list_MC$MC_ctree <- explain(
   seed = 1
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:47 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:05:12 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1954,12 +1958,13 @@ explanation_list_MC$MC_ctree <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969905b93ca6d.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b78d6eea6.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 2 seconds.
 
 # Compute the Shapley value explanations using the vaeac method
 explanation_list_MC$MC_vaeac <- explain(
@@ -1972,7 +1977,7 @@ explanation_list_MC$MC_vaeac <- explain(
   vaeac.epochs = 10
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:28:49 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:05:14 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -1985,12 +1990,13 @@ explanation_list_MC$MC_vaeac <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990487df5e4.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b39fdb05c.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 1 minute, 59.6 seconds.
 
 # Combine the two explanations lists
 explanation_list$MC_empirical <- NULL
@@ -2007,36 +2013,36 @@ the `MC_empirical` method to make the comparison easier.
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list)
 #>                        MSEv   Time
-#> MC_independence      233.48   0.86
-#> MC_empirical         188.54   6.38
-#> MC_gaussian          214.11   0.58
-#> MC_copula            214.78   1.03
-#> MC_ctree             200.08   1.81
-#> MC_vaeac             192.98 125.36
-#> sep_lm               715.79   0.69
-#> sep_pcr              761.31   0.89
-#> sep_splines          179.15   0.91
-#> sep_recipe_example   680.72   1.35
-#> sep_tree_stump       196.95   0.77
-#> sep_tree_default     190.77   0.79
-#> sep_tree_cv          232.46  20.03
-#> sep_tree_cv_2        241.85  38.31
-#> sep_rf               218.68   1.24
-#> sep_rf_cv            222.80  38.77
-#> sep_xgboost          256.64   1.08
-#> sep_xgboost_cv       228.70  23.35
-#> sep_xgboost_cv_par   228.70  12.88
-#> sep_xgboost_cv_2_par 221.63  13.12
-#> sur_lm               615.22   0.59
-#> sur_xgboost          282.86   0.63
-#> sur_xgboost_cv       232.34   3.11
-#> sur_rf               176.26   0.95
-#> sur_rf_cv            177.16  31.14
-#> sur_rf_cv_par        177.16  16.50
-#> sep_ppr              316.06   0.75
-#> sep_ppr_cv           274.25  16.35
-#> sur_ppr              429.73   0.57
-#> sur_ppr_cv           429.73   2.24
+#> MC_independence      233.48   0.74
+#> MC_empirical         188.54   3.69
+#> MC_gaussian          214.11   0.54
+#> MC_copula            214.78   0.54
+#> MC_ctree             200.08   1.96
+#> MC_vaeac             192.98 119.62
+#> sep_lm               715.79   0.73
+#> sep_pcr              761.31   0.82
+#> sep_splines          179.15   0.84
+#> sep_recipe_example   680.72   1.25
+#> sep_tree_stump       196.95   0.72
+#> sep_tree_default     190.77   0.71
+#> sep_tree_cv          180.18  19.05
+#> sep_tree_cv_2        178.70  35.88
+#> sep_rf               218.68   1.16
+#> sep_rf_cv            189.75  38.47
+#> sep_xgboost          256.64   0.88
+#> sep_xgboost_cv       228.70  20.23
+#> sep_xgboost_cv_par   228.70  12.80
+#> sep_xgboost_cv_2_par 221.63  13.10
+#> sur_lm               615.22   0.54
+#> sur_xgboost          282.86   0.55
+#> sur_xgboost_cv       232.34   2.78
+#> sur_rf               176.26   0.87
+#> sur_rf_cv            177.16  30.65
+#> sur_rf_cv_par        177.16  16.46
+#> sep_ppr              316.06   0.67
+#> sep_ppr_cv           274.25  15.83
+#> sur_ppr              429.73   0.51
+#> sur_ppr_cv           429.73   2.14
 
 # Compare the MSEv criterion of the different explanation methods
 # Include vertical line corresponding to the MSEv of the MC_empirical method
@@ -2046,12 +2052,12 @@ plot_MSEv_scores(explanation_list, method_line = "MC_empirical")
 
 ![](figure_regression/MSEv-sum-1.webp)
 
-The `vaeac` approach is the best-performing method according to the
-$`\operatorname{MSE}_v`$ evaluation criterion, while the
-`sep_xgboost_cv_2_par` is the best-performing regression-based method.
-However, we should note that the `vaeac` method is much slower and that
-the difference between the $`\operatorname{MSE}_v`$ values is minuscule
-and inside the confidence intervals.
+In this example, the surrogate random forest methods achieve the lowest
+$`\operatorname{MSE}_v`$ scores, closely followed by separate regression
+using tuned decision trees or natural splines. The `empirical` approach
+performs best among the Monte Carlo-based methods. However, the
+differences between the best-performing methods are small relative to
+the uncertainty in the estimated $`\operatorname{MSE}_v`$ scores.
 
 We can also order the methods to more easily look at the order of the
 methods according to the $`\operatorname{MSE}_v`$ criterion.
@@ -2166,7 +2172,7 @@ explanation_list_mixed$MC_independence <- explain(
   approach = "independence"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:30:57 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:07:16 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2179,12 +2185,13 @@ explanation_list_mixed$MC_independence <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699033d746f8.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b50444be0.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.8 seconds.
 
 explanation_list_mixed$MC_ctree <- explain(
   model = model_cat,
@@ -2195,7 +2202,7 @@ explanation_list_mixed$MC_ctree <- explain(
   approach = "ctree"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:30:58 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:07:17 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2208,12 +2215,13 @@ explanation_list_mixed$MC_ctree <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901018918d.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4e9e6a0d.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 1.8 second.
 
 explanation_list_mixed$MC_vaeac <- explain(
   model = model_cat,
@@ -2224,7 +2232,7 @@ explanation_list_mixed$MC_vaeac <- explain(
   approach = "vaeac"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:31:00 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:07:19 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2237,12 +2245,13 @@ explanation_list_mixed$MC_vaeac <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969903c76190a.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b7de5e9b8.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 3 minutes, 9.8 seconds.
 ```
 
 ### Mixed data: separate regression methods
@@ -2264,7 +2273,7 @@ explanation_list_mixed$sep_lm <- explain(
   regression.model = parsnip::linear_reg()
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:34:21 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:10:29 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2276,12 +2285,13 @@ explanation_list_mixed$sep_lm <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902e8bf3da.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b2cff86ee.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 
 # Linear regression where we have added splines to the numerical features
 explanation_list_mixed$sep_splines <- explain(
@@ -2297,7 +2307,7 @@ explanation_list_mixed$sep_splines <- explain(
   }
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:34:22 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:10:30 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2309,12 +2319,13 @@ explanation_list_mixed$sep_splines <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907e70a547.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b597ddc4a.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.9 seconds.
 
 # Decision tree with default parameters
 explanation_list_mixed$sep_tree <- explain(
@@ -2327,7 +2338,7 @@ explanation_list_mixed$sep_tree <- explain(
   regression.model = parsnip::decision_tree(engine = "rpart", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:34:23 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:10:30 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2339,12 +2350,13 @@ explanation_list_mixed$sep_tree <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990714743f7.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4fc1bc16.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.8 seconds.
 
 # Use trees with cross-validation on the depth and cost complexity. Manually set the
 # values.
@@ -2366,7 +2378,7 @@ explanation_list_mixed$sep_tree_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:34:24 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:10:31 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2378,12 +2390,13 @@ explanation_list_mixed$sep_tree_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902912c3ea.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b31154a6d.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 38.3 seconds.
 
 # Random forest with default hyperparameters. Do NOT need to use dummy features.
 explanation_list_mixed$sep_rf <- explain(
@@ -2396,7 +2409,7 @@ explanation_list_mixed$sep_rf <- explain(
   regression.model = parsnip::rand_forest(engine = "ranger", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:35:06 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:11:09 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2408,12 +2421,13 @@ explanation_list_mixed$sep_rf <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969903c1d5c87.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b11b9343f.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 1.2 second.
 
 # Random forest with cross-validated hyperparameters.
 explanation_list_mixed$sep_rf_cv <- explain(
@@ -2433,7 +2447,7 @@ explanation_list_mixed$sep_rf_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:35:07 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:11:11 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2445,12 +2459,13 @@ explanation_list_mixed$sep_rf_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990252ef25f.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4878cdad.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 49.2 seconds.
 
 # XGBoost with default hyperparameters, but we have to dummy encode the factors
 explanation_list_mixed$sep_xgboost <- explain(
@@ -2466,7 +2481,7 @@ explanation_list_mixed$sep_xgboost <- explain(
   }
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:35:57 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:00 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2478,12 +2493,13 @@ explanation_list_mixed$sep_xgboost <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901e955f3e.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b748c0f5.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 1.1 second.
 
 # XGBoost with cross-validated hyperparameters and we dummy encode the factors
 explanation_list_mixed$sep_xgboost_cv <- explain(
@@ -2506,7 +2522,7 @@ explanation_list_mixed$sep_xgboost_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:35:59 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:01 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2518,12 +2534,13 @@ explanation_list_mixed$sep_xgboost_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990465b064b.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b7744ed68.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 30.4 seconds.
 ```
 
 ### Mixed data: surrogate regression methods
@@ -2545,7 +2562,7 @@ explanation_list_mixed$sur_lm <- explain(
   regression.model = parsnip::linear_reg()
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:34 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:32 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2557,12 +2574,13 @@ explanation_list_mixed$sur_lm <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906a3a20d6.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b701bdc0f.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.6 seconds.
 
 # Linear regression where we have added splines to the numerical features
 # NOTE that we remove the augmented mask variables to avoid a rank-deficient fit
@@ -2579,7 +2597,7 @@ explanation_list_mixed$sur_splines <- explain(
   }
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:34 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:32 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2591,12 +2609,13 @@ explanation_list_mixed$sur_splines <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901d482f06.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b50381540.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 
 # Decision tree with default parameters
 explanation_list_mixed$sur_tree <- explain(
@@ -2609,7 +2628,7 @@ explanation_list_mixed$sur_tree <- explain(
   regression.model = parsnip::decision_tree(engine = "rpart", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:35 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:33 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2621,12 +2640,13 @@ explanation_list_mixed$sur_tree <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901a3c3b6f.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b3bca963b.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.6 seconds.
 
 # Use trees with cross-validation on the depth and cost complexity. Manually set the
 # values.
@@ -2648,7 +2668,7 @@ explanation_list_mixed$sur_tree_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:36 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:33 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2660,12 +2680,13 @@ explanation_list_mixed$sur_tree_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699032b816bb.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b569cb1ce.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 3.4 seconds.
 
 # Random forest with default hyperparameters. Do NOT need to use dummy features.
 explanation_list_mixed$sur_rf <- explain(
@@ -2678,7 +2699,7 @@ explanation_list_mixed$sur_rf <- explain(
   regression.model = parsnip::rand_forest(engine = "ranger", mode = "regression")
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:39 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:37 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2690,12 +2711,13 @@ explanation_list_mixed$sur_rf <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969904b4c55a8.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b37c7e6.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.9 seconds.
 
 # Random forest with cross-validated hyperparameters.
 explanation_list_mixed$sur_rf_cv <- explain(
@@ -2712,7 +2734,7 @@ explanation_list_mixed$sur_rf_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:41 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:38 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2724,12 +2746,13 @@ explanation_list_mixed$sur_rf_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699014812b20.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b732f8615.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 15.1 seconds.
 
 # XGBoost with default hyperparameters, but we have to dummy encode the factors
 explanation_list_mixed$sur_xgboost <- explain(
@@ -2745,7 +2768,7 @@ explanation_list_mixed$sur_xgboost <- explain(
   }
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:56 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:53 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2757,12 +2780,13 @@ explanation_list_mixed$sur_xgboost <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969903f7145fe.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4b832b88.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.8 seconds.
 
 # XGBoost with cross-validated hyperparameters and we dummy encode the factors
 explanation_list_mixed$sur_xgboost_cv <- explain(
@@ -2785,7 +2809,7 @@ explanation_list_mixed$sur_xgboost_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:36:57 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:54 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2797,12 +2821,13 @@ explanation_list_mixed$sur_xgboost_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990205c7e7a.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b756b90e4.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 3.2 seconds.
 ```
 
 ### Mixed data: summary
@@ -2819,25 +2844,25 @@ regression methods.
 # Print the MSEv scores and the elapsed time (in seconds) for the different methods
 print_MSEv_scores_and_time(explanation_list_mixed)
 #>                   MSEv   Time
-#> MC_independence 641.82   0.89
-#> MC_ctree        555.58   2.04
-#> MC_vaeac        623.53 200.78
-#> sep_lm          550.06   0.90
-#> sep_splines     541.36   1.11
-#> sep_tree        753.84   0.98
-#> sep_tree_cv     756.27  42.18
-#> sep_rf          523.61   1.27
-#> sep_rf_cv       596.04  50.30
-#> sep_xgboost     760.08   1.31
-#> sep_xgboost_cv  615.92  34.92
-#> sur_lm          610.61   0.68
-#> sur_splines     596.86   0.77
-#> sur_tree        677.04   0.70
-#> sur_tree_cv     789.37   3.63
-#> sur_rf          406.06   1.01
-#> sur_rf_cv       526.63  15.68
-#> sur_xgboost     809.53   0.85
-#> sur_xgboost_cv  518.44   3.42
+#> MC_independence 641.82   0.80
+#> MC_ctree        555.58   1.85
+#> MC_vaeac        623.53 189.76
+#> sep_lm          550.06   0.69
+#> sep_splines     541.36   0.89
+#> sep_tree        753.84   0.77
+#> sep_tree_cv     756.27  38.27
+#> sep_rf          523.61   1.24
+#> sep_rf_cv       596.09  49.18
+#> sep_xgboost     760.08   1.12
+#> sep_xgboost_cv  615.92  30.39
+#> sur_lm          610.61   0.58
+#> sur_splines     596.86   0.70
+#> sur_tree        677.04   0.65
+#> sur_tree_cv     789.37   3.39
+#> sur_rf          406.09   0.95
+#> sur_rf_cv       524.53  15.09
+#> sur_xgboost     809.53   0.80
+#> sur_xgboost_cv  518.44   3.20
 
 # Compare the MSEv criterion of the different explanation methods
 # Include vertical line corresponding to the MSEv of the empirical method.
@@ -2913,7 +2938,7 @@ explanation_list_str$sep_lm <- explain(
   regression.model = "parsnip::linear_reg()"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:37:02 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:58 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2925,12 +2950,13 @@ explanation_list_str$sep_lm <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699049a18923.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b57c7047f.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.6 seconds.
 
 explanation_list_str$sep_pcr <- explain(
   model = model,
@@ -2945,7 +2971,7 @@ explanation_list_str$sep_pcr <- explain(
   }"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:37:03 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:12:59 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2957,12 +2983,13 @@ explanation_list_str$sep_pcr <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969905130a249.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b610a6df0.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.8 seconds.
 
 explanation_list_str$sep_splines <- explain(
   model = model,
@@ -2977,7 +3004,7 @@ explanation_list_str$sep_splines <- explain(
   }"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:37:04 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:13:00 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -2989,12 +3016,13 @@ explanation_list_str$sep_splines <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969904d1c2f22.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b3425f02f.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 0.9 seconds.
 
 explanation_list_str$sep_tree_cv <- explain(
   model = model,
@@ -3004,13 +3032,13 @@ explanation_list_str$sep_tree_cv <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = "parsnip::decision_tree(
-    tree_depth = hardhat::tune(), engine = 'rpart', mode = 'regression'
+    min_n = hardhat::tune(), engine = 'rpart', mode = 'regression'
   )",
-  regression.tune_values = "dials::grid_regular(dials::tree_depth(), levels = 4)",
+  regression.tune_values = "dials::grid_regular(dials::min_n(c(5, 20)), levels = 4)",
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:37:05 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:13:01 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -3022,12 +3050,13 @@ explanation_list_str$sep_tree_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990782d7cfd.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b4c68b6d.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 19.4 seconds.
 
 # Using random forest with parameters tuned by cross-validation
 explanation_list_str$sep_rf_cv <- explain(
@@ -3038,16 +3067,16 @@ explanation_list_str$sep_rf_cv <- explain(
   seed = 1,
   approach = "regression_separate",
   regression.model = "parsnip::rand_forest(
-    mtry = hardhat::tune(), trees = hardhat::tune(), engine = 'ranger', mode = 'regression'
+    mtry = hardhat::tune(), min_n = hardhat::tune(), engine = 'ranger', mode = 'regression'
   )",
   regression.tune_values =
     "function(x) {
-      dials::grid_regular(dials::mtry(c(1, ncol(x))), dials::trees(c(50, 750)), levels = 3)
+      expand.grid(mtry = seq_len(ncol(x)), min_n = c(5, 10, 20))
     }",
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:37:25 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:13:20 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -3059,12 +3088,13 @@ explanation_list_str$sep_rf_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969904fa14790.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b3a884a3a.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 38.8 seconds.
 
 # Using random forest with parameters tuned by cross-validation as the surrogate
 # model
@@ -3086,7 +3116,7 @@ explanation_list_str$sur_rf_cv <- explain(
   regression.vfold_cv_para = list(v = 5)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-09-11 16:38:04 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-20 10:13:59 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -3098,30 +3128,31 @@ explanation_list_str$sur_rf_cv <- explain(
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 20
-#> • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969903e637319.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpSpGkx2/shapr_obj_13447b3e7ac45.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
+#> ✔ `shapr::explain()` finished in 30.6 seconds.
 
 # See that the evaluation scores match the non-string versions.
 print_MSEv_scores_and_time(explanation_list_str)
 #>               MSEv  Time
-#> sep_lm      715.79  0.73
-#> sep_pcr     761.31  0.90
-#> sep_splines 179.15  0.93
-#> sep_tree_cv 232.46 20.09
-#> sep_rf_cv   222.80 39.56
-#> sur_rf_cv   177.16 30.67
+#> sep_lm      715.79  0.64
+#> sep_pcr     761.31  0.84
+#> sep_splines 179.15  0.87
+#> sep_tree_cv 180.18 19.42
+#> sep_rf_cv   189.75 38.83
+#> sur_rf_cv   177.16 30.62
 print_MSEv_scores_and_time(explanation_list[names(explanation_list_str)])
 #>               MSEv  Time
-#> sep_lm      715.79  0.69
-#> sep_pcr     761.31  0.89
-#> sep_splines 179.15  0.91
-#> sep_tree_cv 232.46 20.03
-#> sep_rf_cv   222.80 38.77
-#> sur_rf_cv   177.16 31.14
+#> sep_lm      715.79  0.73
+#> sep_pcr     761.31  0.82
+#> sep_splines 179.15  0.84
+#> sep_tree_cv 180.18 19.05
+#> sep_rf_cv   189.75 38.47
+#> sur_rf_cv   177.16 30.65
 ```
 
 ## Summary

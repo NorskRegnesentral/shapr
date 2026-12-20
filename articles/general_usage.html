@@ -694,7 +694,7 @@ argument. Allowed values are <code>"gaussian"</code>,
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:15:37 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:03:32 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -707,12 +707,13 @@ argument. Allowed values are <code>"gaussian"</code>,
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901536180.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b6628ec443.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2.5 seconds.</span></span>
 <span></span>
 <span><span class="co"># Printing the Shapley values for the test data.</span></span>
 <span><span class="co"># For more information about the interpretation of the values in the table, see</span></span>
@@ -760,7 +761,7 @@ the points are colored by the feature value of that instance:</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:15:53 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:04:39 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -773,12 +774,13 @@ the points are colored by the feature value of that instance:</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 111</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969904a42b460.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b6106d6c65.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 10.7 seconds.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">explanation_plot</span>, plot_type <span class="op">=</span> <span class="st">"beeswarm"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figure_general_usage/plot-beeswarm-1.webp"></p>
 <p>The <code>plot_type = "scatter"</code> plots the feature values on
@@ -820,7 +822,7 @@ following manner:</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:04 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:04:51 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -833,12 +835,13 @@ following manner:</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990593635a6.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b63202a85e.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 1.2 second.</span></span>
 <span></span>
 <span><span class="co"># Plot the resulting explanations for observations 1 and 6, excluding</span></span>
 <span><span class="co"># the no-covariate effect</span></span>
@@ -862,7 +865,7 @@ trees in the following manner. The default values are based on <span class="cita
 <span>  ctree.minbucket <span class="op">=</span> <span class="fl">20</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:06 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:04:53 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -875,12 +878,13 @@ trees in the following manner. The default values are based on <span class="cita
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990a7fab87.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b628453ff3.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 0.9 seconds.</span></span>
 <span><span class="co"># Default parameters (based on (Hothorn, 2006)) are:</span></span>
 <span><span class="co"># mincriterion = 0.95</span></span>
 <span><span class="co"># minsplit = 20</span></span>
@@ -903,7 +907,7 @@ number of trees.</p>
 <span>  arf.parallel_gen <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:07 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:04:54 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -916,12 +920,13 @@ number of trees.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 100</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907d08e309.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b6678e2148.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2.2 seconds.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">explanation_arf</span>, bar_plot_phi0 <span class="op">=</span> <span class="cn">FALSE</span>, index_x_explain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="figure_general_usage/arf-1.webp"></p>
@@ -957,7 +962,7 @@ categorical approach as follows:</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:10 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:04:57 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -970,12 +975,13 @@ categorical approach as follows:</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901fd48561.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b638c231ff.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 0.5 seconds.</span></span></code></pre></div>
 <p>Shapley values can be used to explain any predictive model. For
 predictive models taking time series as input,
 <code>approach="timeseries"</code> can be used. In such models, joint
@@ -1039,7 +1045,7 @@ necessary).</p>
 <span>  group <span class="op">=</span> <span class="va">group_ts</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:10 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:04:58 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_groups = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1056,12 +1062,13 @@ necessary).</p>
 <span><span class="co">#&gt; {"X21", "X22", "X23", "X24", "X25", "X26", "X27", "X28", "X29", "X30"}; S4: {"X31",</span></span>
 <span><span class="co">#&gt; "X32", "X33", "X34", "X35", "X36", "X37", "X38", "X39", "X40"}</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969903857d8f2.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b622e10ecc.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2.6 seconds.</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="choosing-a-conditional-approach">Choosing a conditional approach<a class="anchor" aria-label="anchor" href="#choosing-a-conditional-approach"></a>
 </h3>
@@ -1255,7 +1262,7 @@ combining them into lists.</p>
 <span>  n_MC_samples <span class="op">=</span> <span class="fl">1e2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:13 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:01 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1268,12 +1275,13 @@ combining them into lists.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 100</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 25</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699087aa2e7.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b624b5d2d.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 1 second.</span></span>
 <span></span>
 <span><span class="co"># Empirical approach</span></span>
 <span><span class="va">explanation_empirical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -1286,7 +1294,7 @@ combining them into lists.</p>
 <span>  n_MC_samples <span class="op">=</span> <span class="fl">1e2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:14 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:02 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1299,12 +1307,13 @@ combining them into lists.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 100</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 25</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969904d51740.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b6622c4b84.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 4.9 seconds.</span></span>
 <span></span>
 <span><span class="co"># Gaussian 1e1 approach</span></span>
 <span><span class="va">explanation_gaussian_1e1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -1317,7 +1326,7 @@ combining them into lists.</p>
 <span>  n_MC_samples <span class="op">=</span> <span class="fl">1e1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:18 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:07 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1330,12 +1339,13 @@ combining them into lists.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 10</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 25</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901ac6916e.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b6294818c5.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 0.4 seconds.</span></span>
 <span></span>
 <span><span class="co"># Gaussian 1e2 approach</span></span>
 <span><span class="va">explanation_gaussian_1e2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -1348,7 +1358,7 @@ combining them into lists.</p>
 <span>  n_MC_samples <span class="op">=</span> <span class="fl">1e2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:18 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:08 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1361,12 +1371,13 @@ combining them into lists.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 100</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 25</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969902c90225d.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b6eb406c2.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 0.4 seconds.</span></span>
 <span></span>
 <span><span class="co"># Combined approach</span></span>
 <span><span class="va">explanation_combined</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -1379,7 +1390,7 @@ combining them into lists.</p>
 <span>  n_MC_samples <span class="op">=</span> <span class="fl">1e2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:19 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:08 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1392,12 +1403,13 @@ combining them into lists.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 100</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 25</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907e0c6de2.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b62da3c601.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2.5 seconds.</span></span>
 <span></span>
 <span><span class="co"># Create a list of explanations with names</span></span>
 <span><span class="va">explanation_list_named</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
@@ -1604,7 +1616,7 @@ estimation procedure.</p>
 <span>  iterative_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>convergence_tol <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:23 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:14 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 32`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 32`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1617,7 +1629,7 @@ estimation procedure.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907015a7aa.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b65c4d98ec.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1635,7 +1647,8 @@ estimation procedure.</p>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iteration 4 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 14 of 32 coalitions, 2 new.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 2 batches (mean 1 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 2 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 4.7 seconds.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="summary">Summary, Printing, and Result Extraction<a class="anchor" aria-label="anchor" href="#summary"></a>
@@ -1694,7 +1707,7 @@ explanation object <code>ex</code> computed above.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ex</span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Summary of Shapley value explanation ─────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; • Computed with `shapr::explain()` in 4 seconds, started 2026-09-11 16:16:23</span></span>
+<span><span class="co">#&gt; • Computed with `shapr::explain()` in 4.7 seconds, started 2026-12-19 19:05:14</span></span>
 <span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
 <span><span class="co">#&gt; • Approach: gaussian</span></span>
@@ -1703,7 +1716,7 @@ explanation object <code>ex</code> computed above.</p>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
 <span><span class="co">#&gt; • Number of coalitions used: 14 (of total 32)</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907015a7aa.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b65c4d98ec.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Convergence info</span></span>
 <span><span class="co">#&gt; ✔ Iterative Shapley value estimation stopped at 14 coalitions after 4 iterations, due to:</span></span>
@@ -1753,7 +1766,7 @@ explanation object <code>ex</code> computed above.</p>
 <span><span class="co">#&gt; 5:          5     0 2.30995 1.9036 0.61982 1.63183 0.71767</span></span>
 <span><span class="co">#&gt; 6:          6     0 1.02353 0.9635 0.65412 0.75063 0.61376</span></span>
 <span><span class="va">summary_ex</span><span class="op">$</span><span class="va">timing_summary</span><span class="op">$</span><span class="va">total_time_secs</span> <span class="co"># Total computation time in seconds</span></span>
-<span><span class="co">#&gt; [1] 4.0278</span></span>
+<span><span class="co">#&gt; [1] 4.7322</span></span>
 <span><span class="va">summary_ex</span><span class="op">$</span><span class="va">parameters</span><span class="op">$</span><span class="va">n_MC_samples</span> <span class="co"># Number of Monte Carlo samples used</span></span>
 <span><span class="co">#&gt; [1] 1000</span></span>
 <span></span>
@@ -1845,7 +1858,7 @@ responses and mean squared error otherwise.</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:27 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:19 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 32`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 32`.</span></span>
 <span><span class="co">#&gt; ℹ Capped `max_batch_size` from 10 to 1 so each batch array stays under</span></span>
@@ -1858,14 +1871,15 @@ responses and mean squared error otherwise.</p>
 <span><span class="co">#&gt; • Approach: gaussian</span></span>
 <span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
-<span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
+<span><span class="co">#&gt; • Number of feature-wise SAGE values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 105</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901f29b22c.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b679c0495d.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 32 of 32 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 30 batches (mean 1.1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 3.2 seconds.</span></span>
 <span></span>
 <span><span class="co"># The estimated SAGE values (a single, global explanation)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sage_explanation</span><span class="op">)</span></span>
@@ -1967,7 +1981,7 @@ Windows and within RStudio.</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:31 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:24 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 32`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 32`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -1980,12 +1994,13 @@ Windows and within RStudio.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699035ba4712.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b662bb124c.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 32 of 32 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 3.2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 2.5 seconds.</span></span>
 <span></span>
 <span><span class="fu">future</span><span class="fu">::</span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="va">old_future_plan</span><span class="op">)</span> <span class="co"># To return to the previous computation plan</span></span></code></pre></div>
 </div>
@@ -2134,7 +2149,7 @@ features.</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:34 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:28 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2147,12 +2162,13 @@ features.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969903db848c4.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b62181d11f.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 1.4 second.</span></span>
 <span><span class="co"># Plot the resulting explanations for observations 1 and 6, excluding</span></span>
 <span><span class="co"># the no-covariate effect</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">explanation_combined</span>, bar_plot_phi0 <span class="op">=</span> <span class="cn">FALSE</span>, index_x_explain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2171,7 +2187,7 @@ features:</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:36 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:30 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2184,12 +2200,13 @@ features:</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_296990428d6005.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b63ae1ca3.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 1.7 second.</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="explain-groups-of-features">Explain groups of features<a class="anchor" aria-label="anchor" href="#explain-groups-of-features"></a>
@@ -2218,7 +2235,7 @@ predictions in terms of groups of features is very easy using
 <span>  group <span class="op">=</span> <span class="va">group_list</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:37 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:32 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 4`, and is therefore set</span></span>
 <span><span class="co">#&gt;   to `2^n_groups = 4`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2232,12 +2249,13 @@ predictions in terms of groups of features is very easy using
 <span><span class="co">#&gt; • Number of group-wise Shapley values: 2</span></span>
 <span><span class="co">#&gt; • Feature groups: A: {"Temp", "Month"}; B: {"Wind", "Solar.R"}</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969904099cde7.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b63151e2a4.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 4 of 4 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 2 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 0.9 seconds.</span></span>
 <span><span class="co"># Prints the group-wise explanations</span></span>
 <span><span class="va">explanation_group</span></span>
 <span><span class="co">#&gt;    explain_id  none     A      B</span></span>
@@ -2376,7 +2394,7 @@ to the same airquality data set as used above.</p>
 <span>  get_model_specs <span class="op">=</span> <span class="va">MY_get_model_specs</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:39 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:34 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2389,12 +2407,13 @@ to the same airquality data set as used above.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699014752b89.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b6269a00c1.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 3.7 seconds.</span></span>
 <span></span>
 <span><span class="co"># Plot results</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">explanation_custom</span>, index_x_explain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2422,7 +2441,7 @@ to the same airquality data set as used above.</p>
 <span>  predict_model <span class="op">=</span> <span class="va">MY_MINIMAL_predict_model</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:42 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:38 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ You passed a model to `shapr::explain()` which is not natively supported, and did</span></span>
 <span><span class="co">#&gt;   not supply a `get_model_specs` function to `shapr::explain()`.</span></span>
 <span><span class="co">#&gt;   Consistency checks between model and data are therefore disabled.</span></span>
@@ -2438,12 +2457,13 @@ to the same airquality data set as used above.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969901cfaff2.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b64d383330.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 3.7 seconds.</span></span>
 <span></span>
 <span><span class="co"># Plot results</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">explanation_custom_minimal</span>, index_x_explain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -2503,7 +2523,7 @@ outlined below.</p>
 <span>  seed <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:47 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:43 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2516,12 +2536,13 @@ outlined below.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906c0ec0.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b622dad008.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 4.1 seconds.</span></span>
 <span></span>
 <span><span class="co"># See that the Shapley value explanations are identical too</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">explanation</span><span class="op">$</span><span class="va">shapley_values_est</span>, <span class="va">explanation_tidymodels</span><span class="op">$</span><span class="va">shapley_values_est</span><span class="op">)</span></span>
@@ -2567,7 +2588,7 @@ function, while the extra parameters are included in a named list called
 <span>  vaeac.n_vaeacs_initialize <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:16:50 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:05:47 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2580,12 +2601,13 @@ function, while the extra parameters are included in a named list called
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 100</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699075b7f2d4.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b634c8f479.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 18.3 seconds.</span></span></code></pre></div>
 <p>We can look at the training and validation errors for the trained
 <code>vaeac</code> model and see that <code>vaeac.epochs = 3</code> is
 likely too few epochs, as it still seems like the <code>vaeac</code>
@@ -2628,7 +2650,7 @@ set it so low here to make the vignette faster to build.</p>
 <span>  vaeac.extra_parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>vaeac.epochs_early_stopping <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:17:07 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:06:06 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore</span></span>
 <span><span class="co">#&gt;   set to `2^n_features = 16`.</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2641,12 +2663,13 @@ set it so low here to make the vignette faster to build.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 100</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 4</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699049767d72.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b676ca8fec.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 16 of 16 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 1.6 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 27.6 seconds.</span></span></code></pre></div>
 <p>Can compare with the previous version and see that the results are
 more stable now.</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
@@ -2732,7 +2755,7 @@ desired number of coalitions instead.</p>
 <span>  iterative <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:17:29 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:06:35 ───────────────────────────────</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Explanation overview ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2743,7 +2766,7 @@ desired number of coalitions instead.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699017e0ae8e.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b62cedff55.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Iterative computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
@@ -2766,6 +2789,7 @@ desired number of coalitions instead.</p>
 <span><span class="co">#&gt; ── Iteration 5 ──────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Using 20 of 32 coalitions, 2 new.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 2 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 7.5 seconds.</span></span>
 <span></span>
 <span><span class="co"># Using the ex_init object to continue the computation with 4 more coalition samples</span></span>
 <span><span class="va">ex_further</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain.html">explain</a></span><span class="op">(</span></span>
@@ -2780,25 +2804,42 @@ desired number of coalitions instead.</p>
 <span>  prev_shapr_object <span class="op">=</span> <span class="va">ex_init</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:17:35 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:06:42 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Continuing with the approach and estimation settings from `prev_shapr_object`.</span></span>
 <span><span class="co">#&gt;   Corresponding arguments in this call are ignored.</span></span>
 <span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Explanation overview ──</span></span>
 <span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Model class: &lt;xgboost&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Approach: gaussian</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906d9f913e.rds'</span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b679ad4f75.rds'</span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 24 of 32 coalitions.</span></span>
+<span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 4 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt;</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 1.4 second.</span></span>
 <span></span>
 <span><span class="va">ex_further_path</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_results.html">get_results</a></span><span class="op">(</span><span class="va">ex_further</span>, what <span class="op">=</span> <span class="st">"saving_path"</span><span class="op">)</span> <span class="co"># Gets path to the saved intermediate estimation object</span></span>
 <span></span>
@@ -2815,7 +2856,7 @@ desired number of coalitions instead.</p>
 <span>  prev_shapr_object <span class="op">=</span> <span class="va">ex_further_path</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-09-11 16:17:36 ───────────────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain()` at 2026-12-19 19:06:44 ───────────────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Continuing with the approach and estimation settings from `prev_shapr_object`.</span></span>
 <span><span class="co">#&gt;   Corresponding arguments in this call are ignored.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 32`, and is therefore</span></span>
@@ -2830,12 +2871,13 @@ desired number of coalitions instead.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 6</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969907aab1760.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b647054908.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 32 of 32 coalitions.</span></span>
-<span><span class="co">#&gt; ℹ Coalitions split into 8 batches (mean 1 per batch).</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ Coalitions split into 8 batches (mean 1 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain()` finished in 0.5 seconds.</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -2913,7 +2955,7 @@ rather than each lag of each variable. This can be done by setting
 <span>  group_lags <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain_forecast()` at 2026-09-11 16:17:37 ──────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain_forecast()` at 2026-12-19 19:06:44 ──────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature names extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Consistency checks between model and data are therefore disabled.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is therefore</span></span>
@@ -2928,21 +2970,22 @@ rather than each lag of each variable. This can be done by setting
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 2</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 2</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699057051eee.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b66ad0482a.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 4 of 4 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 2 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain_forecast()` finished in 3.1 seconds.</span></span>
 <span><span class="va">explanation_forecast</span></span>
-<span><span class="co">#&gt;    explain_idx horizon   none    Y.1     Y.2</span></span>
-<span><span class="co">#&gt;          &lt;int&gt;   &lt;int&gt;  &lt;num&gt;  &lt;num&gt;   &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:         499       1 0.0402  0.505 -0.0766</span></span>
-<span><span class="co">#&gt; 2:         500       1 0.0402 -0.362  0.0250</span></span>
-<span><span class="co">#&gt; 3:         499       2 0.0402  0.505 -0.0766</span></span>
-<span><span class="co">#&gt; 4:         500       2 0.0402 -0.362  0.0250</span></span>
-<span><span class="co">#&gt; 5:         499       3 0.0402  0.505 -0.0766</span></span>
-<span><span class="co">#&gt; 6:         500       3 0.0402 -0.362  0.0250</span></span></code></pre></div>
+<span><span class="co">#&gt;    explain_idx horizon   none     Y.1      Y.2</span></span>
+<span><span class="co">#&gt;          &lt;int&gt;   &lt;int&gt;  &lt;num&gt;   &lt;num&gt;    &lt;num&gt;</span></span>
+<span><span class="co">#&gt; 1:         499       1 0.0402  0.5053 -0.07659</span></span>
+<span><span class="co">#&gt; 2:         500       1 0.0402 -0.3622  0.02497</span></span>
+<span><span class="co">#&gt; 3:         499       2 0.0402  0.2245 -0.03329</span></span>
+<span><span class="co">#&gt; 4:         500       2 0.0402 -0.1602  0.01100</span></span>
+<span><span class="co">#&gt; 5:         499       3 0.0402  0.0995 -0.01431</span></span>
+<span><span class="co">#&gt; 6:         500       3 0.0402 -0.0704  0.00524</span></span></code></pre></div>
 <p>Note that for a multivariate model such as a VAR (Vector
 AutoRegressive model), or for models also including several exogenous
 variables, it may be more informative to explain the impact of each
@@ -3007,7 +3050,7 @@ possible to explain each variable separately.</p>
 <span>  group_lags <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain_forecast()` at 2026-09-11 16:17:40 ──────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain_forecast()` at 2026-12-19 19:06:48 ──────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature names extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Consistency checks between model and data are therefore disabled.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 4`, and is therefore</span></span>
@@ -3022,12 +3065,13 @@ possible to explain each variable separately.</p>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 2</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 1</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_29699053beab3.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b655474f7d.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 4 of 4 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 2 batches (mean 2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain_forecast()` finished in 1.7 second.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">explanation_forecast</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    explain_idx horizon  none Temp.1 Temp.2</span></span>
@@ -3073,7 +3117,7 @@ first lag of the exogenous variable, but also the contemporary effect
 during the forecasting period.</p>
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">explanation_forecast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/explain_forecast.html">explain_forecast</a></span><span class="op">(</span></span>
-<span>  model <span class="op">=</span> <span class="va">model_ar_temp</span>,</span>
+<span>  model <span class="op">=</span> <span class="va">model_arimax_temp</span>,</span>
 <span>  y <span class="op">=</span> <span class="va">data_fit</span><span class="op">[</span>, <span class="st">"Temp"</span><span class="op">]</span>,</span>
 <span>  xreg <span class="op">=</span> <span class="va">data_ts3</span><span class="op">[</span>, <span class="st">"Wind"</span><span class="op">]</span>,</span>
 <span>  train_idx <span class="op">=</span> <span class="fl">2</span><span class="op">:</span><span class="fl">150</span>,</span>
@@ -3086,7 +3130,7 @@ during the forecasting period.</p>
 <span>  group_lags <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; ── Starting `shapr::explain_forecast()` at 2026-09-11 16:17:41 ──────────────────────</span></span>
+<span><span class="co">#&gt; ── Starting `shapr::explain_forecast()` at 2026-12-19 19:06:50 ──────────────────────</span></span>
 <span><span class="co">#&gt; ℹ Feature names extracted from the model contain `NA`.</span></span>
 <span><span class="co">#&gt;   Consistency checks between model and data are therefore disabled.</span></span>
 <span><span class="co">#&gt; ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 32`, and is therefore</span></span>
@@ -3094,32 +3138,33 @@ during the forecasting period.</p>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Explanation overview ──</span></span>
 <span><span class="co">#&gt;</span></span>
-<span><span class="co">#&gt; • Model class: &lt;ar&gt;</span></span>
+<span><span class="co">#&gt; • Model class: &lt;Arima&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
 <span><span class="co">#&gt; • Approach: empirical</span></span>
 <span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
 <span><span class="co">#&gt; • Number of Monte Carlo integration samples: 1000</span></span>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 1</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906258f445.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b671cfa559.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Main computation started ──</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ℹ Using 32 of 32 coalitions.</span></span>
 <span><span class="co">#&gt; ℹ Coalitions split into 10 batches (mean 3.2 per batch).</span></span>
+<span><span class="co">#&gt; ✔ `shapr::explain_forecast()` finished in 6.2 seconds.</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">explanation_forecast</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    explain_idx horizon  none Temp.1 Temp.2 Wind.1 Wind.F1 Wind.F2</span></span>
 <span><span class="co">#&gt;          &lt;int&gt;   &lt;int&gt; &lt;num&gt;  &lt;num&gt;  &lt;num&gt;  &lt;num&gt;   &lt;num&gt;   &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:         151       1    78 -0.678 -0.673  -1.27  0.4934      NA</span></span>
-<span><span class="co">#&gt; 2:         151       2    78  0.400 -0.501  -1.47  0.0659  -0.474</span></span>
+<span><span class="co">#&gt; 1:         151       1    78 -0.693 -0.647 -0.673   1.553      NA</span></span>
+<span><span class="co">#&gt; 2:         151       2    78  0.494 -0.505 -0.520   0.243   -1.29</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">explanation_forecast</span><span class="op">)</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Summary of Shapley value explanation ─────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; • Computed with `shapr::explain_forecast()` in 3.7 seconds, started 2026-09-11</span></span>
-<span><span class="co">#&gt; 16:17:41</span></span>
-<span><span class="co">#&gt; • Model class: &lt;ar&gt;</span></span>
+<span><span class="co">#&gt; • Computed with `shapr::explain_forecast()` in 6.2 seconds, started 2026-12-19</span></span>
+<span><span class="co">#&gt; 19:06:50</span></span>
+<span><span class="co">#&gt; • Model class: &lt;Arima&gt;</span></span>
 <span><span class="co">#&gt; • v(S) estimation class: Monte Carlo integration</span></span>
 <span><span class="co">#&gt; • Approach: empirical</span></span>
 <span><span class="co">#&gt; • Procedure: Non-iterative</span></span>
@@ -3127,13 +3172,13 @@ during the forecasting period.</p>
 <span><span class="co">#&gt; • Number of feature-wise Shapley values: 5</span></span>
 <span><span class="co">#&gt; • Number of observations to explain: 1</span></span>
 <span><span class="co">#&gt; • Number of coalitions used: 32 (of total 32)</span></span>
-<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/Rtmpm1XyJq/shapr_obj_2969906258f445.rds'</span></span>
+<span><span class="co">#&gt; • Computations (temporary) saved at: '/tmp/RtmpmbA0kZ/shapr_obj_c33b671cfa559.rds'</span></span>
 <span><span class="co">#&gt;</span></span>
 <span><span class="co">#&gt; ── Estimated Shapley values</span></span>
 <span><span class="co">#&gt;    explain_idx horizon   none Temp.1 Temp.2 Wind.1 Wind.F1 Wind.F2</span></span>
 <span><span class="co">#&gt;          &lt;int&gt;   &lt;int&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt;  &lt;char&gt;  &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:         151       1  77.96  -0.68  -0.67  -1.27    0.49      NA</span></span>
-<span><span class="co">#&gt; 2:         151       2  77.96   0.40  -0.50  -1.47    0.07   -0.47</span></span></code></pre></div>
+<span><span class="co">#&gt; 1:         151       1  77.96  -0.69  -0.65  -0.67    1.55      NA</span></span>
+<span><span class="co">#&gt; 2:         151       2  77.96   0.49  -0.50  -0.52    0.24   -1.29</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
