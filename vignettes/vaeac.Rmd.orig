@@ -27,6 +27,7 @@ knitr::opts_chunk$set(
   warning = FALSE,
   message = TRUE
   )
+options("digits" = 5)
 ```
 
 

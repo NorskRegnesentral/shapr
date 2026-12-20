@@ -146,7 +146,7 @@ explanation <- explain(
   vaeac.n_vaeacs_initialize = vaeac.n_vaeacs_initialize
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:16:41 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:12:48 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -159,13 +159,13 @@ explanation <- explain(
 #> • Number of Monte Carlo integration samples: 25
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c2d9569ad.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb161b0026.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 11 seconds.
+#> ✔ `shapr::explain()` finished in 10.8 seconds.
 ```
 We can look at the Shapley values.
 
@@ -174,14 +174,14 @@ We can look at the Shapley values.
 # Printing and plotting the Shapley values.
 # See ?shapr::explain for interpretation of the values.
 print(explanation$shapley_values_est)
-#>    explain_id     none   Solar.R       Wind       Temp      Month
-#>         <int>    <num>     <num>      <num>      <num>      <num>
-#> 1:          1 43.08572 0.2147950  -2.654054 -13.408277  0.8855369
-#> 2:          2 43.08572 4.3274907 -10.898984 -17.253663 -2.4994896
-#> 3:          3 43.08572 0.2731835 -11.168903 -16.801158  0.5927407
-#> 4:          4 43.08572 6.2529973 -20.661130  -6.110976 -2.3091060
-#> 5:          5 43.08572 1.0375009  -9.585493 -11.375198 -1.6498945
-#> 6:          6 43.08572 1.6556184 -15.697626 -16.364993  2.7297554
+#>    explain_id   none Solar.R     Wind    Temp    Month
+#>         <int>  <num>   <num>    <num>   <num>    <num>
+#> 1:          1 43.086 0.21480  -2.6541 -13.408  0.88554
+#> 2:          2 43.086 4.32749 -10.8990 -17.254 -2.49949
+#> 3:          3 43.086 0.27318 -11.1689 -16.801  0.59274
+#> 4:          4 43.086 6.25300 -20.6611  -6.111 -2.30911
+#> 5:          5 43.086 1.03750  -9.5855 -11.375 -1.64989
+#> 6:          6 43.086 1.65562 -15.6976 -16.365  2.72976
 plot(explanation)
 ```
 
@@ -215,7 +215,7 @@ expl_pretrained_vaeac <- explain(
   )
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:17:06 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:13:22 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -228,13 +228,13 @@ expl_pretrained_vaeac <- explain(
 #> • Number of Monte Carlo integration samples: 25
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c6441ec17.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb4f1e6437.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 4.2 seconds.
+#> ✔ `shapr::explain()` finished in 4.1 seconds.
 
 # Check that this version provides the same Shapley values
 all.equal(explanation$shapley_values_est, expl_pretrained_vaeac$shapley_values_est)
@@ -264,7 +264,7 @@ expl_pretrained_vaeac_path <- explain(
   )
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:17:10 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:13:27 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -277,13 +277,13 @@ expl_pretrained_vaeac_path <- explain(
 #> • Number of Monte Carlo integration samples: 25
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c29b81efc.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb51f3e202.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 4.3 seconds.
+#> ✔ `shapr::explain()` finished in 4.2 seconds.
 
 # Check that this version provides the same Shapley values
 all.equal(explanation$shapley_values_est, expl_pretrained_vaeac_path$shapley_values_est)
@@ -320,7 +320,7 @@ expl_batches_coalitions <- explain(
   )
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:17:15 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:13:31 ───────────────────────────────
 #>
 #> ── Explanation overview ──
 #>
@@ -331,13 +331,13 @@ expl_batches_coalitions <- explain(
 #> • Number of Monte Carlo integration samples: 25
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c120d645c.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb472d07bf.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 10 of 16 coalitions.
 #> ℹ Coalitions split into 8 batches (mean 1.2 per batch).
-#> ✔ `shapr::explain()` finished in 4.9 seconds.
+#> ✔ `shapr::explain()` finished in 4.7 seconds.
 
 # Gives different Shapley values as the latter are based only on a subset of coalitions
 plot_SV_several_approaches(list("Original" = explanation, "Other coals." = expl_batches_coalitions))
@@ -408,7 +408,7 @@ expl_batches_coalitions_2 <- explain(
   verbose = "vS_details"
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:17:20 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:13:36 ───────────────────────────────
 #>
 #> ── Extra info about the pretrained vaeac model ──
 #>
@@ -423,11 +423,11 @@ expl_batches_coalitions_2 <- explain(
 #> Best epoch:             3. 	VLB = -4.812 	IWAE = -3.235 	IWAE_running = -3.542
 #> Best running avg epoch: 3. 	VLB = -4.812 	IWAE = -3.235 	IWAE_running = -3.542
 #> Last epoch:             3. 	VLB = -4.812 	IWAE = -3.235 	IWAE_running = -3.542
-#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpqtHWOz' at
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.17.20.551021_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.17.20.551021_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.17.20.551021_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
-#> ✔ `shapr::explain()` finished in 6.2 seconds.
+#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpD116Fx' at
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.13.36.522187_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.13.36.522187_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.13.36.522187_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
+#> ✔ `shapr::explain()` finished in 6 seconds.
 ```
 
 
@@ -458,7 +458,7 @@ expl_paired_sampling_TRUE <- explain(
   vaeac.extra_parameters = list(vaeac.paired_sampling = TRUE)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:17:27 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:13:42 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -471,13 +471,13 @@ expl_paired_sampling_TRUE <- explain(
 #> • Number of Monte Carlo integration samples: 25
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c21bce8c8.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb29e210d4.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 11.3 seconds.
+#> ✔ `shapr::explain()` finished in 10.7 seconds.
 
 expl_paired_sampling_FALSE <- explain(
   model = model,
@@ -492,7 +492,7 @@ expl_paired_sampling_FALSE <- explain(
   vaeac.extra_parameters = list(vaeac.paired_sampling = FALSE)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:17:38 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:13:53 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -505,13 +505,13 @@ expl_paired_sampling_FALSE <- explain(
 #> • Number of Monte Carlo integration samples: 25
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c49694a7b.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb65a8eb1f.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 11.5 seconds.
+#> ✔ `shapr::explain()` finished in 10.9 seconds.
 ```
 
 We can compare the results by looking at the training and validation errors and by the $MSE_v$ evaluation criterion.
@@ -540,12 +540,12 @@ rbind(
   "Paired" = expl_paired_sampling_TRUE$timing$overall_timing_secs,
   "Regular" = expl_paired_sampling_FALSE$timing$overall_timing_secs
 )
-#>              setup test_prediction setup_approach main_computation
-#> Paired  0.06311512      0.03709292   2.908707e-05         11.22377
-#> Regular 0.06531549      0.05874372   4.601479e-05         11.40963
+#>            setup test_prediction setup_approach main_computation
+#> Paired  0.060894        0.034929     2.7657e-05           10.612
+#> Regular 0.061284        0.035428     2.8133e-05           10.758
 #>         finalize_explanation
-#> Paired           0.005054235
-#> Regular          0.005281448
+#> Paired             0.0048223
+#> Regular            0.0051801
 ```
 
 
@@ -576,7 +576,7 @@ expl_with_messages <- explain(
   vaeac.n_vaeacs_initialize = 2
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:17:50 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:14:05 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -589,7 +589,7 @@ expl_with_messages <- explain(
 #> • Number of Monte Carlo integration samples: 25
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c1afae12c.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb455c9205.rds'
 #>
 #> ── Main computation started ──
 #>
@@ -609,12 +609,12 @@ expl_with_messages <- explain(
 #> Best epoch:             5. 	VLB = -3.318 	IWAE = -3.049 	IWAE_running = -3.149
 #> Best running avg epoch: 5. 	VLB = -3.318 	IWAE = -3.049 	IWAE_running = -3.149
 #> Last epoch:             5. 	VLB = -3.318 	IWAE = -3.049 	IWAE_running = -3.149
-#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpqtHWOz' at
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.17.50.397139_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.17.50.397139_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.17.50.397139_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
+#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpD116Fx' at
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.14.04.822105_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.14.04.822105_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.14.04.822105_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 10.2 seconds.
+#> ✔ `shapr::explain()` finished in 9.7 seconds.
 ```
 For more visual information we can use the `progressr` package.
 This can help us see detailed progress of the training step for the final `vaeac` model.
@@ -640,7 +640,7 @@ progressr::with_progress({
   )
 })
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:18:00 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:14:14 ───────────────────────────────
 #>
 #> ── Extra info about the pretrained vaeac model ──
 #>
@@ -656,11 +656,11 @@ progressr::with_progress({
 #> Best epoch:             5. 	VLB = -3.318 	IWAE = -3.049 	IWAE_running = -3.149
 #> Best running avg epoch: 5. 	VLB = -3.318 	IWAE = -3.049 	IWAE_running = -3.149
 #> Last epoch:             5. 	VLB = -3.318 	IWAE = -3.049 	IWAE_running = -3.149
-#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpqtHWOz' at
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.18.00.647956_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.18.00.647956_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.18.00.647956_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
-#> ✔ `shapr::explain()` finished in 10.2 seconds.
+#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpD116Fx' at
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.14.14.526558_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.14.14.526558_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.14.14.526558_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
+#> ✔ `shapr::explain()` finished in 9.9 seconds.
 all.equal(expl_with_messages$shapley_values_est, expl_with_progressr$shapley_values_est)
 #> [1] TRUE
 ```
@@ -842,7 +842,7 @@ expl_early_stopping <- explain(
   vaeac.extra_parameters = list(vaeac.epochs_early_stopping = 2)
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:19:55 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:16:09 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -855,7 +855,7 @@ expl_early_stopping <- explain(
 #> • Number of Monte Carlo integration samples: 250
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c230226fa.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb28931a8d.rds'
 #>
 #> ── Main computation started ──
 #>
@@ -876,12 +876,12 @@ expl_early_stopping <- explain(
 #> Best epoch:             12. 	VLB = -2.958 	IWAE = -2.930 	IWAE_running = -2.991
 #> Best running avg epoch: 12. 	VLB = -2.958 	IWAE = -2.930 	IWAE_running = -2.991
 #> Last epoch:             14. 	VLB = -2.971 	IWAE = -2.955 	IWAE_running = -2.996
-#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpqtHWOz' at
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.19.54.731275_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.19.54.731275_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.19.54.731275_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
+#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpD116Fx' at
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.16.09.277167_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.16.09.277167_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.16.09.277167_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 39.5 seconds.
+#> ✔ `shapr::explain()` finished in 40.6 seconds.
 
 # Look at the training and validation errors. We are quite happy with it.
 plot_vaeac_eval_crit(
@@ -948,7 +948,7 @@ expl_early_stopping_train_more <- explain(
   )
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:20:54 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:17:10 ───────────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
 #>   set to `2^n_features = 16`.
 #>
@@ -961,13 +961,13 @@ expl_early_stopping_train_more <- explain(
 #> • Number of Monte Carlo integration samples: 250
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c594b1ff8.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb58b8e294.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 28.8 seconds.
+#> ✔ `shapr::explain()` finished in 29.1 seconds.
 
 # We can compare their MSEv scores
 plot_MSEv_eval_crit(list(
@@ -1015,7 +1015,7 @@ expl_group <- explain(
   vaeac.n_vaeacs_initialize = 2
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:21:24 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:17:40 ───────────────────────────────
 #>
 #> ── Extra info about the pretrained vaeac model ──
 #>
@@ -1031,10 +1031,10 @@ expl_group <- explain(
 #> Best epoch:             3. 	VLB = -3.935 	IWAE = -3.124 	IWAE_running = -3.267
 #> Best running avg epoch: 4. 	VLB = -3.619 	IWAE = -3.138 	IWAE_running = -3.235
 #> Last epoch:             4. 	VLB = -3.619 	IWAE = -3.138 	IWAE_running = -3.235
-#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpqtHWOz' at
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.21.23.921255_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.21.23.921255_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
-#> '/tmp/RtmpqtHWOz/X2026.12.19.19.21.23.921255_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
+#> ℹ The trained `vaeac` models are saved to folder '/tmp/RtmpD116Fx' at
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.17.40.281446_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.17.40.281446_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_best_running.pt'
+#> '/tmp/RtmpD116Fx/X2026.12.19.22.17.40.281446_n_features_4_n_train_105_depth_3_width_32_latent_8_lr_0.001_epoch_last.pt'
 #> ✔ `shapr::explain()` finished in 6.4 seconds.
 
 # Plot the resulting explanations
@@ -1091,7 +1091,7 @@ expl_ctree <- explain(
   n_MC_samples = 250
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:21:31 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:17:48 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
@@ -1106,7 +1106,7 @@ expl_ctree <- explain(
 #> • Number of Monte Carlo integration samples: 250
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c5649224f.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb2687c3.rds'
 #>
 #> ── Main computation started ──
 #>
@@ -1127,7 +1127,7 @@ expl_vaeac_with <- explain(
   vaeac.n_vaeacs_initialize = 4
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:21:33 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:17:49 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
@@ -1142,13 +1142,13 @@ expl_vaeac_with <- explain(
 #> • Number of Monte Carlo integration samples: 250
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c49676413.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb68f43b61.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 1 minute, 15.6 seconds.
+#> ✔ `shapr::explain()` finished in 1 minute, 16.5 seconds.
 
 # Then we use the vaeac approach
 expl_vaeac_without <- explain(
@@ -1167,7 +1167,7 @@ expl_vaeac_without <- explain(
   )
 )
 #>
-#> ── Starting `shapr::explain()` at 2026-12-19 19:22:48 ───────────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-19 22:19:06 ───────────────────────────────
 #> ℹ Feature classes extracted from the model contain `NA`.
 #>   Assuming feature classes from the data are correct.
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is therefore
@@ -1182,13 +1182,13 @@ expl_vaeac_without <- explain(
 #> • Number of Monte Carlo integration samples: 250
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 6
-#> • Computations (temporary) saved at: '/tmp/RtmpqtHWOz/shapr_obj_c7a8c36fdca6.rds'
+#> • Computations (temporary) saved at: '/tmp/RtmpD116Fx/shapr_obj_e1cdb1536bca5.rds'
 #>
 #> ── Main computation started ──
 #>
 #> ℹ Using 16 of 16 coalitions.
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch).
-#> ✔ `shapr::explain()` finished in 1 minute, 6.6 seconds.
+#> ✔ `shapr::explain()` finished in 1 minute, 7.9 seconds.
 
 # We see that the `vaeac` model without the skip connections performs worse
 plot_vaeac_eval_crit(
