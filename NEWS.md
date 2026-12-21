@@ -4,28 +4,24 @@
 
 # shapr 1.1.1
 
-### Changes that can affect results
-* Recompute asymmetric Shapley and SAGE values for causal orderings with multiple components. Corrected weights require all valid coalitions, so sampling and iterative estimation are no longer available in this case. ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
-* Features named like internal objects (e.g. `w0`, `model` or `n_MC_samples`) no longer cause incorrect values or errors. Rename features or groups if prompted about reserved column names such as `none`, `id` or `w`. ([#542](https://github.com/NorskRegnesentral/shapr/pull/542), [#550](https://github.com/NorskRegnesentral/shapr/pull/550))
-* `glm` and `mgcv::gam` models now use response-scale predictions for non-binomial families such as Poisson. Recompute explanations previously based on the link scale. The `mgcv` families Cox PH, `ocat`, `multinom` and `gfam` still use the link scale. ([#542](https://github.com/NorskRegnesentral/shapr/pull/542))
-* `timeseries` now weights training segments using observed time points and corrects their trend adjustment. Large distances no longer cause weight underflow. For one-sided `timeseries.bounds`, use `NA` for the missing bound. ([#539](https://github.com/NorskRegnesentral/shapr/pull/539))
-* The `empirical`, `categorical` and `ctree` approaches now respect `empirical.cov_mat`, `categorical.epsilon` and `ctree.minsplit`, respectively. Tuning now respects `regression.surrogate_n_comb`. Corrected sampling from single-observation `ctree` leaves and single draws in empirical AICc estimation. ([#538](https://github.com/NorskRegnesentral/shapr/pull/538), [#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+### New features
+* Grouped bar and waterfall plots now support mixed data. Set `beeswarm_color_by_feature = FALSE` for uncolored beeswarms. Fixed group counts and incorrect labels for tied contributions across observations. ([#534](https://github.com/NorskRegnesentral/shapr/pull/534), [#537](https://github.com/NorskRegnesentral/shapr/pull/537))
+* Added native support for `mgcv::bam()`, `MASS::glm.nb()` and `forecast::Arima()` from `forecast` versions before 9. Fixed transformed terms in `lm` and `glm` and tidymodels workflows with factors or no recipe. ([#542](https://github.com/NorskRegnesentral/shapr/pull/542), [#544](https://github.com/NorskRegnesentral/shapr/pull/544))
+* Verbose calls report completion and elapsed time. Timings list `setup_approach` separately. SAGE summaries now identify SAGE values, and local explanations warn if `y_explain` is supplied. ([#536](https://github.com/NorskRegnesentral/shapr/pull/536), [#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 
-### Forecasts
+### Bug fixes
+* Recompute asymmetric Shapley and SAGE values for causal orderings with multiple components. Corrected weights require all valid coalitions, so sampling and iterative estimation are no longer available in this case. ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
+* Features named like internal objects (e.g. `w0`, `model` or `n_MC_samples`) now throw an informative incompatibility error. ([#542](https://github.com/NorskRegnesentral/shapr/pull/542), [#550](https://github.com/NorskRegnesentral/shapr/pull/550))
+* `glm` and `mgcv::gam` models now use response-scale predictions for non-binomial families such as Poisson. The `mgcv` families Cox PH, `ocat`, `multinom` and `gfam` still use the link scale. ([#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+* `timeseries` now weights training segments using observed time points and corrects their trend adjustment. Large distances no longer cause weight underflow. ([#539](https://github.com/NorskRegnesentral/shapr/pull/539))
+* The `empirical`, `categorical` and `ctree` approaches now appropriately respect `empirical.cov_mat`, `categorical.epsilon` and `ctree.minsplit`, respectively. Tuning now respects `regression.surrogate_n_comb`. Corrected sampling from single-observation `ctree` leaves and single draws in empirical AICc estimation. ([#538](https://github.com/NorskRegnesentral/shapr/pull/538), [#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 * `explain_forecast()` now uses the specified regressor lags and advances ARIMA forecasts at each horizon. AR forecasts retain observed values for lags not being explained. Fixed labels for multiple ungrouped regressors and grouping for regressors with no lags. ([#541](https://github.com/NorskRegnesentral/shapr/pull/541), [#542](https://github.com/NorskRegnesentral/shapr/pull/542))
 * Each observation now gets the correct `phi0` for each horizon. Fixed bootstrap standard deviations when sampling coalitions, which can change when iterative estimation stops. Unpaired sampling now works. ([#547](https://github.com/NorskRegnesentral/shapr/pull/547))
-
-### Continued and iterative estimation
 * `prev_shapr_object` reuses the saved settings and requires matching data. Recompute older objects without a data fingerprint. Continuation is unavailable for `regression_surrogate`, `vaeac` and multi-component asymmetric explanations. Non-iterative continuation now respects `max_n_coalitions` and `compute_sd`. ([#548](https://github.com/NorskRegnesentral/shapr/pull/548))
 * Iterative estimation requires standard deviations (`compute_sd = TRUE`), including for the last sampled iteration when continuing. Fixed odd coalition budgets with paired sampling, long runs that exhaust `n_coal_next_iter_factor_vec`, and the initial coalition count for groups. `vaeac` and `regression_surrogate` always use direct estimation. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535), [#540](https://github.com/NorskRegnesentral/shapr/pull/540), [#548](https://github.com/NorskRegnesentral/shapr/pull/548))
+* `arf` requires version 0.2.4 or later of the `arf` package. Improved checks for approach arguments and logical flags, and fixed a minor issue with the `ctree` fallback to `partykit`. ([#538](https://github.com/NorskRegnesentral/shapr/pull/538), [#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 
-### Models and inputs
-* Added native support for `mgcv::bam()`, `MASS::glm.nb()` and `forecast::Arima()` from `forecast` versions before 9. Fixed transformed terms in `lm` and `glm` and tidymodels workflows with factors or no recipe. ([#542](https://github.com/NorskRegnesentral/shapr/pull/542), [#544](https://github.com/NorskRegnesentral/shapr/pull/544))
-* `arf` requires version 0.2.4 or later of the `arf` package. Supply a single `ctree.mincriterion` between 0 and 1. Improved checks for approach arguments and logical flags, and fixed the `ctree` fallback to `partykit`. ([#538](https://github.com/NorskRegnesentral/shapr/pull/538), [#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-
-### Plots, output and documentation
-* Grouped bar and waterfall plots now support mixed data. Set `beeswarm_color_by_feature = FALSE` for uncolored beeswarms. Fixed group counts and incorrect labels for tied contributions across observations. ([#534](https://github.com/NorskRegnesentral/shapr/pull/534), [#537](https://github.com/NorskRegnesentral/shapr/pull/537))
-* Verbose calls report completion and elapsed time. Timings list `setup_approach` separately. SAGE summaries now identify SAGE values, and local explanations warn if `y_explain` is supplied. ([#536](https://github.com/NorskRegnesentral/shapr/pull/536), [#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+### Documentation
 * Updated the vignettes, including a new example of specifying a causal chain graph. ([#533](https://github.com/NorskRegnesentral/shapr/pull/533), [#549](https://github.com/NorskRegnesentral/shapr/pull/549))
 
 # shapr 1.1.0
