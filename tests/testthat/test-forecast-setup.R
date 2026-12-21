@@ -769,6 +769,7 @@ test_that("Arima forecasts use the supplied xreg history at every horizon", {
 })
 
 test_that("group_lags = TRUE works with xreg without lags", {
+  skip_on_cran()
   explanation <- explain_forecast(
     testing = TRUE,
     model = model_arima_temp2,
@@ -856,6 +857,7 @@ test_that("explain_forecast() gives an error when a regressor or group has a res
 })
 
 test_that("group_lags = FALSE gives the same Shapley values for each feature when the xreg columns are reordered", {
+  skip_on_cran()
   explain_xreg_order <- function(xreg_names) {
     xreg <- data_arima[, ..xreg_names]
     model <- arima(data_arima$Temp[1:150], c(1, 0, 0), xreg = as.matrix(xreg[1:150]))

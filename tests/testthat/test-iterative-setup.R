@@ -72,6 +72,7 @@ test_that("vaeac in a combined approach forces non-iterative estimation with a s
 
 
 test_that("iterative feature wise and groupwise computations identical", {
+  skip_on_cran()
   groups <- list(
     Solar.R = "Solar.R",
     Wind = "Wind",
@@ -562,6 +563,7 @@ test_that("prev_shapr_object restores the regression_separate model", {
 })
 
 test_that("prev_shapr_object continues forecast explanations with their groups", {
+  skip_on_cran()
   skip_if_not_installed("forecast")
   run <- function(...) {
     explain_forecast(
