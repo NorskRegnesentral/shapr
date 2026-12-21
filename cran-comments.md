@@ -4,6 +4,11 @@ This release mainly fixes bugs, including corrected asymmetric Shapley
 values for causal orderings with multiple components. It also extends grouped
 plotting and model support (see NEWS.md for details).
 
+## Resubmission
+
+This is a resubmission. The previous upload accidentally included a `.git` file,
+which is now excluded via `.Rbuildignore`.
+
 ## Test environments
 
 The majority of our tests use snapshots to check result reproducibility.
