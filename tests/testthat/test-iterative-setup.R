@@ -562,6 +562,7 @@ test_that("prev_shapr_object restores the regression_separate model", {
 })
 
 test_that("prev_shapr_object continues forecast explanations with their groups", {
+  skip_if_not_installed("forecast")
   run <- function(...) {
     explain_forecast(
       model = model_forecast_ARIMA_temp, y = data_arima[1:150, "Temp"], xreg = data_arima[, "Wind"],
@@ -586,6 +587,7 @@ test_that("prev_shapr_object continues forecast explanations with their groups",
 })
 
 test_that("prev_shapr_object checks the forecast histories", {
+  skip_if_not_installed("forecast")
   # The model uses y[18] and y[19], which are not among the features
   run <- function(y = data_arima$Temp, ...) {
     explain_forecast(
