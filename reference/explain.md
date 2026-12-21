@@ -892,7 +892,7 @@ explain1 <- explain(
   n_MC_samples = 1e2
 )
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:24:56 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:03 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -905,13 +905,13 @@ explain1 <- explain(
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_19525836771f.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb408c7e82.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 16 of 16 coalitions. 
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
-#> ✔ `shapr::explain()` finished in 3 seconds.
+#> ✔ `shapr::explain()` finished in 2.4 seconds.
 
 # Gaussian approach
 explain2 <- explain(
@@ -923,7 +923,7 @@ explain2 <- explain(
   n_MC_samples = 1e2
 )
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:24:59 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:05 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -936,13 +936,13 @@ explain2 <- explain(
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_19523b904169.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb56855f81.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 16 of 16 coalitions. 
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
-#> ✔ `shapr::explain()` finished in 1 second.
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 
 # Gaussian copula approach
 explain3 <- explain(
@@ -954,7 +954,7 @@ explain3 <- explain(
   n_MC_samples = 1e2
 )
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:25:00 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:06 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -967,13 +967,13 @@ explain3 <- explain(
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_19527c447ad4.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb4e816fb2.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 16 of 16 coalitions. 
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
-#> ✔ `shapr::explain()` finished in 1 second.
+#> ✔ `shapr::explain()` finished in 0.7 seconds.
 
 if (requireNamespace("party", quietly = TRUE)) {
   # ctree approach
@@ -987,7 +987,7 @@ if (requireNamespace("party", quietly = TRUE)) {
   )
 }
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:25:01 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:07 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -1000,13 +1000,13 @@ if (requireNamespace("party", quietly = TRUE)) {
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_195271de38f5.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fbbe802af.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 16 of 16 coalitions. 
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
-#> ✔ `shapr::explain()` finished in 2.6 seconds.
+#> ✔ `shapr::explain()` finished in 2 seconds.
 
 # Combined approach
 approach <- c("gaussian", "gaussian", "empirical")
@@ -1019,7 +1019,7 @@ explain5 <- explain(
   n_MC_samples = 1e2
 )
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:25:04 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:08 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -1032,13 +1032,13 @@ explain5 <- explain(
 #> • Number of Monte Carlo integration samples: 100
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_195287b865c.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fbbc846.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 16 of 16 coalitions. 
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
-#> ✔ `shapr::explain()` finished in 1.8 second.
+#> ✔ `shapr::explain()` finished in 1.7 second.
 
 ## Printing
 print(explain1) # The Shapley values
@@ -1062,18 +1062,18 @@ print(explain1, what = "MSEv")
 print(explain2, what = "MSEv")
 #>     MSEv MSEv_sd
 #>    <num>   <num>
-#> 1:   262    97.7
+#> 1:   279     101
 print(explain3, what = "MSEv")
 #>     MSEv MSEv_sd
 #>    <num>   <num>
-#> 1:   228    80.2
+#> 1:   234    81.1
 
 ## Summary
 summary1 <- summary(explain1)
 summary1 # Provides a nicely formatted summary of the explanation
 #> 
 #> ── Summary of Shapley value explanation ────────────────────────────────────────
-#> • Computed with `shapr::explain()` in 3 seconds, started 2026-12-20 10:24:56
+#> • Computed with `shapr::explain()` in 2.4 seconds, started 2026-12-21 08:52:03
 #> • Model class: <lm>
 #> • v(S) estimation class: Monte Carlo integration
 #> • Approach: empirical
@@ -1082,7 +1082,7 @@ summary1 # Provides a nicely formatted summary of the explanation
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
 #> • Number of coalitions used: 16 (of total 16)
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_19525836771f.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb408c7e82.rds
 #> 
 #> ── Estimated Shapley values 
 #>    explain_id   none Solar.R   Wind   Temp  Month
@@ -1130,7 +1130,7 @@ explain_groups <- explain(
   n_MC_samples = 1e2
 )
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:25:08 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:12 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_groups = 4`, and is
 #>   therefore set to `2^n_groups = 4`.
 #> 
@@ -1144,13 +1144,13 @@ explain_groups <- explain(
 #> • Number of group-wise Shapley values: 2
 #> • Feature groups: A: {"Temp", "Month"}; B: {"Wind", "Solar.R"}
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_1952724ce1c.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb63d261e2.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 4 of 4 coalitions. 
 #> ℹ Coalitions split into 2 batches (mean 2 per batch). 
-#> ✔ `shapr::explain()` finished in 2.1 seconds.
+#> ✔ `shapr::explain()` finished in 1.6 second.
 
 print(explain_groups)
 #>    explain_id  none     A      B
@@ -1181,7 +1181,7 @@ if (requireNamespace(req_pkgs, quietly = TRUE)) {
   )
 }
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:25:10 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:13 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -1193,15 +1193,15 @@ if (requireNamespace(req_pkgs, quietly = TRUE)) {
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_1952490dd778.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb5f171a73.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 16 of 16 coalitions. 
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
-#> ✔ `shapr::explain()` finished in 2.6 seconds.
+#> ✔ `shapr::explain()` finished in 2 seconds.
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:25:13 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:15 ──────────────────────────
 #> ℹ `max_n_coalitions` is `NULL` or larger than `2^n_features = 16`, and is
 #>   therefore set to `2^n_features = 16`.
 #> 
@@ -1213,13 +1213,13 @@ if (requireNamespace(req_pkgs, quietly = TRUE)) {
 #> • Procedure: Non-iterative
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_19522f99d8ee.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb52ca44de.rds
 #> 
 #> ── Main computation started ──
 #> 
 #> ℹ Using 16 of 16 coalitions. 
 #> ℹ Coalitions split into 10 batches (mean 1.6 per batch). 
-#> ✔ `shapr::explain()` finished in 1.4 second.
+#> ✔ `shapr::explain()` finished in 1 second.
 
 # Iterative estimation
 # For illustration only. By default not used for such small dimensions as here.
@@ -1236,7 +1236,7 @@ explain_iterative <- explain(
   max_n_coalitions = 12
 )
 #> 
-#> ── Starting `shapr::explain()` at 2026-12-20 10:25:14 ──────────────────────────
+#> ── Starting `shapr::explain()` at 2026-12-21 08:52:16 ──────────────────────────
 #> 
 #> ── Explanation overview ──
 #> 
@@ -1247,7 +1247,7 @@ explain_iterative <- explain(
 #> • Number of Monte Carlo integration samples: 1000
 #> • Number of feature-wise Shapley values: 4
 #> • Number of observations to explain: 3
-#> • Computations (temporary) saved at: /tmp/Rtmpu8vd4L/shapr_obj_195219ccc929.rds
+#> • Computations (temporary) saved at: /tmp/RtmpX0Pf4y/shapr_obj_22fb4aaa49e2.rds
 #> 
 #> ── Iterative computation started ──
 #> 
@@ -1262,16 +1262,16 @@ explain_iterative <- explain(
 #> ── Iteration 3 ─────────────────────────────────────────────────────────────────
 #> ℹ Using 12 of 16 coalitions, 2 new. 
 #> ℹ Coalitions split into 2 batches (mean 1 per batch). 
-#> ✔ `shapr::explain()` finished in 6.9 seconds.
+#> ✔ `shapr::explain()` finished in 4.7 seconds.
 
 # When not using all coalitions, we can also get the SD of the Shapley values,
 # reflecting uncertainty in the coalition sampling part of the procedure.
 print(explain_iterative, what = "shapley_sd")
 #>    explain_id  none Solar.R  Wind  Temp Month
 #>         <int> <num>   <num> <num> <num> <num>
-#> 1:          1     0   0.343  1.61  1.80 0.641
-#> 2:          2     0   0.385  2.59  2.53 0.770
-#> 3:          3     0   0.369  2.98  2.90 0.831
+#> 1:          1     0   0.404  1.65  1.89 0.762
+#> 2:          2     0   0.445  2.64  2.59 0.891
+#> 3:          3     0   0.427  3.03  2.96 0.950
 
 ## Summary
 # For iterative estimation, convergence info is also provided

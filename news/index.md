@@ -15,6 +15,12 @@
 
 #### Bug fixes
 
+- Features named like internal objects of shapr (e.g. `model`, `S` or
+  `n_MC_samples`) no longer cause errors or wrong Shapley values.
+  Feature names that are used for internal columns (`id`,
+  `id_coalition`, `w` and a few approach-specific ones) now give an
+  informative error.
+  ([\#550](https://github.com/NorskRegnesentral/shapr/pull/550))
 - `prev_shapr_object` now reuses the saved estimation settings instead
   of silently mixing estimates from different settings. Basic verbosity
   gives a reminder that corresponding arguments are ignored.

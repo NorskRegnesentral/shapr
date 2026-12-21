@@ -54,7 +54,8 @@
 </ul></div>
 <div class="section level4">
 <h4 id="bug-fixes-1-1-0-9001">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-0-9001"></a></h4>
-<ul><li>
+<ul><li>Features named like internal objects of shapr (e.g. <code>model</code>, <code>S</code> or <code>n_MC_samples</code>) no longer cause errors or wrong Shapley values. Feature names that are used for internal columns (<code>id</code>, <code>id_coalition</code>, <code>w</code> and a few approach-specific ones) now give an informative error. (<a href="https://github.com/NorskRegnesentral/shapr/pull/550" class="external-link">#550</a>)</li>
+<li>
 <code>prev_shapr_object</code> now reuses the saved estimation settings instead of silently mixing estimates from different settings. Basic verbosity gives a reminder that corresponding arguments are ignored. Continuation requires a matching data fingerprint, so older objects and files without one must be recomputed. Non-iterative continuation now goes up to <code>max_n_coalitions</code> and respects <code>compute_sd</code>. Iterative continuation uses the current iteration factors and requires standard deviations from the last sampled iteration. Continuation is not supported for <code>regression_surrogate</code>, <code>vaeac</code> or asymmetric explanations with multiple causal-ordering components. (<a href="https://github.com/NorskRegnesentral/shapr/pull/548" class="external-link">#548</a>)</li>
 <li>Corrected asymmetric Shapley and SAGE values when the causal ordering has more than one component. They now use the exact marginal-contribution weights, which require all valid coalitions, so coalition sampling and iterative estimation are no longer supported for them. Setting them up is also faster when a component has many features. (<a href="https://github.com/NorskRegnesentral/shapr/pull/546" class="external-link">#546</a>)</li>
 <li>

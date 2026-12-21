@@ -34,6 +34,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Monte Carlo explanations now raise an error when a feature is named
+  `p_hat`, which pyshapr uses for predictions.
+  ([\#550](https://github.com/NorskRegnesentral/shapr/pull/550))
 - [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
   now raises an error if `prev_shapr_object` is given, as continuing an
   earlier estimation is not supported in pyshapr. Before, it was
