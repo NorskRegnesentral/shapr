@@ -144,10 +144,11 @@ prepare_data.timeseries <- function(internal, index_features = NULL, ...) {
     }
 
     dt_l[[i]] <- rbindlist(tmp, idcol = "id_coalition")
-    dt_l[[i]][, id := i]
+    data.table::set(dt_l[[i]], j = "id", value = i)
   }
 
   dt <- data.table::rbindlist(dt_l, use.names = TRUE, fill = TRUE)
   ret_col <- c("id_coalition", "id", feature_names, "w")
-  return(dt[id_coalition %in% index_features, mget(ret_col)])
+  ret_rows <- which(dt[["id_coalition"]] %in% index_features)
+  return(dt[ret_rows, ..ret_col])
 }

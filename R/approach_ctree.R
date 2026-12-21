@@ -98,13 +98,14 @@ prepare_data.ctree <- function(internal, index_features = NULL, ...) {
     )
 
     dt_l[[i]] <- data.table::rbindlist(l, idcol = "id_coalition")
-    dt_l[[i]][, w := 1 / n_MC_samples]
-    dt_l[[i]][, id := i]
-    if (!is.null(index_features)) dt_l[[i]][, id_coalition := index_features[id_coalition]]
+    data.table::set(dt_l[[i]], j = c("w", "id"), value = list(1 / n_MC_samples, i))
+    if (!is.null(index_features)) {
+      data.table::set(dt_l[[i]], j = "id_coalition", value = index_features[dt_l[[i]][["id_coalition"]]])
+    }
   }
 
   dt <- data.table::rbindlist(dt_l, use.names = TRUE, fill = TRUE)
-  dt[id_coalition %in% c(1, 2^n_features), w := 1.0]
+  data.table::set(dt, i = which(dt[["id_coalition"]] %in% c(1, 2^n_features)), j = "w", value = 1.0)
 
   # only return unique dt
   dt2 <- dt[, sum(w), by = c("id_coalition", labels, "id")]

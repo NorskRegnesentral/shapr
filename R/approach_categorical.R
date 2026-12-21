@@ -137,7 +137,8 @@ prepare_data.categorical <- function(internal, index_features = NULL, ...) {
   # (1) Compute marginal probabilities
 
   # multiply table of probabilities length(index_features) times
-  joint_probability_mult <- joint_probability_dt[rep(id_all, length(index_features))]
+  row_idx <- rep(joint_probability_dt[["id_all"]], length(index_features))
+  joint_probability_mult <- joint_probability_dt[row_idx]
 
   data.table::setkeyv(joint_probability_mult, "id_all")
   j_S_dt <- cbind(joint_probability_mult, S_dt) # combine joint probability and S matrix
@@ -159,7 +160,8 @@ prepare_data.categorical <- function(internal, index_features = NULL, ...) {
   j_S_all_feat <- cbind(j_S_no_conditioned_features, j_S_feat_with_NA) # features match id_all
 
   # compute all marginal probabilities
-  marg_dt <- j_S_all_feat[, .(marg_prob = sum(joint_prob)), by = feature_conditioned]
+  # by = c(...) makes data.table use the local column names even if a feature has the same name
+  marg_dt <- j_S_all_feat[, .(marg_prob = sum(joint_prob)), by = c(feature_conditioned)]
 
   # (2) Compute conditional probabilities
 
@@ -202,7 +204,8 @@ prepare_data.categorical <- function(internal, index_features = NULL, ...) {
   data.table::setkeyv(dt, c("id_coalition", "id"))
 
   # Return the relevant columns
-  return(dt[, mget(c("id_coalition", "id", feature_names, "w"))])
+  ret_col <- c("id_coalition", "id", feature_names, "w")
+  return(dt[, ..ret_col])
 }
 
 #' Compute the conditional probabilities for a single coalition for the categorical approach
@@ -246,7 +249,7 @@ prepare_data_single_coalition <- function(internal, index_features) {
   results_id_coalition[, c("id_all", "joint_prob") := NULL]
 
   # Set the index_features to their correct value
-  results_id_coalition[, id_coalition := index_features]
+  data.table::set(results_id_coalition, j = "id_coalition", value = index_features)
 
   # Set id_coalition and id to be the keys and the two first columns for consistency with other approaches
   data.table::setkeyv(results_id_coalition, c("id_coalition", "id"))

@@ -13,7 +13,7 @@
 check_categorical_valid_MCsamp <- function(dt, n_explain, n_MC_samples, joint_prob_dt) {
   dt_factor <- dt[, .SD, .SDcols = is.factor] # Get the columns that have been inserted into
   dt_factor_names <- copy(names(dt_factor)) # Get their names. Copy as we are to change dt_factor
-  dt_factor[, id := rep(seq(n_explain), each = n_MC_samples)] # Add an id column
+  data.table::set(dt_factor, j = "id", value = rep(seq(n_explain), each = n_MC_samples)) # Add an id column
   dt_valid_coals <- joint_prob_dt[, dt_factor_names, with = FALSE] # Get the valid feature coalitions
   dt_invalid <- dt_factor[!dt_valid_coals, on = dt_factor_names] # Get non valid coalitions
   explicand_all_invalid <- dt_invalid[, .N, by = id][N == n_MC_samples] # If all samples for an explicand are invalid
@@ -162,7 +162,8 @@ create_marginal_data_cat <- function(n_MC_samples,
   relevant_features_names <- feature_names[relevant_features]
 
   # Get the marginal probabilities for the relevant feature coalitions
-  marginal_prob_dt <- joint_prob_dt[, list(prob = sum(joint_prob)), by = relevant_features_names]
+  # by = c(...) makes data.table use the local column names even if a feature has the same name
+  marginal_prob_dt <- joint_prob_dt[, list(prob = sum(joint_prob)), by = c(relevant_features_names)]
 
   # Get all valid feature coalitions for the relevant features
   dt_valid_coalitions <- unique(joint_prob_dt[, relevant_features, with = FALSE])
@@ -182,10 +183,11 @@ create_marginal_data_cat <- function(n_MC_samples,
   dt_valid_coal_marg_prob[, prob := prob / sum(prob), by = id] # Make prob sum to 1 for each explicand
   data.table::setkey(dt_valid_coal_marg_prob, "id") # Set id to key so id is in increasing order
 
-  # Sample n_MC_samples from the valid coalitions using the marginal probabilities and extract the Sbar columns
+  # Sample n_MC_samples from the valid coalitions using the marginal probabilities and extract the Sbar columns.
+  # env inserts the value of n_MC_samples, which a feature with that name would otherwise mask.
   dt_return <-
     dt_valid_coal_marg_prob[, .SD[sample(.N, n_MC_samples, replace = TRUE, prob = prob)],
-      by = id
+      by = id, env = list(n_MC_samples = n_MC_samples)
     ][, Sbar_now_names, with = FALSE]
   return(dt_return)
 }
@@ -400,7 +402,8 @@ prepare_data_causal <- function(internal, index_features = NULL, ...) {
 
     # Populate the data table with the features we condition on
     S_names <- feature_names[as.logical(S[index_feature, ])]
-    dt[, (S_names) := x_explain[rep(seq(n_explain), each = n_MC_samples), .SD, .SDcols = S_names]]
+    row_idx <- rep(seq(n_explain), each = n_MC_samples)
+    data.table::set(dt, j = S_names, value = x_explain[row_idx, ..S_names])
 
     # Get the iterative sampling process for the current coalition
     S_causal_steps_now <- internal$iter_list[[iter]]$S_causal_steps[[index_feature]]
@@ -453,7 +456,7 @@ prepare_data_causal <- function(internal, index_features = NULL, ...) {
         }
 
         # Insert the marginal values into the data table
-        dt[, (Sbar_now_names) := dt_Sbar_now_marginal_values]
+        data.table::set(dt, j = Sbar_now_names, value = dt_Sbar_now_marginal_values)
       } else {
         # Conditional distribution as there are variables to condition on
 
@@ -470,8 +473,11 @@ prepare_data_causal <- function(internal, index_features = NULL, ...) {
           # These approaches produce weighted MC samples; they do not necessarily generate n_MC_samples samples.
           # Ensure n_MC_samples by weighted resampling (with replacement) those ids that do not have n_MC_samples.
           n_samp_now <- internal_copy$parameters$n_MC_samples
+          # env inserts the value of n_samp_now, which a feature with that name would otherwise mask
           dt_new <-
-            dt_new[, .SD[if (.N == n_samp_now) seq(.N) else sample(.N, n_samp_now, replace = TRUE, prob = w)], by = id]
+            dt_new[, .SD[if (.N == n_samp_now) seq(.N) else sample(.N, n_samp_now, replace = TRUE, prob = w)],
+              by = id, env = list(n_samp_now = n_samp_now)
+            ]
 
           # Check that dt_new has the right number of rows.
           if (nrow(dt_new) != n_explain * n_MC_samples) {
@@ -480,7 +486,7 @@ prepare_data_causal <- function(internal, index_features = NULL, ...) {
         }
 
         # Insert/keep only the features in Sbar_now into dt
-        dt[, (Sbar_now_names) := dt_new[, .SD, .SDcols = Sbar_now_names]]
+        data.table::set(dt, j = Sbar_now_names, value = dt_new[, ..Sbar_now_names])
       }
 
       # Here we check if all the generated samples are outside the joint_prob_dt
@@ -507,9 +513,11 @@ prepare_data_causal <- function(internal, index_features = NULL, ...) {
 
   # Combine the list of data tables and add the id columns
   dt <- data.table::rbindlist(dt_list, fill = TRUE)
-  dt[, id_coalition := rep(index_features, each = n_MC_samples * n_explain)]
-  dt[, id := rep(seq(n_explain), each = n_MC_samples, times = length(index_features))]
-  dt[, w := 1 / n_MC_samples]
+  data.table::set(dt, j = c("id_coalition", "id", "w"), value = list(
+    rep(index_features, each = n_MC_samples * n_explain),
+    rep(seq(n_explain), each = n_MC_samples, times = length(index_features)),
+    1 / n_MC_samples
+  ))
   data.table::setcolorder(dt, c("id_coalition", "id", feature_names))
 
   # Aggregate the weights for the non-unique rows such that we only return a data table with unique rows.

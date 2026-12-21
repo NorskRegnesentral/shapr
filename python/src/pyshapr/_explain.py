@@ -545,6 +545,11 @@ def compute_preds(
     predict_model: Callable,
     model: Any,
 ) -> Any:
+    if "p_hat" in feature_names:
+        raise ValueError(
+            "A feature named 'p_hat' is reserved for predictions in pyshapr's Monte Carlo approaches."
+        )
+
     preds = predict_model(model, r2py(dt).loc[:, feature_names])
 
     return ro.r.cbind(dt, p_hat=ro.FloatVector(preds.tolist()))

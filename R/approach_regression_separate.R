@@ -89,7 +89,8 @@ prepare_data.regression_separate <- function(internal, index_features = NULL, ..
     current_comb <- features[[comb_idx]]
 
     # Extract the current training (and add y_hat as response) and explain data
-    current_x_train <- internal$data$x_train[, ..current_comb][, "y_hat" := internal$data$x_train_y_hat]
+    current_x_train <- internal$data$x_train[, ..current_comb]
+    data.table::set(current_x_train, j = "y_hat", value = internal$data$x_train_y_hat)
     current_x_explain <- internal$data$x_explain[, ..current_comb]
 
 
