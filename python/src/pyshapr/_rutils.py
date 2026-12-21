@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 import tomllib
-import warnings
 from collections.abc import Sequence
 from importlib.metadata import PackageNotFoundError, version
 from importlib.resources import files
@@ -12,14 +11,7 @@ from typing import Any
 with files("pyshapr").joinpath("compatibility.toml").open("rb") as compatibility_file:
     _compatibility = tomllib.load(compatibility_file)["shapr"]
 
-RECENT_FEATURES_REQUIRE_NEWER_THAN = _compatibility["recent_features_require_newer_than"]
-SHAPR_VERSION_USED_FOR_DEVELOPMENT = _compatibility["developed_with"]
-UNAVAILABLE_FEATURES = tuple(_compatibility["unavailable_features"])
-_checked_shapr_versions: set[str] = set()
-
-
-class ShaprVersionWarning(UserWarning):
-    """Warning raised when the installed shapr version lacks pyshapr functionality."""
+MINIMUM_SHAPR_VERSION = _compatibility["minimum_supported"]
 
 
 class ShaprVersionError(RuntimeError):
@@ -33,17 +25,9 @@ def _version_tuple(package_version: str) -> tuple[int, ...]:
     return tuple(parts)
 
 
-def _format_features(features: tuple[str, ...]) -> str:
-    if len(features) == 1:
-        return features[0]
-    if len(features) == 2:
-        return " and ".join(features)
-    return f"{', '.join(features[:-1])}, and {features[-1]}"
-
-
-def _warn_if_shapr_version_lacks_full_support(shapr_package: Any) -> None:
+def _check_shapr_version(shapr_package: Any) -> None:
     installed_version = str(shapr_package.__version__)
-    if _version_tuple(installed_version) > _version_tuple(RECENT_FEATURES_REQUIRE_NEWER_THAN):
+    if _version_tuple(installed_version) >= _version_tuple(MINIMUM_SHAPR_VERSION):
         return
 
     try:
@@ -51,15 +35,11 @@ def _warn_if_shapr_version_lacks_full_support(shapr_package: Any) -> None:
     except PackageNotFoundError:
         pyshapr_version = "development version"
 
-    warnings.warn(
-        f"pyshapr {pyshapr_version} was developed with shapr "
-        f"{SHAPR_VERSION_USED_FOR_DEVELOPMENT}, but shapr {installed_version} is installed. "
-        f"{_format_features(UNAVAILABLE_FEATURES)} require a shapr version newer than "
-        f"{RECENT_FEATURES_REQUIRE_NEWER_THAN} and are unavailable; other "
-        "functionality may still work. "
-        "Update shapr from R with `install.packages('shapr')`.",
-        ShaprVersionWarning,
-        stacklevel=3,
+    raise ShaprVersionError(
+        f"pyshapr {pyshapr_version} requires shapr >= {MINIMUM_SHAPR_VERSION}, "
+        f"but shapr {installed_version} is installed. Older versions can return incorrect "
+        "Shapley values. Update shapr from R with `install.packages('shapr')` "
+        "and restart Python."
     )
 
 
@@ -127,9 +107,6 @@ def _importr(package: str, robjects_module=None, importr_func=None):
     imported_package = importr_func(package, lib_loc=lib_loc) if lib_loc else importr_func(package)
 
     if package == "shapr":
-        installed_version = str(imported_package.__version__)
-        if installed_version not in _checked_shapr_versions:
-            _warn_if_shapr_version_lacks_full_support(imported_package)
-            _checked_shapr_versions.add(installed_version)
+        _check_shapr_version(imported_package)
 
     return imported_package

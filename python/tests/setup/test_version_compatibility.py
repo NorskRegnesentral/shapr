@@ -3,7 +3,6 @@
 import subprocess
 import sys
 import tomllib
-import warnings
 from importlib.resources import files
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,33 +16,28 @@ from pyshapr import _rutils
 PYTHON_ROOT = Path(__file__).resolve().parents[2]
 
 
-@pytest.mark.parametrize("installed_version", ["1.0.5", "1.0.8"])
-def test_shapr_version_without_full_support_warns(monkeypatch, installed_version):
-    """A limited shapr installation reports unavailable functionality."""
-    monkeypatch.setattr(_rutils, "version", lambda package: "0.5.1")
-    shapr_package = SimpleNamespace(__version__=installed_version)
+@pytest.mark.parametrize("installed_version", ["1.0.5", "1.1.0", "1.1.0.9001"])
+def test_old_shapr_stops_explain_before_estimation(monkeypatch, installed_version):
+    """An unsupported backend reports an upgrade error, not a missing package."""
+    from rpy2.robjects import packages
 
-    expected_message = (
-        "pyshapr 0.5.1 was developed with shapr 1.1.0, but shapr "
-        f"{installed_version} is installed. ARF and SAGE require a shapr version newer than "
-        "1.0.8 and are unavailable; other functionality may still work. "
-        "Update shapr from R with `install.packages('shapr')`."
-    )
-    with pytest.warns(_rutils.ShaprVersionWarning) as recorded_warnings:
-        _rutils._warn_if_shapr_version_lacks_full_support(shapr_package)
+    monkeypatch.setattr(pyshapr, "_r_ready", False)
+    backend = SimpleNamespace(__version__=installed_version)
+    monkeypatch.setattr(packages, "importr", Mock(return_value=backend))
 
-    assert str(recorded_warnings[0].message) == expected_message
+    for scope in ("local", "global"):
+        with pytest.raises(_rutils.ShaprVersionError) as error:
+            pyshapr.explain("model", scope=scope)
+
+        assert "requires shapr >= 1.1.1" in str(error.value)
+        assert f"shapr {installed_version} is installed" in str(error.value)
+        assert "install.packages('shapr')" in str(error.value)
 
 
-@pytest.mark.parametrize("installed_version", ["1.0.8.9000", "1.0.8-9001", "1.0.9", "1.1.0"])
-def test_newer_shapr_version_does_not_warn(installed_version):
-    """Development and later release versions load without a general warning."""
-    shapr_package = SimpleNamespace(__version__=installed_version)
-
-    with warnings.catch_warnings(record=True) as recorded_warnings:
-        _rutils._warn_if_shapr_version_lacks_full_support(shapr_package)
-
-    assert not recorded_warnings
+@pytest.mark.parametrize("installed_version", ["1.1.1", "1.1.1-9000", "1.1.10", "1.2.0"])
+def test_supported_shapr_loads(installed_version):
+    """Accept the minimum version and newer releases and development builds."""
+    _rutils._check_shapr_version(SimpleNamespace(__version__=installed_version))
 
 
 def test_compatibility_policy_is_available_as_package_data():
@@ -53,12 +47,7 @@ def test_compatibility_policy_is_available_as_package_data():
     with policy_resource.open("rb") as policy_file:
         policy = tomllib.load(policy_file)
 
-    assert policy["schema_version"] == 1
-    assert policy["shapr"]["developed_with"] == _rutils.SHAPR_VERSION_USED_FOR_DEVELOPMENT
-    assert (
-        policy["shapr"]["recent_features_require_newer_than"]
-        == _rutils.RECENT_FEATURES_REQUIRE_NEWER_THAN
-    )
+    assert policy["shapr"]["minimum_supported"] == _rutils.MINIMUM_SHAPR_VERSION
 
 
 def test_compatibility_policy_is_in_distribution_configuration():
@@ -90,7 +79,7 @@ def test_sage_requires_supported_shapr_capability():
     """SAGE fails before an old backend can silently return local SHAP values."""
     setup = Mock()
     setup.formals.return_value = SimpleNamespace(names=["x_train", "x_explain", "..."])
-    shapr_package = SimpleNamespace(__version__="1.0.8", setup=setup)
+    shapr_package = SimpleNamespace(__version__=_rutils.MINIMUM_SHAPR_VERSION, setup=setup)
 
     _rutils._check_shapr_feature_support(shapr_package, scope="local")
 
@@ -108,24 +97,13 @@ def test_supported_shapr_capability_accepts_all_scopes(scope):
     _rutils._check_shapr_feature_support(shapr_package, scope=scope)
 
 
-def test_importr_checks_only_shapr(monkeypatch):
-    """The shared importer applies the compatibility check only to shapr."""
-    imported_package = SimpleNamespace(__version__="1.0.8.9001")
+def test_importr_ignores_other_package_versions():
+    """The shapr minimum does not apply to other R packages."""
+    imported_package = SimpleNamespace(__version__="1.0.0")
     importr = Mock(return_value=imported_package)
-    version_warning = Mock()
     robjects = SimpleNamespace(r=lambda expression: [])
-    monkeypatch.setattr(_rutils, "_warn_if_shapr_version_lacks_full_support", version_warning)
-    monkeypatch.setattr(_rutils, "_checked_shapr_versions", set())
-
-    assert _rutils._importr("shapr", robjects, importr) is imported_package
-    version_warning.assert_called_once_with(imported_package)
-
-    version_warning.reset_mock()
-    assert _rutils._importr("shapr", robjects, importr) is imported_package
-    version_warning.assert_not_called()
 
     assert _rutils._importr("utils", robjects, importr) is imported_package
-    version_warning.assert_not_called()
 
 
 def test_calling_explain_initializes_r(monkeypatch):

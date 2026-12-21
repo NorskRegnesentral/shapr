@@ -25,6 +25,7 @@ def ensure_r_ready() -> bool:
 
     try:
         import rpy2.robjects as _ro
+        from rpy2.robjects.packages import PackageNotInstalledError
     except Exception as e:
         raise ImportError(
             "pyshapr requires rpy2 and a working R installation.\n"
@@ -33,7 +34,7 @@ def ensure_r_ready() -> bool:
 
     try:
         _importr("shapr", robjects_module=_ro)
-    except Exception as e:
+    except PackageNotInstalledError as e:
         raise ImportError(
             "The R package 'shapr' is not installed or not found.\n"
             "In an R session, run: install.packages('shapr')"

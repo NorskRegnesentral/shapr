@@ -240,11 +240,6 @@ class TestBasicFunctionality:
         self, california_housing_data, trained_rf_regressor, capfd
     ):
         """Test that the R-backed Python wrapper reports completion."""
-        from pyshapr._explain import shapr as r_shapr
-
-        if not hasattr(r_shapr, "cli_finish"):
-            pytest.skip("The installed shapr version does not support completion messages.")
-
         dfx_train, dfx_explain, dfy_train, _ = california_housing_data
         explain(
             model=trained_rf_regressor,
