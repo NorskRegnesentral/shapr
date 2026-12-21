@@ -37,7 +37,8 @@ def test_shapr_version_without_full_support_warns(monkeypatch, installed_version
     shapr_package = SimpleNamespace(__version__=installed_version)
 
     expected_message = (
-        "pyshapr 0.5.1 was developed with shapr 1.1.1, but shapr "
+        f"pyshapr 0.5.1 was developed with shapr "
+        f"{_rutils.SHAPR_VERSION_USED_FOR_DEVELOPMENT}, but shapr "
         f"{installed_version} is installed. ARF and SAGE require a shapr version newer than "
         "1.0.8 and are unavailable; other functionality may still work. "
         "Update shapr from R with `install.packages('shapr')`."
