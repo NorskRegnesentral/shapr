@@ -47,5 +47,5 @@ We checked all 6 reverse dependencies (`futurize`, `MLwrap`, `nestedcv`,
 `rtemis`, and `shapley` from CRAN; `XAItest` from Bioconductor), comparing the
 CRAN release (1.1.0) with this release (1.1.1).
 
-* TODO: We saw 0 new problems
-* TODO: We failed to check 0 packages
+* We saw 0 new problems
+* We failed to check 0 packages
