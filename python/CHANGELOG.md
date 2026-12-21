@@ -10,30 +10,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.6.2] - Unreleased
 
 ### Changed
-- **Requires the R package `shapr` >= 1.1.1.** Run `install.packages("shapr")` in R and restart Python.
-  `explain()` now stops on older versions because they can silently return incorrect values.
-  Recompute affected explanations, including those with feature names such as `w0` or `n_MC_samples`.
-  Rename reserved features such as `p_hat` for Monte Carlo explanations. ([#550](https://github.com/NorskRegnesentral/shapr/pull/550))
-- Corrected asymmetric Shapley and SAGE values for causal orderings with multiple components require
-  all valid coalitions. Sampling and iterative estimation are not available in this case.
-  ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
-- `explain()` rejects `prev_shapr_object` instead of ignoring it. Use R to continue an estimation.
-  The documentation clarifies that `vaeac` and `regression_surrogate` always use direct estimation.
+- `explain()` now requires the R package `shapr` >= 1.1.1. Recompute explanations affected by
+  feature names such as `w0` or `n_MC_samples`. For Monte Carlo explanations, rename any feature
+  called `p_hat`. ([#550](https://github.com/NorskRegnesentral/shapr/pull/550))
+- `explain()` now rejects `prev_shapr_object`. Use R to resume estimation.
+  Clarified that `vaeac` and `regression_surrogate` always use direct estimation.
   ([#548](https://github.com/NorskRegnesentral/shapr/pull/548), [#535](https://github.com/NorskRegnesentral/shapr/pull/535))
-- `to_shap()` supports grouped explanations. An integer `idx` (including a NumPy integer) now returns
-  a single explanation suitable for `shap.plots.waterfall()`, just like `to_shap()[idx]`.
+- `to_shap()` now supports grouped explanations. With an integer `idx` (including NumPy integers),
+  it returns a single explanation for `shap.plots.waterfall()`.
   ([#534](https://github.com/NorskRegnesentral/shapr/pull/534), [#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 
 ### Fixed
-- Supported scikit-learn models and XGBoost Boosters fitted on DataFrames now receive columns in
-  training order. Multiclass classifiers now require a custom `predict_model` instead of silently
-  returning incorrect predictions.
+- Corrected asymmetric Shapley and SAGE values for causal orderings with multiple components.
+  These require all valid coalitions, so coalition sampling and iterative estimation are unavailable.
+  ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
+- Supported scikit-learn models and XGBoost Boosters fitted on DataFrames now receive columns
+  in training order. Multiclass classifiers require a custom `predict_model`.
   ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- Options and approach arguments now accept lists, tuples and NumPy arrays. `causal_ordering` accepts
-  nested lists or dictionaries of names or 1-based indices, and `confounding` accepts a single boolean.
+- Options and approach arguments accept lists, tuples and NumPy arrays. `causal_ordering` accepts
+  nested lists or dictionaries of feature names or 1-based indices. `confounding` accepts a single boolean.
   ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- Verbose calls report completion and elapsed time. Timings now include `test_prediction` and
-  `setup_approach`, and start and end times are datetimes.
+- Verbose output reports completion and elapsed time. Timings include `test_prediction` and
+  `setup_approach`, with start and end times as datetimes.
   ([#536](https://github.com/NorskRegnesentral/shapr/pull/536), [#543](https://github.com/NorskRegnesentral/shapr/pull/543), [#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 
 ## [0.6.1] - 2026-10-02
