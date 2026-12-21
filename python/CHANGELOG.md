@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   warning if `iterative = True`. No functional change. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
 
 ### Fixed
+- Monte Carlo explanations now raise an error when a feature is named `p_hat`, which pyshapr uses for predictions.
+  ([#550](https://github.com/NorskRegnesentral/shapr/pull/550))
 - `explain()` now raises an error if `prev_shapr_object` is given, as continuing an earlier estimation is not
   supported in pyshapr. Before, it was silently ignored. ([#548](https://github.com/NorskRegnesentral/shapr/pull/548))
 - With the updated R backend, asymmetric Shapley and SAGE values with more than one causal-ordering component use

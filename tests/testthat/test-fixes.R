@@ -295,6 +295,7 @@ test_that("the timing summary includes setting up the approach", {
 })
 
 test_that("features named like internal objects give the same Shapley values", {
+  skip_if_not_installed("party")
   rename_features <- function(dt, new_names) data.table::setnames(data.table::copy(dt), x_var_numeric, new_names)
   new_names <- c("model", "w0", "n_MC_samples", "S", "dt_Sbar_now_marginal_values")
   x_train_renamed <- rename_features(x_train_numeric, new_names)

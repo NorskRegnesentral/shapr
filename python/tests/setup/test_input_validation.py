@@ -8,12 +8,33 @@ and raises appropriate errors for invalid configurations.
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.linear_model import LinearRegression
 
 from pyshapr import explain
 
 
 class TestInputValidation:
     """Unit tests for input validation."""
+
+    def test_p_hat_feature_name_raises_error(self, california_housing_data):
+        """A feature cannot share pyshapr's internal prediction column name."""
+        dfx_train, dfx_explain, dfy_train, _ = california_housing_data
+        x_train = dfx_train.rename(columns={"MedInc": "p_hat"})
+        x_explain = dfx_explain.rename(columns={"MedInc": "p_hat"})
+        model = LinearRegression().fit(x_train, dfy_train.values.ravel())
+
+        with pytest.raises(ValueError, match=r"feature named 'p_hat'.*reserved"):
+            explain(
+                model=model,
+                x_train=x_train,
+                x_explain=x_explain.iloc[:1],
+                approach="independence",
+                phi0=dfy_train.mean().item(),
+                n_MC_samples=10,
+                seed=1,
+                verbose=None,
+                iterative=False,
+            )
 
     def test_prev_shapr_object_raises_error(self, california_housing_data, trained_rf_regressor):
         """Test that prev_shapr_object, which pyshapr does not support, raises an error."""
