@@ -49,11 +49,11 @@ sudo apt install r-base r-base-dev -y
 
 The current `pyshapr` compatibility policy is summarized below.
 
-| Minimum `shapr` | Developed with | Full feature support | Limited support |
-|----|----|----|----|
-| `1.0.5` | `1.1.0` | `shapr > 1.0.8` | `shapr <= 1.0.8`: ARF and SAGE unavailable |
+| Minimum `shapr` | Developed with | Limitations of older `shapr` versions      |
+|-----------------|----------------|--------------------------------------------|
+| `1.1.1`         | `1.1.1`        | `shapr <= 1.0.8`: ARF and SAGE unavailable |
 
-Install `shapr` 1.1.0 or later from CRAN using:
+Install `shapr` 1.1.1 or later from CRAN using:
 
 ``` bash
 Rscript -e 'install.packages("shapr", repos = "https://cloud.r-project.org")'
@@ -62,13 +62,12 @@ Rscript -e 'install.packages("shapr", repos = "https://cloud.r-project.org")'
 When
 [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
 is first called, `pyshapr` loads the R backend and checks its version.
-For a version in the limited-support range, it emits a
-`ShaprVersionWarning` that identifies the unavailable functionality
-while allowing supported SHAP functionality to run. Requesting SAGE with
-a `shapr` version that does not expose the SAGE API raises an error
-because such a version can silently return local SHAP values instead of
-SAGE values. Importing `pyshapr` or `explain` remains lightweight and
-does not initialize R.
+It stops if the version is below the minimum because older versions can
+silently return incorrect Shapley values. Restart Python after updating
+`shapr`. Requesting SAGE with a `shapr` version that does not expose the
+SAGE API raises an error because such a version can silently return
+local SHAP values instead of SAGE values. Importing `pyshapr` or
+`explain` remains lightweight and does not initialize R.
 
 ### 2. Ensure R is discoverable (R_HOME and PATH)
 

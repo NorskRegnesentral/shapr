@@ -1,261 +1,82 @@
 # Changelog
 
-## shapr 1.1.0.9001
+## shapr 1.1.1
 
 #### New features
 
-- Support group-wise bar and waterfall plots for mixed data, and
-  uncolored beeswarm plots via `beeswarm_color_by_feature = FALSE`. Use
-  group-aware labels, correct group counts and ties in top-k plots, and
-  optionally label means for all-numeric groups. Groups without means
-  are shown by name, drawn grey in feature-colored beeswarm plots, and
-  skipped in scatter plots. Beeswarm plots now error with a pointer to
-  `col` when a color is passed through `...`. (branch:
-  martin/group-plotting-geneshap)
+- Grouped bar and waterfall plots support mixed data. Set
+  `beeswarm_color_by_feature = FALSE` for uncolored beeswarms. Fixed
+  group counts and labels for tied contributions.
+  ([\#534](https://github.com/NorskRegnesentral/shapr/pull/534),
+  [\#537](https://github.com/NorskRegnesentral/shapr/pull/537))
+- [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html),
+  [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) and
+  [`forecast::Arima()`](https://pkg.robjhyndman.com/forecast/reference/Arima.html)
+  (with `forecast` \< 9) are now supported.
+  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+- Verbose output reports completion and elapsed time, with
+  `setup_approach` listed separately. SAGE summaries label the values,
+  and local explanations warn when `y_explain` is supplied.
+  ([\#536](https://github.com/NorskRegnesentral/shapr/pull/536),
+  [\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 
 #### Bug fixes
 
-- Features named like internal objects of shapr (e.g. `model`, `S` or
-  `n_MC_samples`) no longer cause errors or wrong Shapley values.
-  Feature names that are used for internal columns (`id`,
-  `id_coalition`, `w` and a few approach-specific ones) now give an
-  informative error.
-  ([\#550](https://github.com/NorskRegnesentral/shapr/pull/550))
-- `prev_shapr_object` now reuses the saved estimation settings instead
-  of silently mixing estimates from different settings. Basic verbosity
-  gives a reminder that corresponding arguments are ignored.
-  Continuation requires a matching data fingerprint, so older objects
-  and files without one must be recomputed. Non-iterative continuation
-  now goes up to `max_n_coalitions` and respects `compute_sd`. Iterative
-  continuation uses the current iteration factors and requires standard
-  deviations from the last sampled iteration. Continuation is not
-  supported for `regression_surrogate`, `vaeac` or asymmetric
-  explanations with multiple causal-ordering components.
-  ([\#548](https://github.com/NorskRegnesentral/shapr/pull/548))
-- Corrected asymmetric Shapley and SAGE values when the causal ordering
-  has more than one component. They now use the exact
-  marginal-contribution weights, which require all valid coalitions, so
-  coalition sampling and iterative estimation are no longer supported
-  for them. Setting them up is also faster when a component has many
-  features.
+- Corrected asymmetric Shapley and SAGE values for causal orderings with
+  multiple components. These require all valid coalitions, so coalition
+  sampling and iterative estimation are unavailable.
   ([\#546](https://github.com/NorskRegnesentral/shapr/pull/546))
-- [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  now uses the `phi0` of the right horizon. With `phi0` differing
-  between the horizons and more than one observation to explain, the
-  observations got each other’s `phi0`, which made the Shapley values
-  wrong. ([\#547](https://github.com/NorskRegnesentral/shapr/pull/547))
-- The bootstrapped standard deviations of
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  used the v(S) values of the wrong coalitions when not all coalitions
-  were used, and unpaired sampling failed with an index error. The
-  Shapley values in each iteration were correct, but the wrong SDs could
-  make iterative forecasts stop too early or too late.
-  ([\#547](https://github.com/NorskRegnesentral/shapr/pull/547))
-- The checks of `iterative`, `testing`,
-  `extra_computation_args$paired_shap_sampling` and
-  `extra_computation_args$semi_deterministic_sampling` now reject `NA`
-  and vectors, instead of failing later with unclear errors.
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- Explaining a model with a single feature now gives an informative
-  error instead of a misleading `initial_n_coalitions` error.
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- `y_explain` with `scope = "local"` now gives a warning that it is
-  ignored.
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- [`summary()`](https://rdrr.io/r/base/summary.html) and the printed
-  output of SAGE explanations (`scope = "global"`) now refer to SAGE
-  values instead of Shapley values.
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- The intended error for survival `ranger` models is now shown (ranger
-  uses `treetype = "Survival"`).
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- The `arf` approach now requires `arf` (\>= 0.2.4), as earlier versions
-  lack arguments used in
-  [`arf::forge()`](https://bips-hb.github.io/arf/reference/forge.html).
-  An informative error is given for older versions.
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- The time spent setting up the approach is now recorded in the timing
-  output as `setup_approach`, instead of being counted in the main
-  computation.
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- Fixed sampling of training rows in the `ctree` approach when a leaf
-  holds a single training observation, and of explicands in
-  `empirical.type = "AICc_each_k"`/`"AICc_full"` when one sample is
-  drawn for a coalition.
-  [`sample()`](https://rdrr.io/r/base/sample.html) drew from `1:x`
-  instead of returning `x`.
-  ([\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- Fixed
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  for `Arima` models fitted with
-  [`stats::arima()`](https://rdrr.io/r/stats/arima.html) or
-  [`forecast::Arima()`](https://pkg.robjhyndman.com/forecast/reference/Arima.html).
-  Explanations now use the supplied regressor lags when
-  `explain_xreg_lags > 0`. For multi-step forecasts, the ARIMA component
-  now advances at each horizon instead of reusing its one-step
-  prediction, both with and without exogenous regressors. This corrects
-  forecasts and their explanations beyond the first step.
-  ([\#541](https://github.com/NorskRegnesentral/shapr/pull/541))
+- Names such as `w0`, `model` and `n_MC_samples` are now supported; `id`
+  and `w` remain reserved.
+  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542),
+  [\#550](https://github.com/NorskRegnesentral/shapr/pull/550))
 - `glm` and [`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html) models
-  with a non-binomial family (e.g. Poisson) are now explained on the
-  response scale, as `predict(type = "response")`. Before, only binomial
-  models used the response scale, and other families were explained on
-  the link scale (e.g. log counts). This changes the Shapley values of
-  such models, so do not continue an explanation of such a model from an
-  earlier version with `prev_shapr_object`; start it again instead.
-  `mgcv` Cox PH, `ocat`, `multinom` and `gfam` models still use the link
-  scale. ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
-- [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) models (class
-  `bam`), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html)
-  models (class `negbin`) and
-  [`forecast::Arima()`](https://pkg.robjhyndman.com/forecast/reference/Arima.html)
-  models with `forecast` \< 9 (class `forecast_ARIMA`) are now natively
-  supported, through `predict_model` and `get_model_specs` methods that
-  use those for `gam`, `glm` and `Arima`. Before, they were rejected as
-  not natively supported.
+  use response-scale predictions for non-binomial families. `mgcv` Cox
+  PH, `ocat`, `multinom` and `gfam` models remain on the link scale.
   ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
-- Fixed
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  for `ar` models giving wrong forecasts when `explain_y_lags` is
-  smaller than the AR order. The unexplained lags now keep their
-  observed values, as for `Arima` models, and in that case lagged `xreg`
-  columns are no longer used as AR lags. `ar` models of order 0, whose
-  forecasts do not depend on any lags, now give a clear error, and
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  gives a clear error when column names of `y` and `xreg` are equal, or
-  one is another followed by `.` and a number (e.g. `Wind` and
-  `Wind.1`), since such names clash with the names of lags, forecasts
-  and groups.
-  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
-- Fixed
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  with `group_lags = TRUE` failing when an exogenous variable has no
-  lags (`explain_xreg_lags` contains 0).
-  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
-- [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
-  and
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  now give a clear error when a feature or group is named `none` or
-  `iter`, or `explain_id`
-  ([`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md))
-  or `explain_idx` or `horizon`
-  ([`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)),
-  as these names are used for other columns of the output.
-  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
-- Fixed
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  with `group_lags = FALSE` and several `xreg` columns putting Shapley
-  values under the wrong feature names. The values were computed with
-  the features in the column order of the data, which has all lags
-  before the forecasts, but labelled with each regressor’s lags and
-  forecasts together.
-  ([\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
-- Fixed bar and waterfall plots of several observations showing another
-  observation’s feature label on a bar when two observations have
-  exactly the same absolute Shapley value.
-  ([\#537](https://github.com/NorskRegnesentral/shapr/pull/537))
-- Fixed an odd `max_n_coalitions` with paired sampling (the default): it
-  now rounds down to an even number (or up to all coalitions if only one
-  is missing, or up to the minimum number of coalitions if rounding down
-  would go below it) instead of erroring in non-iterative runs, and
-  stalling or overshooting the maximum in iterative runs.
-  ([\#540](https://github.com/NorskRegnesentral/shapr/pull/540))
-- Fixed iterative estimation failing with “missing value where
-  TRUE/FALSE needed” when `n_coal_next_iter_factor_vec` is shorter than
-  the number of iterations, e.g. with the default vector and
-  `max_iter > 20`. The last element is now reused for the remaining
-  iterations.
-  ([\#540](https://github.com/NorskRegnesentral/shapr/pull/540))
-- `extra_computation_args$compute_sd = FALSE` with `iterative = TRUE`
-  now gives an error. Before, the zero standard deviations made the run
-  stop as converged after the first iteration.
-  ([\#540](https://github.com/NorskRegnesentral/shapr/pull/540))
-- The default `iterative_args$initial_n_coalitions` is now based on the
-  number of groups instead of the number of features for group-wise
-  Shapley values. Before, it could include all coalitions, so iterative
-  estimation did nothing.
-  ([\#540](https://github.com/NorskRegnesentral/shapr/pull/540))
-- Fixed the `timeseries` approach, which weighted the training series by
-  their distance to the explicand on the unobserved instead of the
-  observed time points, so v(S) depended on the values it should
-  integrate out. It also shifted the training segments onto a line
-  through the wrong points, so a training series equal to the explicand
-  was not imputed exactly. Together these fixes roughly halve the MSEv
-  in the package tests, and change the Shapley values of the
-  `timeseries` approach. The kernel weights are also computed on the log
-  scale, so they no longer underflow to `NaN` Shapley values for large
-  data values.
+- Fixed time-series weighting and trend adjustment; large distances no
+  longer cause weight underflow.
   ([\#539](https://github.com/NorskRegnesentral/shapr/pull/539))
-- Fixed one-sided `timeseries.bounds`: `c(0, NA)` or `c(NA, 1)` now sets
-  only the given bound, while before every imputed value became `NA`.
-  Use `NA` for a missing bound, as `c(0, NULL)` is just `0` in R.
-  ([\#539](https://github.com/NorskRegnesentral/shapr/pull/539))
-- Fixed the grammar of the warning given when `iterative = TRUE` is used
-  with the `vaeac` or `regression_surrogate` approach, and avoided
-  listing `vaeac` more than once when it appears multiple times in a
-  combined `approach` vector.
-  ([\#535](https://github.com/NorskRegnesentral/shapr/pull/535))
-- Fixed four approach arguments that were silently ignored:
-  `empirical.cov_mat` (the sample covariance was always used),
-  `categorical.epsilon` (always `0.001`), `ctree.minsplit` (never passed
-  to `ctree_control()`, so always `20`), and
-  `regression.surrogate_n_comb` (the default, not the user’s value, was
-  used to group the augmented rows in the cross-validation folds when
-  tuning).
-  ([\#538](https://github.com/NorskRegnesentral/shapr/pull/538))
-- `gaussian.mu` is now checked to be a numeric vector of length
-  `n_features`, `gaussian.cov_mat` and `empirical.cov_mat` to be numeric
-  `n_features` x `n_features` matrices, and `categorical.epsilon` to be
-  a single positive number, giving informative errors instead of
-  internal ones. `regression.surrogate_n_comb = NULL` now means the
-  default instead of giving an error.
-  ([\#538](https://github.com/NorskRegnesentral/shapr/pull/538))
-- `ctree.mincriterion` must now be a single numeric value between 0 and
-  1, and the documentation no longer mentions a vector form, which
-  crashed in
-  [`party::ctree_control()`](https://rdrr.io/pkg/party/man/ctree_control.html)
-  (support for one value per number of conditioned features was dropped
-  in the shapr 1.0.0 rewrite).
-  ([\#538](https://github.com/NorskRegnesentral/shapr/pull/538))
-- Fixed the `ctree` fallback from
-  [`party::ctree()`](https://rdrr.io/pkg/party/man/ctree.html) to
-  [`partykit::ctree()`](https://rdrr.io/pkg/partykit/man/ctree.html),
-  which never ran when the `party` error message contained a `{` because
-  the message was pasted into the `cli` warning text.
-  ([\#538](https://github.com/NorskRegnesentral/shapr/pull/538))
-- Fixed `lm` and `glm` models with transformed terms (e.g. `log(x)`,
-  `I(x^2)`, `poly(x, 2)` or `factor(x)`), which gave an error in the
-  feature checks because the model classes were named by term instead of
-  by feature. A feature used only inside a transformation now gets the
-  class from the data.
+- Fixed ignored settings for `empirical.cov_mat`, `categorical.epsilon`,
+  `ctree.minsplit` and tuned `regression.surrogate_n_comb`, plus
+  sampling edge cases in `ctree` and empirical AICc.
+  `ctree.mincriterion` must be a single numeric value between 0 and 1.
+  ([\#538](https://github.com/NorskRegnesentral/shapr/pull/538),
+  [\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
+- Fixed AR and ARIMA forecast explanations, including regressor lags,
+  multi-step forecasts and feature labels.
+  ([\#541](https://github.com/NorskRegnesentral/shapr/pull/541),
+  [\#542](https://github.com/NorskRegnesentral/shapr/pull/542))
+- Fixed horizon-specific `phi0` values and bootstrap standard deviations
+  in
+  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md).
+  Unpaired sampling now works.
+  ([\#547](https://github.com/NorskRegnesentral/shapr/pull/547))
+- Continuation with `prev_shapr_object` now uses saved settings and
+  requires matching data. Older objects without a data fingerprint must
+  be recomputed. Continuation is unavailable for `regression_surrogate`,
+  `vaeac` and multi-component asymmetric explanations; non-iterative
+  continuation respects `max_n_coalitions` and `compute_sd`.
+  ([\#548](https://github.com/NorskRegnesentral/shapr/pull/548))
+- Fixed iterative-estimation edge cases involving coalition budgets,
+  long runs and grouped features. Iterative estimation requires
+  `compute_sd = TRUE`; `vaeac` and `regression_surrogate` always use
+  direct estimation.
+  ([\#535](https://github.com/NorskRegnesentral/shapr/pull/535),
+  [\#540](https://github.com/NorskRegnesentral/shapr/pull/540))
+- Fixed transformed terms in `lm` and `glm` and tidymodels workflows
+  with factors or no recipe.
   ([\#544](https://github.com/NorskRegnesentral/shapr/pull/544))
-- Fixed tidymodels `workflow` models with an ordered factor, with only
-  factor features that have the same number of levels, or without a
-  recipe (`add_formula()` or `add_variables()`), which all gave errors.
-  The feature specifications are now taken from the fitted workflow’s
-  blueprint, and ordered factors are passed to the workflow as ordered
-  factors.
-  ([\#544](https://github.com/NorskRegnesentral/shapr/pull/544))
+- The `arf` approach requires `arf` \>= 0.2.4. Improved input checks and
+  the `ctree` fallback to `partykit`.
+  ([\#538](https://github.com/NorskRegnesentral/shapr/pull/538),
+  [\#543](https://github.com/NorskRegnesentral/shapr/pull/543))
 
 #### Documentation
 
-- Documented in
-  [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)/[`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  and the general usage vignette that the `vaeac` and
-  `regression_surrogate` approaches do not support iterative estimation
-  and always use direct (non-iterative) estimation: if `approach`
-  contains either of them, `iterative` is set to `FALSE`, with a warning
-  if `iterative = TRUE`.
-  ([\#535](https://github.com/NorskRegnesentral/shapr/pull/535))
-
-#### New features
-
-- [`explain()`](https://norskregnesentral.github.io/shapr/reference/explain.md)
-  and
-  [`explain_forecast()`](https://norskregnesentral.github.io/shapr/reference/explain_forecast.md)
-  now print a completion message, including the total elapsed time when
-  not running in testing mode, whenever `verbose` is not `NULL` (branch:
-  feature/verbose-basic-completion).
+- Updated the vignettes, including a causal chain graph example.
+  ([\#533](https://github.com/NorskRegnesentral/shapr/pull/533),
+  [\#549](https://github.com/NorskRegnesentral/shapr/pull/549))
 
 ## shapr 1.1.0
 
@@ -385,11 +206,6 @@ CRAN release: 2026-09-11
   choosing conditional approaches, covering computational cost, the MSEv
   evaluation criterion, and recommendations from Olsen et al. (2024).
   ([\#513](https://github.com/NorskRegnesentral/shapr/pull/513))
-- Added a section to the asymmetric and causal Shapley values vignette
-  that shows how to specify the causal chain graph with the `igraph` and
-  `dagitty` packages and extract the `causal_ordering` and `confounding`
-  arguments from the graph.
-  ([\#533](https://github.com/NorskRegnesentral/shapr/pull/533))
 
 #### Python
 
