@@ -17,6 +17,19 @@ from pyshapr import _rutils
 PYTHON_ROOT = Path(__file__).resolve().parents[2]
 
 
+@pytest.mark.parametrize("installed_version", ["1.0.5", "1.1.0", "1.1.0.9001"])
+def test_old_shapr_stops_explain_before_estimation(monkeypatch, installed_version):
+    """Report the required upgrade rather than a missing R package."""
+    from rpy2.robjects import packages
+
+    monkeypatch.setattr(pyshapr, "_r_ready", False)
+    backend = SimpleNamespace(__version__=installed_version)
+    monkeypatch.setattr(packages, "importr", Mock(return_value=backend))
+
+    with pytest.raises(_rutils.ShaprVersionError, match=r"requires shapr >= 1\.1\.1"):
+        pyshapr.explain("model")
+
+
 @pytest.mark.parametrize("installed_version", ["1.0.5", "1.0.8"])
 def test_shapr_version_without_full_support_warns(monkeypatch, installed_version):
     """A limited shapr installation reports unavailable functionality."""
@@ -24,7 +37,8 @@ def test_shapr_version_without_full_support_warns(monkeypatch, installed_version
     shapr_package = SimpleNamespace(__version__=installed_version)
 
     expected_message = (
-        "pyshapr 0.5.1 was developed with shapr 1.1.0, but shapr "
+        f"pyshapr 0.5.1 was developed with shapr "
+        f"{_rutils.SHAPR_VERSION_USED_FOR_DEVELOPMENT}, but shapr "
         f"{installed_version} is installed. ARF and SAGE require a shapr version newer than "
         "1.0.8 and are unavailable; other functionality may still work. "
         "Update shapr from R with `install.packages('shapr')`."
@@ -110,7 +124,7 @@ def test_supported_shapr_capability_accepts_all_scopes(scope):
 
 def test_importr_checks_only_shapr(monkeypatch):
     """The shared importer applies the compatibility check only to shapr."""
-    imported_package = SimpleNamespace(__version__="1.0.8.9001")
+    imported_package = SimpleNamespace(__version__=_rutils.MINIMUM_SHAPR_VERSION)
     importr = Mock(return_value=imported_package)
     version_warning = Mock()
     robjects = SimpleNamespace(r=lambda expression: [])

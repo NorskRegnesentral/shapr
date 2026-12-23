@@ -7,7 +7,8 @@ Below we describe how to reproduce the code and figure examples in the paper
 *The instructions assume a Linux-like environment and that the commands are executed from the directory containing this file.*
 *Execution from other locations or on different operating systems requires adjustments.*
 
-*The code in the paper is run on Ubuntu 24.04.5 LTS with R 4.6.1 and Python 3.13.15 installed, using `shapr` 1.1.0 and `pyshapr` 0.6.1.*
+*The bundled outputs were generated on Ubuntu 24.04.5 LTS with R 4.6.2, Python 3.14.7, `shapr` 1.1.1 and `pyshapr` 0.6.2.*
+`pyshapr` 0.6.2 requires `shapr` 1.1.1 or later in the R library used by Python.
 
 ## Folder content
 

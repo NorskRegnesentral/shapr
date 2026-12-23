@@ -7,50 +7,32 @@ Changes to the underlying `shapr` R package is documented in
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-- `explain()` now prints a completion message when `verbose` is not `None`, including the total elapsed time outside
-  testing mode. Older installed `shapr` versions without this message helper remain supported.
-
-### Added
-- Support converting group-wise explanations with `to_shap()`.
-  (branch: martin/group-plotting-geneshap)
-
-### Documentation
-- Documented in the `iterative` docstring of `explain()` that the `"vaeac"` and `"regression_surrogate"`
-  approaches do not support iterative estimation and always use direct (non-iterative) estimation, with a
-  warning if `iterative = True`. No functional change. ([#535](https://github.com/NorskRegnesentral/shapr/pull/535))
-
-### Fixed
-- Monte Carlo explanations now raise an error when a feature is named `p_hat`, which pyshapr uses for predictions.
-  ([#550](https://github.com/NorskRegnesentral/shapr/pull/550))
-- `explain()` now raises an error if `prev_shapr_object` is given, as continuing an earlier estimation is not
-  supported in pyshapr. Before, it was silently ignored. ([#548](https://github.com/NorskRegnesentral/shapr/pull/548))
-- With the updated R backend, asymmetric Shapley and SAGE values with more than one causal-ordering component use
-  the exact marginal-contribution weights, which require all valid coalitions, so coalition sampling and iterative
-  estimation are no longer supported for them. ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
-- The timing output now includes the `test_prediction` and `setup_approach` steps, as in R. The test prediction
-  timestamp was previously lost, and setting up the approach was never recorded. ([#543](https://github.com/NorskRegnesentral/shapr/pull/543))
-- Lists, tuples and numpy arrays in `iterative_args`, `output_args`, `extra_computation_args` and approach
-  arguments (e.g. `gaussian_mu`, `gaussian_cov_mat`) are now converted to R vectors and matrices. They previously
-  gave an R error or a `NotImplementedError`. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- `causal_ordering` now accepts a list of lists as well as a dict, with feature names or 1-based feature indices,
-  and `confounding` accepts a single bool, as in R. Integer indices and lists previously gave an error.
-  ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- Natively supported sklearn models and xgboost Boosters fitted on a pandas DataFrame now get the columns in the
-  order they were fitted with, so `x_train` and `x_explain` may have the columns in another order.
-  ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- Classifiers with more than two classes now give an error asking for a `predict_model`. They previously gave
-  silently wrong predictions. ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
-- `init_time` and `end_time` in the timing summary are now datetimes, not seconds since 1970.
-  ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
+## [0.6.2] - 2026-12-23
 
 ### Changed
-- `to_shap(idx=i)` with an int (including numpy integers) now returns a single explanation with 1D values and a
-  scalar base value, as `to_shap()[i]` does, so it can be passed directly to `shap.plots.waterfall()`. It
-  previously returned a one-row explanation, and numpy integers gave all rows or a `TypeError`.
+- `explain()` now requires the R package `shapr` >= 1.1.1. Recompute explanations affected by
+  feature names such as `w0` or `n_MC_samples`. For Monte Carlo explanations, rename any feature
+  called `p_hat`. ([#550](https://github.com/NorskRegnesentral/shapr/pull/550))
+- `explain()` now rejects `prev_shapr_object`. Use R to resume estimation.
+  Clarified that `vaeac` and `regression_surrogate` always use direct estimation.
+  ([#548](https://github.com/NorskRegnesentral/shapr/pull/548), [#535](https://github.com/NorskRegnesentral/shapr/pull/535))
+- `to_shap()` now supports grouped explanations. With an integer `idx` (including NumPy integers),
+  it returns a single explanation for `shap.plots.waterfall()`.
+  ([#534](https://github.com/NorskRegnesentral/shapr/pull/534), [#545](https://github.com/NorskRegnesentral/shapr/pull/545))
+
+### Fixed
+- Corrected asymmetric Shapley and SAGE values for causal orderings with multiple components.
+  These require all valid coalitions, so coalition sampling and iterative estimation are unavailable.
+  ([#546](https://github.com/NorskRegnesentral/shapr/pull/546))
+- Supported scikit-learn models and XGBoost Boosters fitted on DataFrames now receive columns
+  in training order. Multiclass classifiers require a custom `predict_model`.
   ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
+- Options and approach arguments accept lists, tuples and NumPy arrays. `causal_ordering` accepts
+  nested lists or dictionaries of feature names or 1-based indices. `confounding` accepts a single boolean.
+  ([#545](https://github.com/NorskRegnesentral/shapr/pull/545))
+- Verbose output reports completion and elapsed time. Timings include `test_prediction` and
+  `setup_approach`, with start and end times as datetimes.
+  ([#536](https://github.com/NorskRegnesentral/shapr/pull/536), [#543](https://github.com/NorskRegnesentral/shapr/pull/543), [#545](https://github.com/NorskRegnesentral/shapr/pull/545))
 
 ## [0.6.1] - 2026-10-02
 

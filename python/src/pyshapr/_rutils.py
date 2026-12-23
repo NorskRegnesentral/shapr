@@ -12,6 +12,7 @@ from typing import Any
 with files("pyshapr").joinpath("compatibility.toml").open("rb") as compatibility_file:
     _compatibility = tomllib.load(compatibility_file)["shapr"]
 
+MINIMUM_SHAPR_VERSION = _compatibility["minimum_supported"]
 RECENT_FEATURES_REQUIRE_NEWER_THAN = _compatibility["recent_features_require_newer_than"]
 SHAPR_VERSION_USED_FOR_DEVELOPMENT = _compatibility["developed_with"]
 UNAVAILABLE_FEATURES = tuple(_compatibility["unavailable_features"])
@@ -129,6 +130,12 @@ def _importr(package: str, robjects_module=None, importr_func=None):
     if package == "shapr":
         installed_version = str(imported_package.__version__)
         if installed_version not in _checked_shapr_versions:
+            if _version_tuple(installed_version) < _version_tuple(MINIMUM_SHAPR_VERSION):
+                raise ShaprVersionError(
+                    f"pyshapr requires shapr >= {MINIMUM_SHAPR_VERSION}, but shapr "
+                    f"{installed_version} is installed. Update shapr from R with "
+                    "`install.packages('shapr')` and restart Python."
+                )
             _warn_if_shapr_version_lacks_full_support(imported_package)
             _checked_shapr_versions.add(installed_version)
 
